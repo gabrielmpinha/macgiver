@@ -173,6 +173,8 @@ struct MenuBarView: View {
 
             utilityToggle(
                 isOn: appState.keepAwakeEnabled,
+                title: "Keep Awake",
+                hint: "Prevents the Mac from going to sleep while enabled.",
                 accent: MacGiverPalette.warm,
                 binding: Binding(
                     get: { appState.keepAwakeEnabled },
@@ -190,6 +192,8 @@ struct MenuBarView: View {
 
             utilityToggle(
                 isOn: appState.keyboardLockEnabled,
+                title: "Lock Keyboard",
+                hint: "Blocks keyboard input while enabled. Use the mouse or trackpad to turn it off.",
                 accent: MacGiverPalette.violet,
                 binding: Binding(
                     get: { appState.keyboardLockEnabled },
@@ -207,7 +211,10 @@ struct MenuBarView: View {
 
             utilityToggle(
                 isOn: appState.keyboardLightEnabled == true,
+                title: "Keyboard Light",
+                hint: "Turns the built-in keyboard backlight on or off.",
                 accent: MacGiverPalette.accent,
+                isAvailable: appState.keyboardLightEnabled != nil,
                 binding: Binding(
                     get: { appState.keyboardLightEnabled == true },
                     set: { enabled in Task { await appState.setKeyboardLightEnabled(enabled) } }
@@ -230,7 +237,10 @@ struct MenuBarView: View {
 
     private func utilityToggle<Label: View>(
         isOn: Bool,
+        title: LocalizedStringKey,
+        hint: LocalizedStringKey,
         accent: Color,
+        isAvailable: Bool = true,
         binding: Binding<Bool>,
         @ViewBuilder label: () -> Label
     ) -> some View {
@@ -247,6 +257,12 @@ struct MenuBarView: View {
                 RoundedRectangle(cornerRadius: 13, style: .continuous)
                     .strokeBorder(isOn ? accent.opacity(0.24) : .primary.opacity(0.06), lineWidth: 1)
             }
+            .accessibilityLabel(Text(title))
+            .accessibilityValue(Text(
+                isAvailable ? (isOn ? "On" : "Off") : "Unavailable"
+            ))
+            .accessibilityHint(Text(hint))
+            .focusable()
             .animation(.easeOut(duration: 0.14), value: isOn)
     }
 

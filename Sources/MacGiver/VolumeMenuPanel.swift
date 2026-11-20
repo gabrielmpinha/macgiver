@@ -52,7 +52,7 @@ struct VolumeCollapsedSummary: View {
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("App volume mixer")
         .accessibilityValue(mixer.applicationSummary)
-        .accessibilityHint("Show app volume mixer")
+        .accessibilityHint("Opens the per-application volume mixer.")
     }
 }
 
@@ -99,6 +99,7 @@ struct VolumeMenuPanel: View {
             .buttonStyle(.plain)
             .help("Back to quick controls")
             .accessibilityLabel("Back to quick controls")
+            .accessibilityHint("Returns to the compact MacGiver panel.")
 
             VStack(alignment: .leading, spacing: 2) {
                 Text("App volume mixer")
@@ -119,6 +120,7 @@ struct VolumeMenuPanel: View {
             .buttonStyle(.plain)
             .help("Refresh applications")
             .accessibilityLabel("Refresh applications")
+            .accessibilityHint("Updates the list of running applications and their audio state.")
         }
     }
 
@@ -206,6 +208,8 @@ private struct VolumeApplicationRow: View {
                 .buttonStyle(.plain)
                 .help(application.isMuted ? "Unmute \(application.name)" : "Mute \(application.name)")
                 .accessibilityLabel(application.isMuted ? "Unmute \(application.name)" : "Mute \(application.name)")
+                .accessibilityValue(application.isMuted ? "Muted" : "Not muted")
+                .accessibilityHint("Changes only the audio for \(application.name).")
             }
 
             Slider(
@@ -224,6 +228,8 @@ private struct VolumeApplicationRow: View {
             .padding(.top, 4)
             .accessibilityLabel("Volume for \(application.name)")
             .accessibilityValue(application.isMuted ? "Muted" : "\(application.volumePercent) percent")
+            .accessibilityHint("Adjusts only \(application.name)'s audio level.")
+            .focusable()
         }
         .accessibilityElement(children: .contain)
         .task(id: application.bundleID) {

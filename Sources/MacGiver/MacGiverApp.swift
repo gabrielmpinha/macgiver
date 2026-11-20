@@ -1,3 +1,4 @@
+import AppKit
 import SwiftUI
 
 @main
@@ -22,10 +23,65 @@ struct MacGiverApp: App {
                 .help("MacGiver")
         }
         .menuBarExtraStyle(.window)
+        .environmentObject(appState)
+        .environmentObject(audioMixer)
+        .commands {
+            MacGiverCommands()
+        }
 
         Settings {
             SettingsView()
                 .environmentObject(appState)
+        }
+    }
+}
+
+private struct MacGiverCommands: Commands {
+    @EnvironmentObject private var appState: AppState
+    @EnvironmentObject private var audioMixer: AudioMixer
+    @Environment(\.openSettings) private var openSettings
+
+    var body: some Commands {
+        // Replace the system item so About is represented exactly once.
+        CommandGroup(replacing: .appInfo) {
+            Button("About MacGiver") {
+                NSApplication.shared.orderFrontStandardAboutPanel(options: [
+                    .applicationName: "MacGiver",
+                    .applicationVersion: AppMetadata.version,
+                    .credits: NSAttributedString(string: "Native macOS utilities by Gabriel Pinheiro")
+                ])
+            }
+        }
+
+        // The Settings scene normally supplies this item. Replacing the group
+        // keeps one canonical Settings… command with the standard shortcut.
+        CommandGroup(replacing: .appSettings) {
+            Button("Settings…") {
+                openSettings()
+            }
+            .keyboardShortcut(",", modifiers: .command)
+        }
+
+        CommandMenu("MacGiver") {
+            Button("Text Extractor") {
+                appState.beginTextExtraction()
+            }
+            .keyboardShortcut("7", modifiers: [.command, .shift])
+
+            Button("Refresh") {
+                appState.refreshKeyboardLight()
+                audioMixer.refresh()
+            }
+            .keyboardShortcut("r", modifiers: .command)
+        }
+
+        // Keep the system Help menu and add app-specific documentation without
+        // claiming a shortcut that belongs to macOS Help search.
+        CommandGroup(after: .help) {
+            Button("MacGiver Help") {
+                guard let url = URL(string: "https://github.com/gabrielmpinha/macgiver#usage") else { return }
+                NSWorkspace.shared.open(url)
+            }
         }
     }
 }
