@@ -173,12 +173,14 @@ final class LocalizationTests: XCTestCase {
             startMonitoring: false
         )
         let permissionCenter = PermissionCenter()
+        let clipboardController = ClipboardHistoryController()
         let compact = MenuBarView()
             .environmentObject(litKeyboard)
             .environmentObject(monitor)
             .environmentObject(storage)
             .environmentObject(audioMixer)
             .environmentObject(homebrew)
+            .environmentObject(clipboardController)
         try await attachPanel(compact.preferredColorScheme(.light), name: "compact", maximumHeight: 650)
         try await attachPanel(compact.preferredColorScheme(.dark), name: "compact-dark", maximumHeight: 650)
         try await attachPanel(
@@ -217,7 +219,8 @@ final class LocalizationTests: XCTestCase {
                 .environmentObject(monitor)
                 .environmentObject(storage)
                 .environmentObject(audioMixer)
-                .environmentObject(homebrew),
+                .environmentObject(homebrew)
+                .environmentObject(clipboardController),
             name: "keyboard-error"
         )
         try await attachPanel(BatteryMenuPanel().environmentObject(monitor).padding(14).frame(width: 380), name: "battery-details")
@@ -232,7 +235,8 @@ final class LocalizationTests: XCTestCase {
                 .environmentObject(noBattery)
                 .environmentObject(storage)
                 .environmentObject(audioMixer)
-                .environmentObject(homebrew),
+                .environmentObject(homebrew)
+                .environmentObject(clipboardController),
             name: "compact-no-battery",
             maximumHeight: 650
         )
@@ -245,7 +249,8 @@ final class LocalizationTests: XCTestCase {
                 .environmentObject(unavailable)
                 .environmentObject(unavailableStorage)
                 .environmentObject(audioMixer)
-                .environmentObject(homebrew),
+                .environmentObject(homebrew)
+                .environmentObject(clipboardController),
             name: "compact-unavailable",
             maximumHeight: 650
         )

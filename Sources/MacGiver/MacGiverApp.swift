@@ -8,6 +8,7 @@ struct MacGiverApp: App {
     @StateObject private var storageMonitor: StorageMonitor
     @StateObject private var notificationCoordinator: SystemNotificationCoordinator
     @StateObject private var permissionCenter = PermissionCenter()
+    @StateObject private var clipboardController = ClipboardHistoryController()
     @StateObject private var audioMixer = AudioMixer()
     @StateObject private var homebrewManager = HomebrewManager()
 
@@ -30,6 +31,7 @@ struct MacGiverApp: App {
                 .environmentObject(storageMonitor)
                 .environmentObject(audioMixer)
                 .environmentObject(homebrewManager)
+                .environmentObject(clipboardController)
         } label: {
             Image(systemName: appState.menuBarSymbolName)
                 .symbolRenderingMode(.hierarchical)

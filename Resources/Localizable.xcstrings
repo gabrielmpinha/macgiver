@@ -3487,6 +3487,69 @@
         "es": { "stringUnit": { "state": "translated", "value": "Abrir el panel correspondiente de Privacidad y seguridad" } }
       }
     },
+    "Clipboard": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Clipboard" } },
+        "pt": { "stringUnit": { "state": "translated", "value": "Área de transferência" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Portapapeles" } }
+      }
+    },
+    "No saved text": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "No saved text" } },
+        "pt": { "stringUnit": { "state": "translated", "value": "Nenhum texto salvo" } },
+        "es": { "stringUnit": { "state": "translated", "value": "No hay texto guardado" } }
+      }
+    },
+    "%lld saved items": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "%lld saved items" } },
+        "pt": { "stringUnit": { "state": "translated", "value": "%lld itens salvos" } },
+        "es": { "stringUnit": { "state": "translated", "value": "%lld elementos guardados" } }
+      }
+    },
+    "Manage local clipboard history": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Manage local clipboard history" } },
+        "pt": { "stringUnit": { "state": "translated", "value": "Gerenciar histórico local da área de transferência" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Gestionar el historial local del portapapeles" } }
+      }
+    },
+    "Stored only on this Mac. Monitoring starts while this panel is open.": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Stored only on this Mac. Monitoring starts while this panel is open." } },
+        "pt": { "stringUnit": { "state": "translated", "value": "Armazenado apenas neste Mac. O monitoramento começa enquanto este painel está aberto." } },
+        "es": { "stringUnit": { "state": "translated", "value": "Se almacena solo en este Mac. El monitoreo comienza mientras este panel está abierto." } }
+      }
+    },
+    "No clipboard history yet.": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "No clipboard history yet." } },
+        "pt": { "stringUnit": { "state": "translated", "value": "Ainda não há histórico da área de transferência." } },
+        "es": { "stringUnit": { "state": "translated", "value": "Aún no hay historial del portapapeles." } }
+      }
+    },
+    "Copy text while this panel is open to save it here.": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Copy text while this panel is open to save it here." } },
+        "pt": { "stringUnit": { "state": "translated", "value": "Copie texto enquanto este painel estiver aberto para salvá-lo aqui." } },
+        "es": { "stringUnit": { "state": "translated", "value": "Copia texto mientras este panel esté abierto para guardarlo aquí." } }
+      }
+    },
+    "Copy": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Copy" } },
+        "pt": { "stringUnit": { "state": "translated", "value": "Copiar" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Copiar" } }
+      }
+    },
+    "Copy %@": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Copy %@" } },
+        "pt": { "stringUnit": { "state": "translated", "value": "Copiar %@" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Copiar %@" } }
+      }
+    },
     "Battery Low": {
       "localizations": {
         "en": { "stringUnit": { "state": "translated", "value": "Battery Low" } },
