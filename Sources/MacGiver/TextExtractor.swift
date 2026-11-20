@@ -10,6 +10,7 @@ final class TextExtractorController {
     private var resultPanel: NSPanel?
     private var extractionTask: Task<Void, Never>?
     private let captureRequest = ScreenCaptureRequest()
+    private let nativePicker = NativeScreenCapturePicker()
     private var capturedImage: CGImage?
     private var capturedScreenFrame = CGRect.zero
 
@@ -18,8 +19,27 @@ final class TextExtractorController {
         extractionTask?.cancel()
         extractionTask = nil
         cancelSelection()
+        nativePicker.cancel()
         resultPanel?.orderOut(nil)
 
+        if #available(macOS 14.0, *) {
+            nativePicker.present { [weak self] result in
+                switch result {
+                case .success(let filter):
+                    self?.capture(filter: filter)
+                case .failure(let error) where (error as? NativeScreenCapturePicker.Failure) == .cancelled:
+                    break
+                case .failure(let error):
+                    self?.showMessage(error.localizedDescription)
+                }
+            }
+            return
+        }
+
+        beginManualSelection()
+    }
+
+    private func beginManualSelection() {
         guard let screen = Self.screen(containing: NSEvent.mouseLocation) else {
             showMessage(String(localized: "Could not find the active display. Try again."))
             return
@@ -31,6 +51,20 @@ final class TextExtractorController {
             switch result {
             case .success(let image):
                 self?.beginSelection(image: image, screen: screen)
+            case .failure(let error):
+                self?.showMessage(ScreenCapture.failure(for: error).localizedDescription)
+            }
+        })
+    }
+
+    private func capture(filter: SCContentFilter) {
+        showProcessing()
+        captureRequest.start(operation: {
+            try await ScreenCapture.image(for: filter)
+        }, completion: { [weak self] result in
+            switch result {
+            case .success(let image):
+                self?.recognize(image)
             case .failure(let error):
                 self?.showMessage(ScreenCapture.failure(for: error).localizedDescription)
             }
@@ -70,11 +104,14 @@ final class TextExtractorController {
         }
 
         capturedImage = nil
-        showProcessing()
+        recognize(crop)
+    }
 
+    private func recognize(_ image: CGImage) {
+        showProcessing()
         extractionTask = Task { [weak self] in
             do {
-                let text = try await TextRecognitionService.recognize(crop)
+                let text = try await TextRecognitionService.recognize(image)
                 guard !Task.isCancelled else { return }
                 self?.showText(text)
             } catch {
@@ -206,7 +243,7 @@ struct TextExtractorResultView: View {
                 }
 
                 HStack {
-                    Text("Select text or copy everything below.")
+                    Text("Review, select, or copy the recognized text.")
                         .font(.caption)
                         .foregroundStyle(.secondary)
                     Spacer()
@@ -371,6 +408,70 @@ private final class TextSelectionView: NSView {
     }
 }
 
+@MainActor
+final class NativeScreenCapturePicker: NSObject, @preconcurrency SCContentSharingPickerObserver {
+    enum Failure: LocalizedError, Equatable {
+        case cancelled
+        case unavailable
+        case failed
+
+        var errorDescription: String? {
+            switch self {
+            case .cancelled:
+                return String(localized: "Capture cancelled.")
+            case .unavailable:
+                return String(localized: "The native capture picker is unavailable. Try again.")
+            case .failed:
+                return String(localized: "Could not start the native capture picker. Try again.")
+            }
+        }
+    }
+
+    private var completion: ((Result<SCContentFilter, Error>) -> Void)?
+
+    func present(completion: @escaping (Result<SCContentFilter, Error>) -> Void) {
+        guard #available(macOS 14.0, *) else {
+            completion(.failure(Failure.unavailable))
+            return
+        }
+
+        cancel()
+        self.completion = completion
+        let picker = SCContentSharingPicker.shared
+        picker.add(self)
+        picker.present()
+    }
+
+    func cancel() {
+        guard #available(macOS 14.0, *) else { return }
+        SCContentSharingPicker.shared.remove(self)
+        completion = nil
+    }
+
+    func contentSharingPicker(
+        _ picker: SCContentSharingPicker,
+        didUpdateWith filter: SCContentFilter,
+        for stream: SCStream?
+    ) {
+        finish(.success(filter), picker: picker)
+    }
+
+    func contentSharingPicker(_ picker: SCContentSharingPicker, didCancelFor stream: SCStream?) {
+        finish(.failure(Failure.cancelled), picker: picker)
+    }
+
+    func contentSharingPickerStartDidFailWithError(_ error: any Error) {
+        finish(.failure(error), picker: SCContentSharingPicker.shared)
+    }
+
+    private func finish(_ result: Result<SCContentFilter, Error>, picker: SCContentSharingPicker) {
+        picker.remove(self)
+        let completion = self.completion
+        self.completion = nil
+        completion?(result)
+    }
+}
+
 /// A superseded capture must never reopen a selection panel or display a stale error.
 @MainActor
 final class ScreenCaptureRequest {
@@ -443,6 +544,11 @@ enum ScreenCapture {
             throw Failure.unavailable
         }
         let filter = SCContentFilter(display: display, excludingWindows: [])
+        return try await image(for: filter)
+    }
+
+    @MainActor
+    static func image(for filter: SCContentFilter) async throws -> CGImage {
         let configuration = SCStreamConfiguration()
         configuration.width = Int((filter.contentRect.width * CGFloat(filter.pointPixelScale)).rounded())
         configuration.height = Int((filter.contentRect.height * CGFloat(filter.pointPixelScale)).rounded())

@@ -2549,6 +2549,34 @@
         "es": { "stringUnit": { "state": "translated", "value": "Texto extraído" } }
       }
     },
+    "Review, select, or copy the recognized text.": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Review, select, or copy the recognized text." } },
+        "pt": { "stringUnit": { "state": "translated", "value": "Revise, selecione ou copie o texto reconhecido." } },
+        "es": { "stringUnit": { "state": "translated", "value": "Revisa, selecciona o copia el texto reconocido." } }
+      }
+    },
+    "Capture cancelled.": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Capture cancelled." } },
+        "pt": { "stringUnit": { "state": "translated", "value": "Captura cancelada." } },
+        "es": { "stringUnit": { "state": "translated", "value": "Captura cancelada." } }
+      }
+    },
+    "The native capture picker is unavailable. Try again.": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "The native capture picker is unavailable. Try again." } },
+        "pt": { "stringUnit": { "state": "translated", "value": "O seletor nativo de captura não está disponível. Tente novamente." } },
+        "es": { "stringUnit": { "state": "translated", "value": "El selector nativo de captura no está disponible. Vuelve a intentarlo." } }
+      }
+    },
+    "Could not start the native capture picker. Try again.": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Could not start the native capture picker. Try again." } },
+        "pt": { "stringUnit": { "state": "translated", "value": "Não foi possível iniciar o seletor nativo de captura. Tente novamente." } },
+        "es": { "stringUnit": { "state": "translated", "value": "No se pudo iniciar el selector nativo de captura. Vuelve a intentarlo." } }
+      }
+    },
     "Select text or copy everything below.": {
       "localizations": {
         "en": { "stringUnit": { "state": "translated", "value": "Select text or copy everything below." } },
