@@ -51,15 +51,22 @@ final class AudioMixer: ObservableObject {
     init(
         applicationProvider: any AudioApplicationProviding = SystemAudioApplicationProvider(),
         engine: any AudioProcessMixingProviding = CoreAudioProcessMixer(),
-        startsAutomatically: Bool = true
+        startsAutomatically: Bool = false
     ) {
         self.applicationProvider = applicationProvider
         self.engine = engine
 
         if startsAutomatically {
-            startEngine()
+            activate()
+        } else {
+            // Keep the lightweight application list available to the UI, but
+            // do not start CoreAudio until the mixer is explicitly activated.
+            refreshApplications()
         }
-        refresh()
+    }
+
+    var isActive: Bool {
+        engine.isRunning
     }
 
     var activeApplicationCount: Int {
@@ -70,11 +77,36 @@ final class AudioMixer: ObservableObject {
         applications.isEmpty ? String(localized: "No audio applications") : String(localized: "Adjust each app independently")
     }
 
-    func refresh() {
-        if !engine.isRunning {
-            startEngine()
-        }
+    /// Starts the audio engine once, leaving discovery and tap creation to the
+    /// caller's explicit activation or refresh action.
+    @discardableResult
+    func startIfNeeded() -> Bool {
+        guard !engine.isRunning else { return true }
 
+        do {
+            try engine.start()
+            if message == String(localized: "No audio output is available.") {
+                message = nil
+            }
+            return true
+        } catch {
+            message = String(localized: "No audio output is available.")
+            return false
+        }
+    }
+
+    /// Activates the mixer and performs the first explicit application refresh.
+    /// Repeated calls are safe: the underlying engine is started at most once.
+    func activate() {
+        _ = startIfNeeded()
+        refreshApplications()
+    }
+
+    func refresh() {
+        activate()
+    }
+
+    private func refreshApplications() {
         let discovered = applicationProvider.applications()
         let previous = Dictionary(uniqueKeysWithValues: applications.map { ($0.id, $0) })
         applications = discovered
@@ -117,16 +149,6 @@ final class AudioMixer: ObservableObject {
         engine.setMuted(muted, for: applicationID)
     }
 
-    private func startEngine() {
-        do {
-            try engine.start()
-            if message == String(localized: "No audio output is available.") {
-                message = nil
-            }
-        } catch {
-            message = String(localized: "No audio output is available.")
-        }
-    }
 }
 
 @MainActor
