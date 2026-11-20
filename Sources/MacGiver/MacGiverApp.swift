@@ -26,7 +26,7 @@ struct MacGiverApp: App {
         .environmentObject(appState)
         .environmentObject(audioMixer)
         .commands {
-            MacGiverCommands()
+            MacGiverCommands(appState: appState, audioMixer: audioMixer)
         }
 
         Settings {
@@ -37,8 +37,8 @@ struct MacGiverApp: App {
 }
 
 private struct MacGiverCommands: Commands {
-    @EnvironmentObject private var appState: AppState
-    @EnvironmentObject private var audioMixer: AudioMixer
+    let appState: AppState
+    let audioMixer: AudioMixer
     @Environment(\.openSettings) private var openSettings
 
     var body: some Commands {
@@ -70,7 +70,9 @@ private struct MacGiverCommands: Commands {
 
             Button("Refresh") {
                 appState.refreshKeyboardLight()
-                audioMixer.refresh()
+                if audioMixer.isActive {
+                    audioMixer.refresh()
+                }
             }
             .keyboardShortcut("r", modifiers: .command)
         }

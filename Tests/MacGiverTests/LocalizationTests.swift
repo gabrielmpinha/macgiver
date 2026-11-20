@@ -24,6 +24,28 @@ final class LocalizationTests: XCTestCase {
         XCTAssertGreaterThan(try table(language: "en", extension: "strings").count, 60)
     }
 
+    func testRecentMacOSAndHomebrewCopyExistsInEveryLanguage() throws {
+        let requiredKeys: Set<String> = [
+            "About MacGiver", "Settings…", "Refresh", "MacGiver Help",
+            "Prevents the Mac from going to sleep while enabled.",
+            "Blocks keyboard input while enabled. Use the mouse or trackpad to turn it off.",
+            "Turns the built-in keyboard backlight on or off.", "On", "Off",
+            "Opens the per-application volume mixer.",
+            "Returns to the compact MacGiver panel.",
+            "Updates the list of running applications and their audio state.",
+            "Not muted", "Changes only the audio for %@.",
+            "Adjusts only %@'s audio level.", "Cancel Homebrew operation", "Cancelling…",
+            "Homebrew operation cancelled", "Homebrew operation cancelled.",
+            "Update %@ packages?", "Update All", "Update Selected",
+            "Homebrew will update these packages:\n%@\n\nThis may take a few minutes."
+        ]
+
+        for language in ["en", "pt", "es"] {
+            let localizedKeys = try table(language: language, extension: "strings").keys
+            XCTAssertTrue(requiredKeys.isSubset(of: Set(localizedKeys)), "Missing recent copy in \(language)")
+        }
+    }
+
     func testNativeLanguageMatchingIncludesRegionalVariantsAndFallback() {
         let available = appBundle.localizations
         for (preferences, expected) in [

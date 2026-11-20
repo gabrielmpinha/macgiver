@@ -3143,6 +3143,167 @@
         "pt": { "stringUnit": { "state": "translated", "value": "Terminal aberto para tentar %@ novamente." } },
         "es": { "stringUnit": { "state": "translated", "value": "Se abrió Terminal para reintentar %@." } }
       }
+    },
+    "About MacGiver": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "About MacGiver" } },
+        "pt": { "stringUnit": { "state": "translated", "value": "Sobre o MacGiver" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Acerca de MacGiver" } }
+      }
+    },
+    "Settings…": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Settings…" } },
+        "pt": { "stringUnit": { "state": "translated", "value": "Ajustes…" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Ajustes…" } }
+      }
+    },
+    "Refresh": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Refresh" } },
+        "pt": { "stringUnit": { "state": "translated", "value": "Atualizar" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Actualizar" } }
+      }
+    },
+    "MacGiver Help": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "MacGiver Help" } },
+        "pt": { "stringUnit": { "state": "translated", "value": "Ajuda do MacGiver" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Ayuda de MacGiver" } }
+      }
+    },
+    "Prevents the Mac from going to sleep while enabled.": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Prevents the Mac from going to sleep while enabled." } },
+        "pt": { "stringUnit": { "state": "translated", "value": "Impede que o Mac entre em repouso enquanto estiver ativado." } },
+        "es": { "stringUnit": { "state": "translated", "value": "Impide que el Mac entre en reposo mientras está activado." } }
+      }
+    },
+    "Blocks keyboard input while enabled. Use the mouse or trackpad to turn it off.": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Blocks keyboard input while enabled. Use the mouse or trackpad to turn it off." } },
+        "pt": { "stringUnit": { "state": "translated", "value": "Bloqueia a entrada do teclado enquanto está ativado. Use o mouse ou trackpad para desativá-lo." } },
+        "es": { "stringUnit": { "state": "translated", "value": "Bloquea la entrada del teclado mientras está activado. Usa el mouse o el trackpad para desactivarlo." } }
+      }
+    },
+    "Turns the built-in keyboard backlight on or off.": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Turns the built-in keyboard backlight on or off." } },
+        "pt": { "stringUnit": { "state": "translated", "value": "Ativa ou desativa a iluminação integrada do teclado." } },
+        "es": { "stringUnit": { "state": "translated", "value": "Activa o desactiva la retroiluminación integrada del teclado." } }
+      }
+    },
+    "On": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "On" } },
+        "pt": { "stringUnit": { "state": "translated", "value": "Ativado" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Activado" } }
+      }
+    },
+    "Off": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Off" } },
+        "pt": { "stringUnit": { "state": "translated", "value": "Desativado" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Desactivado" } }
+      }
+    },
+    "Opens the per-application volume mixer.": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Opens the per-application volume mixer." } },
+        "pt": { "stringUnit": { "state": "translated", "value": "Abre o mixer de volume por aplicativo." } },
+        "es": { "stringUnit": { "state": "translated", "value": "Abre el mezclador de volumen por aplicación." } }
+      }
+    },
+    "Returns to the compact MacGiver panel.": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Returns to the compact MacGiver panel." } },
+        "pt": { "stringUnit": { "state": "translated", "value": "Retorna ao painel compacto do MacGiver." } },
+        "es": { "stringUnit": { "state": "translated", "value": "Vuelve al panel compacto de MacGiver." } }
+      }
+    },
+    "Updates the list of running applications and their audio state.": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Updates the list of running applications and their audio state." } },
+        "pt": { "stringUnit": { "state": "translated", "value": "Atualiza a lista de aplicativos em execução e o estado de áudio deles." } },
+        "es": { "stringUnit": { "state": "translated", "value": "Actualiza la lista de aplicaciones en ejecución y su estado de audio." } }
+      }
+    },
+    "Not muted": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Not muted" } },
+        "pt": { "stringUnit": { "state": "translated", "value": "Não silenciado" } },
+        "es": { "stringUnit": { "state": "translated", "value": "No silenciado" } }
+      }
+    },
+    "Changes only the audio for %@.": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Changes only the audio for %@." } },
+        "pt": { "stringUnit": { "state": "translated", "value": "Altera apenas o áudio de %@." } },
+        "es": { "stringUnit": { "state": "translated", "value": "Cambia solo el audio de %@." } }
+      }
+    },
+    "Adjusts only %@'s audio level.": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Adjusts only %@'s audio level." } },
+        "pt": { "stringUnit": { "state": "translated", "value": "Ajusta apenas o nível de áudio de %@." } },
+        "es": { "stringUnit": { "state": "translated", "value": "Ajusta solo el nivel de audio de %@." } }
+      }
+    },
+    "Cancel Homebrew operation": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Cancel Homebrew operation" } },
+        "pt": { "stringUnit": { "state": "translated", "value": "Cancelar operação do Homebrew" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Cancelar operación de Homebrew" } }
+      }
+    },
+    "Cancelling…": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Cancelling…" } },
+        "pt": { "stringUnit": { "state": "translated", "value": "Cancelando…" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Cancelando…" } }
+      }
+    },
+    "Homebrew operation cancelled": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Homebrew operation cancelled" } },
+        "pt": { "stringUnit": { "state": "translated", "value": "Operação do Homebrew cancelada" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Operación de Homebrew cancelada" } }
+      }
+    },
+    "Homebrew operation cancelled.": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Homebrew operation cancelled." } },
+        "pt": { "stringUnit": { "state": "translated", "value": "Operação do Homebrew cancelada." } },
+        "es": { "stringUnit": { "state": "translated", "value": "Operación de Homebrew cancelada." } }
+      }
+    },
+    "Update %@ packages?": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Update %@ packages?" } },
+        "pt": { "stringUnit": { "state": "translated", "value": "Atualizar %@ pacotes?" } },
+        "es": { "stringUnit": { "state": "translated", "value": "¿Actualizar %@ paquetes?" } }
+      }
+    },
+    "Update All": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Update All" } },
+        "pt": { "stringUnit": { "state": "translated", "value": "Atualizar tudo" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Actualizar todo" } }
+      }
+    },
+    "Update Selected": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Update Selected" } },
+        "pt": { "stringUnit": { "state": "translated", "value": "Atualizar selecionados" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Actualizar seleccionados" } }
+      }
+    },
+    "Homebrew will update these packages:\n%@\n\nThis may take a few minutes.": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Homebrew will update these packages:\n%@\n\nThis may take a few minutes." } },
+        "pt": { "stringUnit": { "state": "translated", "value": "O Homebrew atualizará estes pacotes:\n%@\n\nIsso pode levar alguns minutos." } },
+        "es": { "stringUnit": { "state": "translated", "value": "Homebrew actualizará estos paquetes:\n%@\n\nEsto puede tardar unos minutos." } }
+      }
     }
   },
   "version": "1.0"
