@@ -37,6 +37,41 @@ struct SettingsView: View {
                 }
             }
 
+            Section("Notifications") {
+                Toggle("Critical system alerts", isOn: Binding(
+                    get: { notificationCoordinator.notificationsEnabled },
+                    set: { enabled in
+                        if enabled {
+                            Task { await notificationCoordinator.requestAuthorization() }
+                        } else {
+                            notificationCoordinator.disableNotifications()
+                        }
+                    }
+                ))
+                .disabled(notificationCoordinator.authorizationStatus == .denied)
+
+                Text("Notifications are delivered even when the panel is closed.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+
+                if !notificationCoordinator.notificationsEnabled {
+                    Button("Allow Notifications") {
+                        Task { await notificationCoordinator.requestAuthorization() }
+                    }
+                    .disabled(notificationCoordinator.authorizationStatus == .denied)
+                }
+
+                Text(notificationCoordinator.statusDescription)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+
+                if let errorMessage = notificationCoordinator.errorMessage {
+                    Label(errorMessage, systemImage: "exclamationmark.triangle")
+                        .font(.caption)
+                        .foregroundStyle(.orange)
+                }
+            }
+
             Section {
                 Label("Screen Recording permission is required for selection.", systemImage: "record.circle")
                     .font(.caption)
@@ -45,6 +80,8 @@ struct SettingsView: View {
         }
         .formStyle(.grouped)
         .padding(20)
-        .frame(width: 580, height: 310)
+        .frame(width: 580, height: 430)
     }
+
+    @EnvironmentObject private var notificationCoordinator: SystemNotificationCoordinator
 }

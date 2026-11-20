@@ -167,6 +167,11 @@ final class LocalizationTests: XCTestCase {
             startsAutomatically: false
         )
         let homebrew = HomebrewManager(executable: nil)
+        let notificationCoordinator = SystemNotificationCoordinator(
+            batteryMonitor: monitor,
+            storageMonitor: storage,
+            startMonitoring: false
+        )
         let compact = MenuBarView()
             .environmentObject(litKeyboard)
             .environmentObject(monitor)
@@ -175,7 +180,13 @@ final class LocalizationTests: XCTestCase {
             .environmentObject(homebrew)
         try await attachPanel(compact.preferredColorScheme(.light), name: "compact", maximumHeight: 650)
         try await attachPanel(compact.preferredColorScheme(.dark), name: "compact-dark", maximumHeight: 650)
-        try await attachPanel(SettingsView().environmentObject(litKeyboard).preferredColorScheme(.light), name: "settings")
+        try await attachPanel(
+            SettingsView()
+                .environmentObject(litKeyboard)
+                .environmentObject(notificationCoordinator)
+                .preferredColorScheme(.light),
+            name: "settings"
+        )
         try await attachPanel(
             TextExtractorResultView(
                 text: "A short extracted heading\nA second line of text",

@@ -4,10 +4,22 @@ import SwiftUI
 @main
 struct MacGiverApp: App {
     @StateObject private var appState = AppState(registerGlobalShortcut: true)
-    @StateObject private var batteryMonitor = BatteryMonitor()
-    @StateObject private var storageMonitor = StorageMonitor()
+    @StateObject private var batteryMonitor: BatteryMonitor
+    @StateObject private var storageMonitor: StorageMonitor
+    @StateObject private var notificationCoordinator: SystemNotificationCoordinator
     @StateObject private var audioMixer = AudioMixer()
     @StateObject private var homebrewManager = HomebrewManager()
+
+    init() {
+        let batteryMonitor = BatteryMonitor()
+        let storageMonitor = StorageMonitor()
+        _batteryMonitor = StateObject(wrappedValue: batteryMonitor)
+        _storageMonitor = StateObject(wrappedValue: storageMonitor)
+        _notificationCoordinator = StateObject(wrappedValue: SystemNotificationCoordinator(
+            batteryMonitor: batteryMonitor,
+            storageMonitor: storageMonitor
+        ))
+    }
 
     var body: some Scene {
         MenuBarExtra {
@@ -32,6 +44,7 @@ struct MacGiverApp: App {
         Settings {
             SettingsView()
                 .environmentObject(appState)
+                .environmentObject(notificationCoordinator)
         }
     }
 }
