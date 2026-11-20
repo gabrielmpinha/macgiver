@@ -54,6 +54,8 @@ struct HomebrewMenuPanel: View {
     @State private var showingUpdatesOnly = false
     @State private var packageToUninstall: HomebrewPackage?
     @State private var showingUninstallConfirmation = false
+    @State private var packagesToUpdate: [HomebrewPackage] = []
+    @State private var showingUpdateConfirmation = false
     @State private var selectedPackageIDs: Set<String> = []
 
     private var outdatedCount: Int { manager.packages.filter(\.isOutdated).count }
@@ -99,37 +101,53 @@ struct HomebrewMenuPanel: View {
         } message: {
             Text("Homebrew will remove this package. Apps and settings outside Homebrew may remain.")
         }
+        .confirmationDialog(
+            "Update \(packagesToUpdate.count.formatted()) packages?",
+            isPresented: $showingUpdateConfirmation,
+            titleVisibility: .visible
+        ) {
+            Button(packagesToUpdate.count == outdatedCount ? "Update All" : "Update Selected") {
+                let packages = packagesToUpdate
+                self.packagesToUpdate = []
+                Task { await manager.upgrade(packages) }
+            }
+            Button("Cancel", role: .cancel) { packagesToUpdate = [] }
+        } message: {
+            Text("Homebrew will update these packages:\n\(packagesToUpdate.map(\.name).joined(separator: "\n"))\n\nThis may take a few minutes.")
+        }
     }
 
     private var updateControls: some View {
         VStack(alignment: .leading, spacing: 7) {
             HStack(spacing: 7) {
                 Button {
-                    Task { await manager.upgrade(manager.packages.filter(\.isOutdated)) }
+                    packagesToUpdate = manager.packages.filter(\.isOutdated)
+                    showingUpdateConfirmation = true
                 } label: {
                     Text("Update all (\(outdatedCount.formatted()))")
                 }
                 .buttonStyle(.borderedProminent)
                 .controlSize(.small)
-                .disabled(manager.isBatchRunning || manager.runningPackageID != nil)
+                .disabled(manager.isOperationRunning)
 
                 Button {
-                    Task { await manager.upgrade(selectedOutdatedPackages) }
+                    packagesToUpdate = selectedOutdatedPackages
+                    showingUpdateConfirmation = true
                 } label: {
                     Text("Update selected (\(selectedOutdatedPackages.count.formatted()))")
                 }
                 .buttonStyle(.bordered)
                 .controlSize(.small)
-                .disabled(selectedOutdatedPackages.isEmpty || manager.isBatchRunning || manager.runningPackageID != nil)
+                .disabled(selectedOutdatedPackages.isEmpty || manager.isOperationRunning)
             }
 
             HStack {
                 Button("Select visible updates") {
                     selectedPackageIDs.formUnion(visiblePackages.filter(\.isOutdated).map(\.id))
                 }
-                .disabled(manager.isBatchRunning)
+                .disabled(manager.isOperationRunning)
                 Button("Clear selection") { selectedPackageIDs.removeAll() }
-                    .disabled(selectedPackageIDs.isEmpty || manager.isBatchRunning)
+                    .disabled(selectedPackageIDs.isEmpty || manager.isOperationRunning)
                 Spacer()
             }
             .buttonStyle(.plain)
@@ -151,6 +169,17 @@ struct HomebrewMenuPanel: View {
                         ProgressView().controlSize(.small)
                         if let progress = manager.batchProgressMessage {
                             Text(progress).font(.system(size: 10)).foregroundStyle(.secondary).lineLimit(1)
+                        }
+                        if manager.isCancelling {
+                            Text("Cancelling…")
+                                .font(.system(size: 10))
+                                .foregroundStyle(.secondary)
+                        } else {
+                            Button("Cancel", role: .cancel) {
+                                manager.cancelCurrentOperation()
+                            }
+                            .buttonStyle(.bordered)
+                            .controlSize(.mini)
                         }
                     }
                     Button("Clear log") { manager.clearLog() }
@@ -213,10 +242,19 @@ struct HomebrewMenuPanel: View {
             .frame(maxWidth: .infinity, alignment: .leading)
 
             Button {
-                Task { await manager.refresh() }
+                if manager.isOperationRunning {
+                    manager.cancelCurrentOperation()
+                } else {
+                    Task { await manager.refresh() }
+                }
             } label: {
-                if manager.isRefreshing {
+                if manager.isCancelling {
                     ProgressView().controlSize(.small).frame(width: 26, height: 26)
+                } else if manager.isOperationRunning {
+                    Image(systemName: "xmark")
+                        .font(.system(size: 12, weight: .semibold))
+                        .frame(width: 26, height: 26)
+                        .background(.primary.opacity(0.06), in: Circle())
                 } else {
                     Image(systemName: "arrow.clockwise")
                         .font(.system(size: 12, weight: .semibold))
@@ -225,9 +263,9 @@ struct HomebrewMenuPanel: View {
                 }
             }
             .buttonStyle(.plain)
-            .disabled(manager.isRefreshing || manager.runningPackageID != nil)
-            .help("Refresh packages")
-            .accessibilityLabel("Refresh packages")
+            .disabled(manager.isCancelling)
+            .help(manager.isOperationRunning ? "Cancel Homebrew operation" : "Refresh packages")
+            .accessibilityLabel(manager.isOperationRunning ? "Cancel Homebrew operation" : "Refresh packages")
         }
     }
 
@@ -363,7 +401,7 @@ struct HomebrewMenuPanel: View {
                     .buttonStyle(.plain)
                     .help("Update \(package.name)")
                     .accessibilityLabel(Text("Update \(package.name)"))
-                    .disabled(manager.isBatchRunning)
+                    .disabled(manager.isOperationRunning)
                 }
                 Button(role: .destructive) {
                     packageToUninstall = package
@@ -375,7 +413,7 @@ struct HomebrewMenuPanel: View {
                 .buttonStyle(.plain)
                 .help("Uninstall \(package.name)")
                 .accessibilityLabel(Text("Uninstall \(package.name)"))
-                .disabled(manager.isBatchRunning)
+                .disabled(manager.isOperationRunning)
             }
         }
         .padding(.horizontal, 8)
