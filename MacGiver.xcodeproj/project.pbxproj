@@ -41,6 +41,8 @@
 		A4B5C6D7E8F901A2B3C4D5E6 /* PermissionCenterTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D4E5F60718293A4B5C6D7E8F /* PermissionCenterTests.swift */; };
 		A5B6C7D8E9F012A3B4C5D6E7 /* ClipboardHistory.swift in Sources */ = {isa = PBXBuildFile; fileRef = E5F60718293A4B5C6D7E8F90 /* ClipboardHistory.swift */; };
 		A6B7C8D9E0F123A4B5C6D7E8 /* ClipboardHistoryTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F60718293A4B5C6D7E8F901A /* ClipboardHistoryTests.swift */; };
+		B8C9D0E1F234A5B6C7D8E9F0 /* MacGiverIntents.swift in Sources */ = {isa = PBXBuildFile; fileRef = B7C8D9E0F123A4B5C6D7E8F9 /* MacGiverIntents.swift */; };
+		C9D0E1F234A5B6C7D8E9F012 /* AppIntentsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C8D9E0F123A4B5C6D7E8F901 /* AppIntentsTests.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -91,6 +93,8 @@
 		D4E5F60718293A4B5C6D7E8F /* PermissionCenterTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PermissionCenterTests.swift; sourceTree = "<group>"; };
 		E5F60718293A4B5C6D7E8F90 /* ClipboardHistory.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ClipboardHistory.swift; sourceTree = "<group>"; };
 		F60718293A4B5C6D7E8F901A /* ClipboardHistoryTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ClipboardHistoryTests.swift; sourceTree = "<group>"; };
+		B7C8D9E0F123A4B5C6D7E8F9 /* MacGiverIntents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MacGiverIntents.swift; sourceTree = "<group>"; };
+		C8D9E0F123A4B5C6D7E8F901 /* AppIntentsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppIntentsTests.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXGroup section */
@@ -104,6 +108,7 @@
 				B2C3D4E5F60718293A4B5C6D /* NotificationTests.swift */,
 				D4E5F60718293A4B5C6D7E8F /* PermissionCenterTests.swift */,
 				F60718293A4B5C6D7E8F901A /* ClipboardHistoryTests.swift */,
+				C8D9E0F123A4B5C6D7E8F901 /* AppIntentsTests.swift */,
 				A6142D24C5569477CA63D9EB /* TextExtractorTests.swift */,
 				CA2F4650979E280C5B16117D /* VolumeTests.swift */,
 			);
@@ -144,6 +149,7 @@
 				92AF319A2FF136B17A7866C6 /* HomebrewMenuPanel.swift */,
 				3BD8FB012DF9E2F09F8DDF49 /* KeyboardBacklight.swift */,
 				20C307B8233A211C44204F09 /* MacGiverApp.swift */,
+				B7C8D9E0F123A4B5C6D7E8F9 /* MacGiverIntents.swift */,
 				36C933D04077EDCE5A275C41 /* MenuBarView.swift */,
 				C9D38890654D3B3CB78FFA27 /* SettingsView.swift */,
 				B1C2D3E4F5061728394A5B6C /* SystemNotificationCoordinator.swift */,
@@ -300,6 +306,7 @@
 				A2B3C4D5E6F708192A3B4C5D /* NotificationTests.swift in Sources */,
 				A4B5C6D7E8F901A2B3C4D5E6 /* PermissionCenterTests.swift in Sources */,
 				A6B7C8D9E0F123A4B5C6D7E8 /* ClipboardHistoryTests.swift in Sources */,
+				C9D0E1F234A5B6C7D8E9F012 /* AppIntentsTests.swift in Sources */,
 				2A6FDCB6B9FC31772076E760 /* BatteryTests.swift in Sources */,
 				75A031EF5C5688EDE82D2B71 /* LocalizationTests.swift in Sources */,
 				CD826A6B08AABBB135147312 /* StorageTests.swift in Sources */,
@@ -325,6 +332,7 @@
 				5D3DA5D500F7C7BBECEFA78D /* HomebrewMenuPanel.swift in Sources */,
 				FB62B27187BBF185AC84E821 /* KeyboardBacklight.swift in Sources */,
 				0B1662041AF7C1B4A1897ABC /* MacGiverApp.swift in Sources */,
+				B8C9D0E1F234A5B6C7D8E9F0 /* MacGiverIntents.swift in Sources */,
 				43438D532FF4999EAC4951ED /* MenuBarView.swift in Sources */,
 				7EF7AB19E98C451BC7AE5477 /* SettingsView.swift in Sources */,
 				A1B2C3D4E5F60718293A4B5C /* SystemNotificationCoordinator.swift in Sources */,

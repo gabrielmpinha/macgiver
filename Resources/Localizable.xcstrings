@@ -2500,6 +2500,62 @@
         "es": { "stringUnit": { "state": "translated", "value": "Extractor de texto" } }
       }
     },
+    "Refresh MacGiver": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Refresh MacGiver" } },
+        "pt": { "stringUnit": { "state": "translated", "value": "Atualizar o MacGiver" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Actualizar MacGiver" } }
+      }
+    },
+    "Refresh MacGiver's hardware status.": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Refresh MacGiver's hardware status." } },
+        "pt": { "stringUnit": { "state": "translated", "value": "Atualize o estado do hardware do MacGiver." } },
+        "es": { "stringUnit": { "state": "translated", "value": "Actualiza el estado del hardware de MacGiver." } }
+      }
+    },
+    "Start Text Extractor": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Start Text Extractor" } },
+        "pt": { "stringUnit": { "state": "translated", "value": "Iniciar o extrator de texto" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Iniciar el extractor de texto" } }
+      }
+    },
+    "Capture text from the screen.": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Capture text from the screen." } },
+        "pt": { "stringUnit": { "state": "translated", "value": "Capture texto da tela." } },
+        "es": { "stringUnit": { "state": "translated", "value": "Captura texto de la pantalla." } }
+      }
+    },
+    "Enable Keep Awake": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Enable Keep Awake" } },
+        "pt": { "stringUnit": { "state": "translated", "value": "Ativar manter acordado" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Activar mantener despierto" } }
+      }
+    },
+    "Keep the Mac awake.": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Keep the Mac awake." } },
+        "pt": { "stringUnit": { "state": "translated", "value": "Mantenha o Mac acordado." } },
+        "es": { "stringUnit": { "state": "translated", "value": "Mantén el Mac despierto." } }
+      }
+    },
+    "Disable Keep Awake": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Disable Keep Awake" } },
+        "pt": { "stringUnit": { "state": "translated", "value": "Desativar manter acordado" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Desactivar mantener despierto" } }
+      }
+    },
+    "Allow the Mac to sleep normally.": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Allow the Mac to sleep normally." } },
+        "pt": { "stringUnit": { "state": "translated", "value": "Permita que o Mac durma normalmente." } },
+        "es": { "stringUnit": { "state": "translated", "value": "Permite que el Mac entre en reposo normalmente." } }
+      }
+    },
     "Select text from anywhere": {
       "localizations": {
         "en": { "stringUnit": { "state": "translated", "value": "Select text from anywhere" } },
