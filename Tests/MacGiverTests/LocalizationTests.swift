@@ -144,9 +144,15 @@ final class LocalizationTests: XCTestCase {
             engine: LocalizationAudioProcessMixer(),
             startsAutomatically: false
         )
-        let compact = MenuBarView().environmentObject(litKeyboard).environmentObject(monitor).environmentObject(storage).environmentObject(audioMixer)
-        try await attachPanel(compact.preferredColorScheme(.light), name: "compact", maximumHeight: 570)
-        try await attachPanel(compact.preferredColorScheme(.dark), name: "compact-dark", maximumHeight: 570)
+        let homebrew = HomebrewManager(executable: nil)
+        let compact = MenuBarView()
+            .environmentObject(litKeyboard)
+            .environmentObject(monitor)
+            .environmentObject(storage)
+            .environmentObject(audioMixer)
+            .environmentObject(homebrew)
+        try await attachPanel(compact.preferredColorScheme(.light), name: "compact", maximumHeight: 650)
+        try await attachPanel(compact.preferredColorScheme(.dark), name: "compact-dark", maximumHeight: 650)
         try await attachPanel(SettingsView().environmentObject(litKeyboard).preferredColorScheme(.light), name: "settings")
         try await attachPanel(
             TextExtractorResultView(
@@ -170,18 +176,44 @@ final class LocalizationTests: XCTestCase {
         let unavailableKeyboard = AppState(keyboardBacklightController: KeyboardBacklightController(
             readBrightness: { nil }, writeBrightness: { _ in false }
         ))
-        try await attachPanel(MenuBarView().environmentObject(unavailableKeyboard).environmentObject(monitor).environmentObject(storage).environmentObject(audioMixer), name: "keyboard-error")
+        try await attachPanel(
+            MenuBarView()
+                .environmentObject(unavailableKeyboard)
+                .environmentObject(monitor)
+                .environmentObject(storage)
+                .environmentObject(audioMixer)
+                .environmentObject(homebrew),
+            name: "keyboard-error"
+        )
         try await attachPanel(BatteryMenuPanel().environmentObject(monitor).padding(14).frame(width: 380), name: "battery-details")
         try await attachPanel(StorageMenuPanel().environmentObject(storage).padding(14).frame(width: 380), name: "storage-details")
         try await attachPanel(VolumeMenuPanel().environmentObject(audioMixer).padding(14).frame(width: 380), name: "volume-details")
         let noBattery = BatteryMonitor(startAutomatically: false, readBattery: { BatteryReading(availability: .noBattery) })
         noBattery.refreshBattery()
         try await attachPanel(BatteryMenuPanel().environmentObject(noBattery).padding(14).frame(width: 380), name: "no-battery")
-        try await attachPanel(MenuBarView().environmentObject(litKeyboard).environmentObject(noBattery).environmentObject(storage).environmentObject(audioMixer), name: "compact-no-battery", maximumHeight: 570)
+        try await attachPanel(
+            MenuBarView()
+                .environmentObject(litKeyboard)
+                .environmentObject(noBattery)
+                .environmentObject(storage)
+                .environmentObject(audioMixer)
+                .environmentObject(homebrew),
+            name: "compact-no-battery",
+            maximumHeight: 650
+        )
         let unavailable = BatteryMonitor(startAutomatically: false, readBattery: { BatteryReading() })
         try await attachPanel(BatteryMenuPanel().environmentObject(unavailable).padding(14).frame(width: 380), name: "battery-unavailable")
         let unavailableStorage = StorageMonitor(startAutomatically: false, readStorage: { StorageReading() })
-        try await attachPanel(MenuBarView().environmentObject(litKeyboard).environmentObject(unavailable).environmentObject(unavailableStorage).environmentObject(audioMixer), name: "compact-unavailable", maximumHeight: 570)
+        try await attachPanel(
+            MenuBarView()
+                .environmentObject(litKeyboard)
+                .environmentObject(unavailable)
+                .environmentObject(unavailableStorage)
+                .environmentObject(audioMixer)
+                .environmentObject(homebrew),
+            name: "compact-unavailable",
+            maximumHeight: 650
+        )
 
         // Exercise the same scroll container with more content than a small display allows.
         try await attachPanel(ContentSizedScrollView(maxHeight: 300) {

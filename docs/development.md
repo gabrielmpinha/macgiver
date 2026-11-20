@@ -4,7 +4,7 @@
 
 ## Project setup
 
-Use Xcode 26 or later, Swift 6, and macOS. The deployment target is macOS 13.0. Install [XcodeGen](https://github.com/yonaskolb/XcodeGen) if you need to regenerate the project.
+Use Xcode 26 or later, Swift 6, and macOS 14.2 Sonoma or later. The deployment target is macOS 14.2. Install [XcodeGen](https://github.com/yonaskolb/XcodeGen) if you need to regenerate the project.
 
 Confirm the selected developer tools:
 

@@ -26,11 +26,11 @@ The complete interface is available in **English, Portuguese, and Spanish**, inc
 
 ## Requirements
 
-- **To run:** macOS 13 Ventura or later. Backlight control requires a supported built-in backlit keyboard.
+- **To run:** macOS 14.2 Sonoma or later. Backlight control requires a supported built-in backlit keyboard.
 - **To build:** Xcode 26 or later. The project uses Swift 6 and includes an Icon Composer asset.
 - **To regenerate the project:** [XcodeGen](https://github.com/yonaskolb/XcodeGen).
 
-The macOS deployment target is 13.0; this does not guarantee every hardware integration works on every supported release. Keyboard Light uses a private macOS interface that can change between releases.
+The macOS deployment target is 14.2; this does not guarantee every hardware integration works on every supported release. Keyboard Light uses a private macOS interface that can change between releases.
 
 ## Build and launch
 
