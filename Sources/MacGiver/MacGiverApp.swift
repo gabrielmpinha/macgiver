@@ -7,6 +7,7 @@ struct MacGiverApp: App {
     @StateObject private var batteryMonitor: BatteryMonitor
     @StateObject private var storageMonitor: StorageMonitor
     @StateObject private var notificationCoordinator: SystemNotificationCoordinator
+    @StateObject private var permissionCenter = PermissionCenter()
     @StateObject private var audioMixer = AudioMixer()
     @StateObject private var homebrewManager = HomebrewManager()
 
@@ -45,6 +46,7 @@ struct MacGiverApp: App {
             SettingsView()
                 .environmentObject(appState)
                 .environmentObject(notificationCoordinator)
+                .environmentObject(permissionCenter)
         }
     }
 }

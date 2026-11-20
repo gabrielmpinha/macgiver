@@ -172,6 +172,7 @@ final class LocalizationTests: XCTestCase {
             storageMonitor: storage,
             startMonitoring: false
         )
+        let permissionCenter = PermissionCenter()
         let compact = MenuBarView()
             .environmentObject(litKeyboard)
             .environmentObject(monitor)
@@ -184,6 +185,7 @@ final class LocalizationTests: XCTestCase {
             SettingsView()
                 .environmentObject(litKeyboard)
                 .environmentObject(notificationCoordinator)
+                .environmentObject(permissionCenter)
                 .preferredColorScheme(.light),
             name: "settings"
         )

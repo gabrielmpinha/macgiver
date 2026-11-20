@@ -72,16 +72,15 @@ struct SettingsView: View {
                 }
             }
 
-            Section {
-                Label("Screen Recording permission is required for selection.", systemImage: "record.circle")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
+            Section("Permissions") {
+                PermissionCenterView(permissionCenter: permissionCenter)
             }
         }
         .formStyle(.grouped)
         .padding(20)
-        .frame(width: 580, height: 430)
+        .frame(width: 620, height: 620)
     }
 
     @EnvironmentObject private var notificationCoordinator: SystemNotificationCoordinator
+    @EnvironmentObject private var permissionCenter: PermissionCenter
 }

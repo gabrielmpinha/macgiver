@@ -3382,6 +3382,111 @@
         "es": { "stringUnit": { "state": "translated", "value": "No se pudo entregar una notificación." } }
       }
     },
+    "Permissions": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Permissions" } },
+        "pt": { "stringUnit": { "state": "translated", "value": "Permissões" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Permisos" } }
+      }
+    },
+    "Permission Center": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Permission Center" } },
+        "pt": { "stringUnit": { "state": "translated", "value": "Central de permissões" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Centro de permisos" } }
+      }
+    },
+    "Refresh permission status": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Refresh permission status" } },
+        "pt": { "stringUnit": { "state": "translated", "value": "Atualizar status das permissões" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Actualizar estado de permisos" } }
+      }
+    },
+    "MacGiver never requests permissions when it opens. Refresh after changing a permission in System Settings.": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "MacGiver never requests permissions when it opens. Refresh after changing a permission in System Settings." } },
+        "pt": { "stringUnit": { "state": "translated", "value": "O MacGiver nunca solicita permissões ao abrir. Atualize após alterar uma permissão nos Ajustes do Sistema." } },
+        "es": { "stringUnit": { "state": "translated", "value": "MacGiver nunca solicita permisos al abrirse. Actualiza después de cambiar un permiso en Ajustes del Sistema." } }
+      }
+    },
+    "Screen Recording": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Screen Recording" } },
+        "pt": { "stringUnit": { "state": "translated", "value": "Gravação de tela" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Grabación de pantalla" } }
+      }
+    },
+    "Accessibility": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Accessibility" } },
+        "pt": { "stringUnit": { "state": "translated", "value": "Acessibilidade" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Accesibilidad" } }
+      }
+    },
+    "System Audio Recording": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "System Audio Recording" } },
+        "pt": { "stringUnit": { "state": "translated", "value": "Gravação de áudio do sistema" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Grabación de audio del sistema" } }
+      }
+    },
+    "Required by Text Extractor to capture the selected display locally.": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Required by Text Extractor to capture the selected display locally." } },
+        "pt": { "stringUnit": { "state": "translated", "value": "Necessária para o Extrator de Texto capturar localmente a tela selecionada." } },
+        "es": { "stringUnit": { "state": "translated", "value": "Necesario para que el Extractor de texto capture localmente la pantalla seleccionada." } }
+      }
+    },
+    "Required by Keyboard Lock to intercept keyboard input.": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Required by Keyboard Lock to intercept keyboard input." } },
+        "pt": { "stringUnit": { "state": "translated", "value": "Necessária para o Bloqueio do Teclado interceptar a entrada do teclado." } },
+        "es": { "stringUnit": { "state": "translated", "value": "Necesario para que el Bloqueo del teclado intercepte la entrada del teclado." } }
+      }
+    },
+    "Required by the per-application volume mixer. macOS does not expose a reliable preflight status for this permission.": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Required by the per-application volume mixer. macOS does not expose a reliable preflight status for this permission." } },
+        "pt": { "stringUnit": { "state": "translated", "value": "Necessária para o mixer de volume por aplicativo. O macOS não expõe um status de pré-verificação confiável para essa permissão." } },
+        "es": { "stringUnit": { "state": "translated", "value": "Necesario para el mezclador de volumen por aplicación. macOS no expone un estado previo fiable para este permiso." } }
+      }
+    },
+    "Granted": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Granted" } },
+        "pt": { "stringUnit": { "state": "translated", "value": "Concedida" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Concedido" } }
+      }
+    },
+    "Not enabled": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Not enabled" } },
+        "pt": { "stringUnit": { "state": "translated", "value": "Não ativada" } },
+        "es": { "stringUnit": { "state": "translated", "value": "No activado" } }
+      }
+    },
+    "Unknown": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Unknown" } },
+        "pt": { "stringUnit": { "state": "translated", "value": "Desconhecida" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Desconocido" } }
+      }
+    },
+    "Open Settings": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Open Settings" } },
+        "pt": { "stringUnit": { "state": "translated", "value": "Abrir Ajustes" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Abrir Ajustes" } }
+      }
+    },
+    "Open the matching Privacy & Security panel": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Open the matching Privacy & Security panel" } },
+        "pt": { "stringUnit": { "state": "translated", "value": "Abrir o painel correspondente de Privacidade e Segurança" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Abrir el panel correspondiente de Privacidad y seguridad" } }
+      }
+    },
     "Battery Low": {
       "localizations": {
         "en": { "stringUnit": { "state": "translated", "value": "Battery Low" } },
