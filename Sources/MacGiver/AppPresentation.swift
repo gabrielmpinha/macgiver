@@ -114,7 +114,7 @@ final class AppPresentation: NSObject, NSApplicationDelegate, NSWindowDelegate, 
         panel.makeLauncher = { [weak self, weak panel] layout in
             guard let self, let panel else { return AnyView(EmptyView()) }
             return AnyView(NotchLauncher(
-                layout: layout, controls: panel.controls,
+                layout: layout, controls: panel.controls, playback: panel.playback,
                 onToggle: { [weak panel] in panel?.toggleDashboard() }
             )
                 .environmentObject(batteryMonitor))

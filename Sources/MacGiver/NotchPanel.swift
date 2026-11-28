@@ -13,6 +13,7 @@ struct NotchLayout: Equatable {
     let expandedMaxHeight: CGFloat
 
     static let launcherLip: CGFloat = 6
+    static let playbackHeight: CGFloat = 42
 
     @MainActor
     static var current: Self? {
@@ -57,7 +58,9 @@ struct NotchLayout: Equatable {
     }
 
     func launcherFrame(preview: Bool) -> CGRect {
-        alignedFrame(width: preview ? previewWidth : notchWidth, height: notchHeight + Self.launcherLip)
+        let playbackHeight = preview ? Self.playbackHeight : 0
+        return alignedFrame(width: preview ? previewWidth : notchWidth,
+                            height: notchHeight + Self.launcherLip + playbackHeight)
     }
 
     func dashboardFrame(contentHeight: CGFloat) -> CGRect {
@@ -84,6 +87,7 @@ final class NotchPanel: NSPanel {
 
     private var layout: NotchLayout?
     let controls = NotchSystemControls()
+    let playback = NotchPlayback()
     private var isExpanded: Bool { controls.isDashboardOpen }
     private var launcher: NSHostingView<AnyView>?
     private var dashboard: NotchDashboardViewport?
@@ -159,6 +163,7 @@ final class NotchPanel: NSPanel {
         }
 
         viewport.isInteractive = true
+        viewport.showsPlayback = false
         makeKeyAndOrderFront(nil)
         makeFirstResponder(viewport.dashboardContent)
         animateFrame(to: layout.dashboardFrame(contentHeight: viewport.contentHeight),
@@ -179,6 +184,8 @@ final class NotchPanel: NSPanel {
         resignKey()
         hasShadow = false
         let staysPreviewing = animated && layout.hoverRegion(preview: true).contains(NSEvent.mouseLocation)
+        dashboard.showsPlayback = staysPreviewing
+        if staysPreviewing { playback.refresh() }
         let finish: () -> Void = { [weak self] in
             self?.showLauncher(at: layout, preview: staysPreviewing)
             if staysPreviewing { self?.updateHover() }
@@ -244,6 +251,7 @@ final class NotchPanel: NSPanel {
 
     private func updateLauncher(at layout: NotchLayout, preview: Bool) {
         isPreviewing = preview
+        if preview { playback.refresh() }
         animateFrame(to: layout.launcherFrame(preview: preview), duration: 0.15)
     }
 
@@ -369,6 +377,7 @@ private final class NotchDashboardViewport: NSView {
     private let notchLayout: NotchLayout
     var contentHeight: CGFloat { didSet { needsLayout = true } }
     var isInteractive = true
+    var showsPlayback = false { didSet { needsLayout = true } }
 
     init(content: NSView, launcher: NSView, layout: NotchLayout, height: CGFloat) {
         dashboardContent = content
@@ -399,9 +408,14 @@ private final class NotchDashboardViewport: NSView {
             width: notchLayout.expandedWidth, height: contentHeight
         )
         let stripWidth = min(bounds.width, notchLayout.previewWidth)
+        let stripHeight = notchLayout.notchHeight + NotchLayout.launcherLip
+        let playbackHeight = NotchLayout.playbackHeight
+        let remaining = max(0, bounds.height - stripHeight - playbackHeight)
+        let playbackReveal = showsPlayback ? max(0, playbackHeight - remaining) : 0
         launcher.frame = CGRect(
             x: (bounds.width - stripWidth) / 2, y: 0,
-            width: stripWidth, height: notchLayout.notchHeight + NotchLayout.launcherLip
+            width: stripWidth,
+            height: stripHeight + playbackReveal
         )
     }
 

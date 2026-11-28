@@ -11,6 +11,7 @@ struct NotchLauncher: View {
     @EnvironmentObject private var battery: BatteryMonitor
     let layout: NotchLayout
     let controls: NotchSystemControls
+    let playback: NotchPlayback
     let onToggle: () -> Void
 
     var body: some View {
@@ -19,31 +20,25 @@ struct NotchLauncher: View {
             let wing = min(fullWing, max(0, (geometry.size.width - layout.notchWidth) / 2))
             let progress = wing / fullWing
 
-            HStack(spacing: 0) {
-                wingControl(width: wing, fullWidth: fullWing, isLeft: true) {
-                    levelSlider(
-                        "System Volume", symbol: controls.volume == 0 ? "speaker.slash" : "speaker.wave.2",
-                        value: controls.volume, tint: NotchPalette.accent, set: controls.setVolume
-                    )
-                }
+            let stripHeight = layout.notchHeight + NotchLayout.launcherLip
+            let visiblePlayback = min(NotchLayout.playbackHeight, max(0, geometry.size.height - stripHeight))
+            let showPlayback = !controls.isDashboardOpen && visiblePlayback > 0
 
-                Button(action: onToggle) {
-                    Color.clear
-                        .frame(width: layout.notchWidth)
-                        .frame(maxHeight: .infinity)
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel(controls.isDashboardOpen ? Text("Collapse MacGiver") : Text("Open MacGiver"))
-                .accessibilityValue(battery.reading.percent == nil ? Text("") : Text("Battery: \(battery.reading.percentText)"))
+            VStack(spacing: 0) {
+                controlsStrip(wing: wing, fullWing: fullWing)
+                    .frame(height: stripHeight)
 
-                wingControl(width: wing, fullWidth: fullWing, isLeft: false) {
-                    levelSlider("Screen Brightness", symbol: "sun.max", value: controls.brightness, tint: .white) {
-                        controls.setBrightness($0, displayID: layout.displayID)
-                    }
+                if showPlayback {
+                    NotchPlaybackStrip(playback: playback)
+                        .frame(height: NotchLayout.playbackHeight)
+                        .frame(height: visiblePlayback, alignment: .top)
+                        .clipped()
+                        .opacity(min(1, visiblePlayback / 22))
+                        .allowsHitTesting(visiblePlayback >= 30)
+                        .accessibilityHidden(visiblePlayback < 30)
                 }
             }
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
             .background {
                 UnevenRoundedRectangle(bottomLeadingRadius: 7 + 7 * progress,
                                        bottomTrailingRadius: 7 + 7 * progress)
@@ -53,12 +48,40 @@ struct NotchLauncher: View {
                 guard progress >= 0.8 else { return }
                 while !Task.isCancelled {
                     controls.refresh(displayID: layout.displayID)
+                    if !controls.isDashboardOpen { playback.refresh() }
                     do { try await Task.sleep(for: .milliseconds(400)) } catch { return }
                 }
             }
         }
-        .frame(height: layout.notchHeight + NotchLayout.launcherLip)
         .environment(\.colorScheme, .dark)
+    }
+
+    private func controlsStrip(wing: CGFloat, fullWing: CGFloat) -> some View {
+        HStack(spacing: 0) {
+            wingControl(width: wing, fullWidth: fullWing, isLeft: true) {
+                levelSlider(
+                    "System Volume", symbol: controls.volume == 0 ? "speaker.slash" : "speaker.wave.2",
+                    value: controls.volume, tint: NotchPalette.accent, set: controls.setVolume
+                )
+            }
+
+            Button(action: onToggle) {
+                Color.clear
+                    .frame(width: layout.notchWidth)
+                    .frame(maxHeight: .infinity)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(controls.isDashboardOpen ? Text("Collapse MacGiver") : Text("Open MacGiver"))
+            .accessibilityValue(battery.reading.percent == nil ? Text("") : Text("Battery: \(battery.reading.percentText)"))
+
+            wingControl(width: wing, fullWidth: fullWing, isLeft: false) {
+                levelSlider("Screen Brightness", symbol: "sun.max", value: controls.brightness, tint: .white) {
+                    controls.setBrightness($0, displayID: layout.displayID)
+                }
+            }
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 
     private func levelSlider(_ title: LocalizedStringKey, symbol: String, value: Double?, tint: Color,
@@ -95,6 +118,73 @@ struct NotchLauncher: View {
             .allowsHitTesting(width >= fullWidth * 0.8)
             .accessibilityHidden(width < fullWidth * 0.8)
             .frame(maxHeight: .infinity, alignment: .top)
+    }
+}
+
+private struct NotchPlaybackStrip: View {
+    let playback: NotchPlayback
+
+    var body: some View {
+        VStack(spacing: 2) {
+            Divider().overlay(.white.opacity(0.08)).padding(.horizontal, 16)
+            HStack(spacing: 8) {
+                if playback.players.isEmpty {
+                    Label("Open Music or Spotify", systemImage: "music.note")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .lineLimit(1)
+                } else if playback.players.count == 1, let player = playback.selected {
+                    Label(player.name, systemImage: "music.note")
+                        .font(.caption.weight(.medium))
+                        .lineLimit(1)
+                } else {
+                    ForEach(playback.players, id: \.self) { player in
+                        Button {
+                            playback.select(player)
+                        } label: {
+                            Text(verbatim: player.name)
+                                .font(.caption.weight(.medium))
+                                .lineLimit(1)
+                                .padding(.horizontal, 8)
+                                .frame(height: 25)
+                                .background(.white.opacity(playback.selected == player ? 0.12 : 0), in: Capsule())
+                        }
+                        .buttonStyle(NotchButtonStyle(tint: NotchPalette.accent))
+                        .disabled(playback.isSending)
+                        .accessibilityAddTraits(playback.selected == player ? .isSelected : [])
+                    }
+                }
+                if let message = playback.message {
+                    Image(systemName: "exclamationmark.circle")
+                        .foregroundStyle(.orange)
+                        .help(message)
+                        .accessibilityLabel(Text(verbatim: message))
+                }
+                Spacer(minLength: 2)
+                HStack(spacing: 3) {
+                    transport("Previous Track", symbol: "backward.end.fill", command: .previous)
+                    transport("Play or Pause", symbol: "playpause.fill", command: .playPause)
+                    transport("Next Track", symbol: "forward.end.fill", command: .next)
+                }
+                .disabled(playback.selected == nil || playback.isSending)
+            }
+            .padding(.horizontal, 14)
+        }
+    }
+
+    private func transport(_ title: LocalizedStringKey, symbol: String, command: NotchPlaybackCommand) -> some View {
+        Button {
+            playback.send(command)
+        } label: {
+            Image(systemName: symbol)
+                .font(.system(size: 13, weight: .semibold))
+                .foregroundStyle(playback.selected == nil || playback.isSending ? .secondary : .primary)
+                .frame(width: 32, height: 28)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(NotchButtonStyle(tint: NotchPalette.accent))
+        .help(Text(title))
+        .accessibilityLabel(Text(title))
     }
 }
 

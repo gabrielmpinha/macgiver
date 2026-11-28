@@ -71,6 +71,48 @@
         "es": { "stringUnit": { "state": "translated", "value": "Brillo de la pantalla" } }
       }
     },
+    "Open Music or Spotify": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Open Music or Spotify" } },
+        "pt": { "stringUnit": { "state": "translated", "value": "Abra o app Música ou Spotify" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Abre Música o Spotify" } }
+      }
+    },
+    "Previous Track": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Previous Track" } },
+        "pt": { "stringUnit": { "state": "translated", "value": "Faixa anterior" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Pista anterior" } }
+      }
+    },
+    "Play or Pause": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Play or Pause" } },
+        "pt": { "stringUnit": { "state": "translated", "value": "Reproduzir ou pausar" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Reproducir o pausar" } }
+      }
+    },
+    "Next Track": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Next Track" } },
+        "pt": { "stringUnit": { "state": "translated", "value": "Próxima faixa" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Pista siguiente" } }
+      }
+    },
+    "Allow music control in Privacy & Security → Automation.": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Allow music control in Privacy & Security → Automation." } },
+        "pt": { "stringUnit": { "state": "translated", "value": "Permita o controle em Privacidade e Segurança → Automação." } },
+        "es": { "stringUnit": { "state": "translated", "value": "Permite el control en Privacidad y seguridad → Automatización." } }
+      }
+    },
+    "Playback command failed.": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Playback command failed." } },
+        "pt": { "stringUnit": { "state": "translated", "value": "Não foi possível controlar a reprodução." } },
+        "es": { "stringUnit": { "state": "translated", "value": "No se pudo controlar la reproducción." } }
+      }
+    },
     "Battery": {
       "localizations": {
         "en": { "stringUnit": { "state": "translated", "value": "Battery" } },

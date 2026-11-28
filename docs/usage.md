@@ -14,6 +14,8 @@ The panel fits its content up to the available screen height. Scrolling is avail
 
 Open **Settings**, then choose **Placement > Show MacGiver in > Notch**. MacGiver sits at the camera notch on the MacBook display. Move the pointer over the notch to reveal two sliders. Drag the left slider to adjust the current audio output volume, and the right slider to adjust the brightness of the MacBook display. Both stay available while the dashboard is open. A slider is disabled when the device does not support that control.
 
+The lower part of the hover preview provides previous track, play/pause, and next track for Apple Music and the Spotify desktop app. If both are running, click the player you want to control. macOS may ask for Automation permission the first time you use a playback button.
+
 Click the center of the notch to open or close the dashboard. Its overview shows battery and storage summaries, the per-app mixer, Homebrew, Text Extractor, and utility switches. Press **Esc**, click the up chevron, or click outside the app to collapse it. The gear opens **Settings**, where you can switch back to **Menu Bar**.
 
 If the notched display becomes unavailable, MacGiver temporarily uses the menu bar. It returns to the notch when that display is available again. The selected placement is saved across launches.

@@ -1,3 +1,5 @@
+import AppKit
+import Carbon
 import Foundation
 import XCTest
 @testable import MacGiver
@@ -18,7 +20,7 @@ final class NotchTests: XCTestCase {
         XCTAssertEqual(compact.maxY, frame.maxY)
         XCTAssertEqual(compact.minY, 1115 - NotchLayout.launcherLip)
         XCTAssertEqual(preview.maxY, compact.maxY)
-        XCTAssertEqual(preview.height, compact.height)
+        XCTAssertEqual(preview.height, compact.height + NotchLayout.playbackHeight)
         XCTAssertEqual(preview.minX, compact.minX - 120)
         XCTAssertEqual(preview.maxX, compact.maxX + 120)
         XCTAssertEqual(expanded.midX, compact.midX)
@@ -29,10 +31,44 @@ final class NotchTests: XCTestCase {
         XCTAssertFalse(layout.hoverRegion(preview: false).contains(wing))
         XCTAssertTrue(layout.hoverRegion(preview: true).contains(wing))
         XCTAssertTrue(layout.hoverRegion(preview: false).contains(CGPoint(x: compact.midX, y: 1106)))
-        XCTAssertFalse(layout.hoverRegion(preview: true).contains(CGPoint(x: compact.midX, y: 1095)))
+        let playbackPoint = CGPoint(x: compact.midX, y: 1095)
+        XCTAssertFalse(layout.hoverRegion(preview: false).contains(playbackPoint))
+        XCTAssertTrue(layout.hoverRegion(preview: true).contains(playbackPoint))
+        XCTAssertFalse(layout.hoverRegion(preview: true).contains(CGPoint(x: compact.midX, y: 1050)))
         let dashboardBody = CGRect(x: expanded.minX, y: expanded.minY,
                                    width: expanded.width, height: expanded.height - layout.notchHeight)
         XCTAssertTrue(visibleFrame.contains(dashboardBody))
+    }
+
+    @MainActor
+    func testPlaybackCommandsReachTheAddressedProcess() async {
+        let events = NSAppleEventManager.shared()
+        let receiver = PlaybackEventReceiver()
+        for player in NotchMusicPlayer.allCases {
+            for command in NotchPlaybackCommand.allCases {
+                events.setEventHandler(receiver, andSelector: #selector(PlaybackEventReceiver.receive(_:reply:)),
+                                       forEventClass: player.eventClass, andEventID: command.rawValue)
+            }
+        }
+        defer {
+            for player in NotchMusicPlayer.allCases {
+                for command in NotchPlaybackCommand.allCases {
+                    events.removeEventHandler(forEventClass: player.eventClass, andEventID: command.rawValue)
+                }
+            }
+        }
+
+        let process = ProcessInfo.processInfo.processIdentifier
+        for player in NotchMusicPlayer.allCases {
+            for command in NotchPlaybackCommand.allCases {
+                let error = await Task.detached {
+                    NotchPlayback.send(command, to: player, processID: process)
+                }.value
+                XCTAssertNil(error)
+                XCTAssertEqual(receiver.lastEvent?.eventClass, player.eventClass)
+                XCTAssertEqual(receiver.lastEvent?.eventID, command.rawValue)
+            }
+        }
     }
 
     func testFrameAnimationKeepsTheNotchAnchoredWhenReversed() {
@@ -80,5 +116,18 @@ final class NotchTests: XCTestCase {
         XCTAssertEqual(preference.resolved(hasNotch: false), .menuBar)
         XCTAssertEqual(AppPlacement.preferred(in: defaults).resolved(hasNotch: true), .notch)
         XCTAssertEqual(AppPlacement.menuBar.resolved(hasNotch: true), .menuBar)
+    }
+}
+
+private final class PlaybackEventReceiver: NSObject {
+    private let lock = NSLock()
+    private var event: (eventClass: AEEventClass, eventID: AEEventID)?
+
+    var lastEvent: (eventClass: AEEventClass, eventID: AEEventID)? {
+        lock.withLock { event }
+    }
+
+    @objc func receive(_ event: NSAppleEventDescriptor, reply: NSAppleEventDescriptor) {
+        lock.withLock { self.event = (event.eventClass, event.eventID) }
     }
 }
