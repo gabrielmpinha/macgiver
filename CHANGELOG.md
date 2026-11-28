@@ -2,6 +2,12 @@
 
 This file records documented changes from its introduction onward; it does not reconstruct earlier release history.
 
+## Unreleased — Notch mode
+
+- Added an optional capsule at the MacBook camera notch with battery charge, utility status, and an expandable dashboard.
+- Added a persistent placement setting with automatic menu bar fallback when the notched display is unavailable.
+- Added English, Portuguese, and Spanish labels for the new interface.
+
 ## 2026-10-11 — Homebrew package manager
 
 - Added a menu-bar panel for installed formulae and casks with package search, installed/latest versions, and an updates-only filter.

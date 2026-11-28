@@ -24,9 +24,11 @@ final class LocalizationTests: XCTestCase {
         XCTAssertGreaterThan(try table(language: "en", extension: "strings").count, 60)
     }
 
-    func testRecentMacOSAndHomebrewCopyExistsInEveryLanguage() throws {
+    func testRecentAppCopyExistsInEveryLanguage() throws {
         let requiredKeys: Set<String> = [
             "About MacGiver", "Settings…", "Refresh", "MacGiver Help",
+            "Placement", "Show MacGiver in", "Menu Bar", "Notch", "Open MacGiver", "Collapse MacGiver",
+            "Notch mode uses the menu bar when a display with a camera notch is unavailable.",
             "Prevents the Mac from going to sleep while enabled.",
             "Blocks keyboard input while enabled. Use the mouse or trackpad to turn it off.",
             "Turns the built-in keyboard backlight on or off.", "On", "Off",
@@ -175,7 +177,18 @@ final class LocalizationTests: XCTestCase {
             .environmentObject(homebrew)
         try await attachPanel(compact.preferredColorScheme(.light), name: "compact", maximumHeight: 650)
         try await attachPanel(compact.preferredColorScheme(.dark), name: "compact-dark", maximumHeight: 650)
-        try await attachPanel(SettingsView().environmentObject(litKeyboard).preferredColorScheme(.light), name: "settings")
+        let notch = MenuBarView(notchSize: CGSize(width: 460, height: 660))
+            .environmentObject(litKeyboard)
+            .environmentObject(monitor)
+            .environmentObject(storage)
+            .environmentObject(audioMixer)
+            .environmentObject(homebrew)
+        try await attachPanel(notch, name: "notch-dashboard", maximumHeight: 660)
+        try await attachPanel(
+            NotchLauncher(width: 208, onExpand: {}).environmentObject(litKeyboard).environmentObject(monitor),
+            name: "notch-launcher"
+        )
+        try await attachPanel(SettingsView(placement: .constant(.menuBar), hasNotch: true).environmentObject(litKeyboard).preferredColorScheme(.light), name: "settings")
         try await attachPanel(
             TextExtractorResultView(
                 text: "A short extracted heading\nA second line of text",

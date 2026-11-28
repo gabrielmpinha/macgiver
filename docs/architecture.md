@@ -40,12 +40,15 @@ flowchart TD
 
 | Source | Responsibility |
 | --- | --- |
-| [MacGiverApp.swift](../Sources/MacGiver/MacGiverApp.swift) | Owns app-lifetime state, battery monitoring, storage monitoring, and audio mixing; injects them into the menu bar UI. |
+| [MacGiverApp.swift](../Sources/MacGiver/MacGiverApp.swift) | Declares the menu bar scene and app commands. |
+| [AppPresentation.swift](../Sources/MacGiver/AppPresentation.swift) | Owns shared utility models and coordinates the saved placement, display fallback, and Settings window. |
+| [NotchPanel.swift](../Sources/MacGiver/NotchPanel.swift) | Positions a floating AppKit panel beneath the hardware notch using the unobscured screen areas and safe-area inset. |
+| [NotchView.swift](../Sources/MacGiver/NotchView.swift) | SwiftUI notch capsule, live battery and storage summaries, and dashboard shortcuts. |
 | [MenuBarView.swift](../Sources/MacGiver/MenuBarView.swift) | Utility switches, compact/expanded presentation, one-second visible-panel brightness/audio refresh, and quit action. |
 | [AudioMixer.swift](../Sources/MacGiver/AudioMixer.swift) | Running-application discovery, per-app volume state, Core Audio process taps, private aggregate rendering, and injectable provider/engine boundaries. |
 | [AppState.swift](../Sources/MacGiver/AppState.swift) | Main-actor published utility state, menu symbol, idle-sleep assertion, keyboard event tap, backlight errors, text-extractor launch action, and persisted shortcut registration. |
 | [GlobalShortcut.swift](../Sources/MacGiver/GlobalShortcut.swift) | Carbon global hot-key registration, shortcut persistence/formatting, and the native settings recorder control. |
-| [SettingsView.swift](../Sources/MacGiver/SettingsView.swift) | Native macOS Settings scene content for configuring Text Extractor and showing its permission prerequisite. |
+| [SettingsView.swift](../Sources/MacGiver/SettingsView.swift) | Native settings form for app placement and the Text Extractor shortcut. |
 | [TextExtractor.swift](../Sources/MacGiver/TextExtractor.swift) | Display capture, drag-selection overlay, Vision OCR, copyable result panel, and Screen Recording permission guidance. |
 | [KeyboardBacklight.swift](../Sources/MacGiver/KeyboardBacklight.swift) | Brightness restoration and verified writes through a runtime-loaded CoreBrightness adapter. |
 | [BatteryReading.swift](../Sources/MacGiver/BatteryReading.swift) | Hardware reads, battery value decoding, availability states, and bounded chart history. |

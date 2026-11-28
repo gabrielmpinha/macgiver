@@ -4,11 +4,19 @@
 
 ## Open the panel
 
-Launch MacGiver, then click its menu bar icon. The app runs without a Dock icon or a standalone window.
+Launch MacGiver, then click its menu bar icon. The app runs without a Dock icon.
 
 The panel opens with square battery and storage summaries side by side, an app-volume row, and three utility switches. Battery shows the charge and power state; storage highlights free space and labels its usage bar with the percentage used. Click either tile or anywhere on the app-volume row to open details within the same panel. Use the back chevron to return. Closing and reopening the panel returns it to the compact layout.
 
 The panel fits its content up to the available screen height. Scrolling is available when details, status messages, or a smaller display need more room.
+
+## Use MacGiver at the notch
+
+Open **Settings**, then choose **Placement > Show MacGiver in > Notch**. The menu bar icon gives way to a capsule just below the camera notch on the MacBook display. The capsule shows battery charge and changes its icon when Keep Awake or Lock Keyboard is active.
+
+Click the capsule to open battery and storage summaries, audio, Homebrew, Text Extractor, and the utility switches. Press **Esc**, click the up chevron, or click outside the app to collapse it. The gear opens **Settings**, where you can switch back to **Menu Bar**.
+
+If the notched display becomes unavailable, MacGiver temporarily uses the menu bar. It returns to the notch when that display is available again. The selected placement is saved across launches.
 
 ## Updating MacGiver
 

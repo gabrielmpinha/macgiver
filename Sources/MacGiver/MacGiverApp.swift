@@ -3,35 +3,62 @@ import SwiftUI
 
 @main
 struct MacGiverApp: App {
-    @StateObject private var appState = AppState(registerGlobalShortcut: true)
-    @StateObject private var batteryMonitor = BatteryMonitor()
-    @StateObject private var storageMonitor = StorageMonitor()
-    @StateObject private var audioMixer = AudioMixer()
-    @StateObject private var homebrewManager = HomebrewManager()
+    @NSApplicationDelegateAdaptor(AppPresentation.self) private var presentation
 
     var body: some Scene {
-        MenuBarExtra {
-            MenuBarView()
-                .environmentObject(appState)
-                .environmentObject(batteryMonitor)
-                .environmentObject(storageMonitor)
-                .environmentObject(audioMixer)
-                .environmentObject(homebrewManager)
+        MacGiverMenu(presentation: presentation, appState: presentation.appState)
+    }
+}
+
+private struct MacGiverMenu: Scene {
+    @ObservedObject var presentation: AppPresentation
+    @ObservedObject var appState: AppState
+
+    var body: some Scene {
+        MenuBarExtra(isInserted: Binding(
+            get: { presentation.menuBarInserted },
+            set: presentation.menuBarInsertionChanged
+        )) {
+            presentation.withUtilities(MenuBarView(onOpenSettings: presentation.openSettings))
+                .background(MenuBarWindowReader { presentation.menuBarWindow = $0 })
         } label: {
             Image(systemName: appState.menuBarSymbolName)
                 .symbolRenderingMode(.hierarchical)
                 .help("MacGiver")
         }
         .menuBarExtraStyle(.window)
-        .environmentObject(appState)
-        .environmentObject(audioMixer)
         .commands {
-            MacGiverCommands(appState: appState, audioMixer: audioMixer)
+            MacGiverCommands(
+                appState: appState,
+                audioMixer: presentation.audioMixer,
+                openSettings: presentation.openSettings
+            )
+        }
+    }
+}
+
+private struct MenuBarWindowReader: NSViewRepresentable {
+    let onMove: (NSWindow?) -> Void
+
+    func makeNSView(context: Context) -> Reader {
+        Reader(onMove: onMove)
+    }
+
+    func updateNSView(_ view: Reader, context: Context) {}
+
+    final class Reader: NSView {
+        let onMove: (NSWindow?) -> Void
+
+        init(onMove: @escaping (NSWindow?) -> Void) {
+            self.onMove = onMove
+            super.init(frame: .zero)
         }
 
-        Settings {
-            SettingsView()
-                .environmentObject(appState)
+        required init?(coder: NSCoder) { nil }
+
+        override func viewDidMoveToWindow() {
+            super.viewDidMoveToWindow()
+            onMove(window)
         }
     }
 }
@@ -39,7 +66,7 @@ struct MacGiverApp: App {
 private struct MacGiverCommands: Commands {
     let appState: AppState
     let audioMixer: AudioMixer
-    @Environment(\.openSettings) private var openSettings
+    let openSettings: () -> Void
 
     var body: some Commands {
         // Replace the system item so About is represented exactly once.
@@ -53,8 +80,6 @@ private struct MacGiverCommands: Commands {
             }
         }
 
-        // The Settings scene normally supplies this item. Replacing the group
-        // keeps one canonical Settings… command with the standard shortcut.
         CommandGroup(replacing: .appSettings) {
             Button("Settings…") {
                 openSettings()
