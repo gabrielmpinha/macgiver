@@ -54,4 +54,78 @@ final class StorageReadingTests: XCTestCase {
 
         XCTAssertEqual(history.points(since: base).map(\.segment), [0, 1])
     }
+
+    func testHistoryStoreRoundTripsOnlyGraphSamples() async throws {
+        let directory = try makeTemporaryDirectory()
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let store = StorageHistoryStore(directoryURL: directory)
+        let base = Date(timeIntervalSince1970: 100_000)
+        let samples = [
+            StorageSample(date: base, usedPercent: 50, startsSegment: false),
+            StorageSample(date: base.addingTimeInterval(5), usedPercent: 51, startsSegment: true)
+        ]
+
+        await store.save(samples)
+
+        let loaded = await store.load()
+        XCTAssertEqual(loaded?.map(\.date), samples.map(\.date))
+        XCTAssertEqual(loaded?.map(\.usedPercent), samples.map(\.usedPercent))
+        XCTAssertEqual(loaded?.map(\.startsSegment), samples.map(\.startsSegment))
+
+        let serialized = try String(contentsOf: store.fileURL, encoding: .utf8)
+        XCTAssertTrue(serialized.contains("\"version\":1"))
+        XCTAssertFalse(serialized.contains("totalBytes"))
+        XCTAssertFalse(serialized.contains("freeBytes"))
+    }
+
+    func testHistoryStoreIgnoresCorruptedAndUnknownVersions() async throws {
+        let directory = try makeTemporaryDirectory()
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let store = StorageHistoryStore(directoryURL: directory)
+
+        try Data("not-json".utf8).write(to: store.fileURL)
+        let corrupted = await store.load()
+        XCTAssertNil(corrupted)
+
+        try Data(#"{"version":999,"samples":[]}"#.utf8).write(to: store.fileURL)
+        let unknownVersion = await store.load()
+        XCTAssertNil(unknownVersion)
+    }
+
+    @MainActor
+    func testMonitorLoadsHistoryAsynchronouslyAndPersistsInjectedFile() async throws {
+        let directory = try makeTemporaryDirectory()
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let store = StorageHistoryStore(directoryURL: directory)
+        let base = Date(timeIntervalSince1970: 100_000)
+        await store.save([StorageSample(date: base, usedPercent: 50)])
+
+        let monitor = StorageMonitor(
+            startAutomatically: false,
+            readStorage: { StorageReading.decode(totalBytes: 1_000, freeBytes: 490, date: base.addingTimeInterval(5)) },
+            historyStore: store,
+            persistenceDebounce: .zero,
+            minimumPersistenceInterval: 0,
+            now: { base.addingTimeInterval(5) }
+        )
+        XCTAssertTrue(monitor.history.samples.isEmpty, "Loading must not happen synchronously in init")
+
+        for _ in 0..<20 {
+            await Task.yield()
+            if !monitor.history.samples.isEmpty { break }
+        }
+        XCTAssertEqual(monitor.history.samples.map(\.usedPercent), [50])
+
+        monitor.refreshStorage()
+        for _ in 0..<20 { await Task.yield() }
+        let persisted = await store.load()
+        XCTAssertEqual(persisted?.map(\.usedPercent), [50, 51])
+    }
+
+    private func makeTemporaryDirectory() throws -> URL {
+        let directory = FileManager.default.temporaryDirectory
+            .appendingPathComponent("MacGiverStorageTests-\(UUID().uuidString)", isDirectory: true)
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        return directory
+    }
 }

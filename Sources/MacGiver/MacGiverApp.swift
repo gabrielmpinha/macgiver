@@ -3,11 +3,48 @@ import SwiftUI
 
 @main
 struct MacGiverApp: App {
-    @StateObject private var appState = AppState(registerGlobalShortcut: true)
-    @StateObject private var batteryMonitor = BatteryMonitor()
-    @StateObject private var storageMonitor = StorageMonitor()
-    @StateObject private var audioMixer = AudioMixer()
-    @StateObject private var homebrewManager = HomebrewManager()
+    @StateObject private var appState: AppState
+    @StateObject private var batteryMonitor: BatteryMonitor
+    @StateObject private var storageMonitor: StorageMonitor
+    @StateObject private var notificationCoordinator: SystemNotificationCoordinator
+    @StateObject private var permissionCenter: PermissionCenter
+    @StateObject private var clipboardController: ClipboardHistoryController
+    @StateObject private var audioMixer: AudioMixer
+    @StateObject private var homebrewManager: HomebrewManager
+
+    init() {
+        let appState = AppState(registerGlobalShortcut: true)
+        let batteryMonitor = BatteryMonitor()
+        let storageMonitor = StorageMonitor()
+        let audioMixer = AudioMixer()
+        _batteryMonitor = StateObject(wrappedValue: batteryMonitor)
+        _storageMonitor = StateObject(wrappedValue: storageMonitor)
+        _appState = StateObject(wrappedValue: appState)
+        _permissionCenter = StateObject(wrappedValue: PermissionCenter())
+        _clipboardController = StateObject(wrappedValue: ClipboardHistoryController())
+        _audioMixer = StateObject(wrappedValue: audioMixer)
+        _homebrewManager = StateObject(wrappedValue: HomebrewManager())
+        _notificationCoordinator = StateObject(wrappedValue: SystemNotificationCoordinator(
+            batteryMonitor: batteryMonitor,
+            storageMonitor: storageMonitor
+        ))
+
+        MacGiverIntentBridge.shared.register { command in
+            switch command {
+            case .refresh:
+                appState.refreshKeyboardLight()
+                if audioMixer.isActive {
+                    audioMixer.refresh()
+                }
+            case .beginTextExtraction:
+                appState.beginTextExtraction()
+            case .setKeepAwake(let enabled):
+                if appState.keepAwakeEnabled != enabled {
+                    appState.toggleKeepAwake()
+                }
+            }
+        }
+    }
 
     var body: some Scene {
         MenuBarExtra {
@@ -17,6 +54,7 @@ struct MacGiverApp: App {
                 .environmentObject(storageMonitor)
                 .environmentObject(audioMixer)
                 .environmentObject(homebrewManager)
+                .environmentObject(clipboardController)
         } label: {
             Image(systemName: appState.menuBarSymbolName)
                 .symbolRenderingMode(.hierarchical)
@@ -32,6 +70,8 @@ struct MacGiverApp: App {
         Settings {
             SettingsView()
                 .environmentObject(appState)
+                .environmentObject(notificationCoordinator)
+                .environmentObject(permissionCenter)
         }
     }
 }

@@ -187,7 +187,7 @@ enum BatteryHardware {
     }
 }
 
-struct BatterySample: Identifiable, Sendable {
+struct BatterySample: Identifiable, Sendable, Codable {
     var id: Date { date }
     let date: Date
     let percent: Double?
@@ -209,6 +209,35 @@ struct BatteryHistory {
         breakBeforeNextSample = false
         samples.removeAll { $0.date < reading.date.addingTimeInterval(-Self.retention) }
         if samples.count > 4_321 { samples.removeFirst(samples.count - 4_321) }
+    }
+
+    mutating func restore(_ persistedSamples: [BatterySample], referenceDate: Date? = nil) {
+        var mergedByDate: [Date: BatterySample] = [:]
+        for sample in persistedSamples { mergedByDate[sample.date] = sample }
+        // A sample collected by this process is newer evidence than a duplicate
+        // loaded from disk, so it wins when both have the same timestamp.
+        for sample in samples { mergedByDate[sample.date] = sample }
+
+        let validSamples = mergedByDate.values.filter { sample in
+            sample.date.timeIntervalSinceReferenceDate.isFinite
+                && (sample.percent?.isFinite ?? true)
+                && (sample.watts?.isFinite ?? true)
+        }
+        guard !validSamples.isEmpty else {
+            samples.removeAll()
+            breakBeforeNextSample = false
+            return
+        }
+
+        let newestDate = referenceDate ?? validSamples.map(\.date).max()!
+        let lowerBound = newestDate.addingTimeInterval(-Self.retention)
+        samples = validSamples
+            .filter { sample in
+                sample.date >= lowerBound && (referenceDate == nil || sample.date <= newestDate)
+            }
+            .sorted { $0.date < $1.date }
+        if samples.count > 4_321 { samples.removeFirst(samples.count - 4_321) }
+        breakBeforeNextSample = false
     }
 
     struct Point: Identifiable {

@@ -122,4 +122,84 @@ final class BatteryReadingTests: XCTestCase {
         history.append(BatteryReading(date: base.addingTimeInterval(5), percent: 50, watts: 6))
         XCTAssertEqual(history.points(since: base, power: true).map(\.segment), [0, 1])
     }
+
+    func testHistoryStoreRoundTripsOnlyGraphSamples() async throws {
+        let directory = try makeTemporaryDirectory()
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let store = BatteryHistoryStore(directoryURL: directory)
+        let base = Date(timeIntervalSince1970: 100_000)
+        let samples = [
+            BatterySample(date: base, percent: 72, watts: 8, startsSegment: false),
+            BatterySample(date: base.addingTimeInterval(5), percent: 71, watts: -4, startsSegment: true)
+        ]
+
+        await store.save(samples)
+
+        let loaded = await store.load()
+        XCTAssertEqual(loaded?.map(\.date), samples.map(\.date))
+        XCTAssertEqual(loaded?.map(\.percent), samples.map(\.percent))
+        XCTAssertEqual(loaded?.map(\.watts), samples.map(\.watts))
+        XCTAssertEqual(loaded?.map(\.startsSegment), samples.map(\.startsSegment))
+
+        let serialized = try String(contentsOf: store.fileURL, encoding: .utf8)
+        XCTAssertTrue(serialized.contains("\"version\":1"))
+        XCTAssertFalse(serialized.contains("availability"))
+        XCTAssertFalse(serialized.contains("healthPercent"))
+        XCTAssertFalse(serialized.contains("minutesRemaining"))
+    }
+
+    func testHistoryStoreIgnoresCorruptedAndUnknownVersions() async throws {
+        let directory = try makeTemporaryDirectory()
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let store = BatteryHistoryStore(directoryURL: directory)
+
+        try Data("not-json".utf8).write(to: store.fileURL)
+        let corrupted = await store.load()
+        XCTAssertNil(corrupted)
+
+        try Data(#"{"version":999,"samples":[]}"#.utf8).write(to: store.fileURL)
+        let unknownVersion = await store.load()
+        XCTAssertNil(unknownVersion)
+    }
+
+    @MainActor
+    func testMonitorLoadsHistoryAsynchronouslyAndPersistsInjectedFile() async throws {
+        let directory = try makeTemporaryDirectory()
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let store = BatteryHistoryStore(directoryURL: directory)
+        let base = Date(timeIntervalSince1970: 100_000)
+        await store.save([BatterySample(date: base, percent: 80, watts: 3)])
+
+        let monitor = BatteryMonitor(
+            startAutomatically: false,
+            readBattery: { BatteryReading(date: base.addingTimeInterval(5), percent: 79, watts: 4) },
+            historyStore: store,
+            persistenceDebounce: .zero,
+            minimumPersistenceInterval: 0,
+            now: { base.addingTimeInterval(5) }
+        )
+        XCTAssertTrue(monitor.history.samples.isEmpty, "Loading must not happen synchronously in init")
+
+        for _ in 0..<20 {
+            await Task.yield()
+            if !monitor.history.samples.isEmpty { break }
+        }
+        XCTAssertEqual(monitor.history.samples.map(\.percent), [80])
+
+        monitor.refreshBattery()
+        var persisted: [BatterySample]?
+        for _ in 0..<40 {
+            await Task.yield()
+            persisted = await store.load()
+            if persisted?.map(\.percent) == [80, 79] { break }
+        }
+        XCTAssertEqual(persisted?.map(\.percent), [80, 79])
+    }
+
+    private func makeTemporaryDirectory() throws -> URL {
+        let directory = FileManager.default.temporaryDirectory
+            .appendingPathComponent("MacGiverBatteryTests-\(UUID().uuidString)", isDirectory: true)
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        return directory
+    }
 }

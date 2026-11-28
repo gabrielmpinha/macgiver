@@ -2500,6 +2500,62 @@
         "es": { "stringUnit": { "state": "translated", "value": "Extractor de texto" } }
       }
     },
+    "Refresh MacGiver": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Refresh MacGiver" } },
+        "pt": { "stringUnit": { "state": "translated", "value": "Atualizar o MacGiver" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Actualizar MacGiver" } }
+      }
+    },
+    "Refresh MacGiver's hardware status.": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Refresh MacGiver's hardware status." } },
+        "pt": { "stringUnit": { "state": "translated", "value": "Atualize o estado do hardware do MacGiver." } },
+        "es": { "stringUnit": { "state": "translated", "value": "Actualiza el estado del hardware de MacGiver." } }
+      }
+    },
+    "Start Text Extractor": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Start Text Extractor" } },
+        "pt": { "stringUnit": { "state": "translated", "value": "Iniciar o extrator de texto" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Iniciar el extractor de texto" } }
+      }
+    },
+    "Capture text from the screen.": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Capture text from the screen." } },
+        "pt": { "stringUnit": { "state": "translated", "value": "Capture texto da tela." } },
+        "es": { "stringUnit": { "state": "translated", "value": "Captura texto de la pantalla." } }
+      }
+    },
+    "Enable Keep Awake": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Enable Keep Awake" } },
+        "pt": { "stringUnit": { "state": "translated", "value": "Ativar manter acordado" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Activar mantener despierto" } }
+      }
+    },
+    "Keep the Mac awake.": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Keep the Mac awake." } },
+        "pt": { "stringUnit": { "state": "translated", "value": "Mantenha o Mac acordado." } },
+        "es": { "stringUnit": { "state": "translated", "value": "Mantén el Mac despierto." } }
+      }
+    },
+    "Disable Keep Awake": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Disable Keep Awake" } },
+        "pt": { "stringUnit": { "state": "translated", "value": "Desativar manter acordado" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Desactivar mantener despierto" } }
+      }
+    },
+    "Allow the Mac to sleep normally.": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Allow the Mac to sleep normally." } },
+        "pt": { "stringUnit": { "state": "translated", "value": "Permita que o Mac durma normalmente." } },
+        "es": { "stringUnit": { "state": "translated", "value": "Permite que el Mac entre en reposo normalmente." } }
+      }
+    },
     "Select text from anywhere": {
       "localizations": {
         "en": { "stringUnit": { "state": "translated", "value": "Select text from anywhere" } },
@@ -2547,6 +2603,34 @@
         "en": { "stringUnit": { "state": "translated", "value": "Extracted Text" } },
         "pt": { "stringUnit": { "state": "translated", "value": "Texto extraído" } },
         "es": { "stringUnit": { "state": "translated", "value": "Texto extraído" } }
+      }
+    },
+    "Review, select, or copy the recognized text.": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Review, select, or copy the recognized text." } },
+        "pt": { "stringUnit": { "state": "translated", "value": "Revise, selecione ou copie o texto reconhecido." } },
+        "es": { "stringUnit": { "state": "translated", "value": "Revisa, selecciona o copia el texto reconocido." } }
+      }
+    },
+    "Capture cancelled.": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Capture cancelled." } },
+        "pt": { "stringUnit": { "state": "translated", "value": "Captura cancelada." } },
+        "es": { "stringUnit": { "state": "translated", "value": "Captura cancelada." } }
+      }
+    },
+    "The native capture picker is unavailable. Try again.": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "The native capture picker is unavailable. Try again." } },
+        "pt": { "stringUnit": { "state": "translated", "value": "O seletor nativo de captura não está disponível. Tente novamente." } },
+        "es": { "stringUnit": { "state": "translated", "value": "El selector nativo de captura no está disponible. Vuelve a intentarlo." } }
+      }
+    },
+    "Could not start the native capture picker. Try again.": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Could not start the native capture picker. Try again." } },
+        "pt": { "stringUnit": { "state": "translated", "value": "Não foi possível iniciar o seletor nativo de captura. Tente novamente." } },
+        "es": { "stringUnit": { "state": "translated", "value": "No se pudo iniciar el selector nativo de captura. Vuelve a intentarlo." } }
       }
     },
     "Select text or copy everything below.": {
@@ -3303,6 +3387,279 @@
         "en": { "stringUnit": { "state": "translated", "value": "Homebrew will update these packages:\n%@\n\nThis may take a few minutes." } },
         "pt": { "stringUnit": { "state": "translated", "value": "O Homebrew atualizará estes pacotes:\n%@\n\nIsso pode levar alguns minutos." } },
         "es": { "stringUnit": { "state": "translated", "value": "Homebrew actualizará estos paquetes:\n%@\n\nEsto puede tardar unos minutos." } }
+      }
+    },
+    "Notifications": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Notifications" } },
+        "pt": { "stringUnit": { "state": "translated", "value": "Notificações" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Notificaciones" } }
+      }
+    },
+    "Critical system alerts": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Critical system alerts" } },
+        "pt": { "stringUnit": { "state": "translated", "value": "Alertas críticos do sistema" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Alertas críticos del sistema" } }
+      }
+    },
+    "Notifications are delivered even when the panel is closed.": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Notifications are delivered even when the panel is closed." } },
+        "pt": { "stringUnit": { "state": "translated", "value": "As notificações são entregues mesmo quando o painel está fechado." } },
+        "es": { "stringUnit": { "state": "translated", "value": "Las notificaciones se entregan incluso cuando el panel está cerrado." } }
+      }
+    },
+    "Allow Notifications": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Allow Notifications" } },
+        "pt": { "stringUnit": { "state": "translated", "value": "Permitir notificações" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Permitir notificaciones" } }
+      }
+    },
+    "Critical system alerts are enabled.": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Critical system alerts are enabled." } },
+        "pt": { "stringUnit": { "state": "translated", "value": "Os alertas críticos do sistema estão ativados." } },
+        "es": { "stringUnit": { "state": "translated", "value": "Las alertas críticos del sistema están activadas." } }
+      }
+    },
+    "Notifications are disabled in System Settings.": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Notifications are disabled in System Settings." } },
+        "pt": { "stringUnit": { "state": "translated", "value": "As notificações estão desativadas nos Ajustes do Sistema." } },
+        "es": { "stringUnit": { "state": "translated", "value": "Las notificaciones están desactivadas en Ajustes del Sistema." } }
+      }
+    },
+    "Notifications are ready when enabled.": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Notifications are ready when enabled." } },
+        "pt": { "stringUnit": { "state": "translated", "value": "As notificações estão prontas quando ativadas." } },
+        "es": { "stringUnit": { "state": "translated", "value": "Las notificaciones estarán listas al activarlas." } }
+      }
+    },
+    "Allow notifications to receive critical alerts while the panel is closed.": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Allow notifications to receive critical alerts while the panel is closed." } },
+        "pt": { "stringUnit": { "state": "translated", "value": "Permita notificações para receber alertas críticos enquanto o painel estiver fechado." } },
+        "es": { "stringUnit": { "state": "translated", "value": "Permite las notificaciones para recibir alertas críticos con el panel cerrado." } }
+      }
+    },
+    "Notification status is unavailable.": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Notification status is unavailable." } },
+        "pt": { "stringUnit": { "state": "translated", "value": "O status das notificações está indisponível." } },
+        "es": { "stringUnit": { "state": "translated", "value": "El estado de las notificaciones no está disponible." } }
+      }
+    },
+    "Notifications could not be enabled.": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Notifications could not be enabled." } },
+        "pt": { "stringUnit": { "state": "translated", "value": "Não foi possível ativar as notificações." } },
+        "es": { "stringUnit": { "state": "translated", "value": "No se pudieron activar las notificaciones." } }
+      }
+    },
+    "A notification could not be delivered.": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "A notification could not be delivered." } },
+        "pt": { "stringUnit": { "state": "translated", "value": "Não foi possível entregar uma notificação." } },
+        "es": { "stringUnit": { "state": "translated", "value": "No se pudo entregar una notificación." } }
+      }
+    },
+    "Permissions": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Permissions" } },
+        "pt": { "stringUnit": { "state": "translated", "value": "Permissões" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Permisos" } }
+      }
+    },
+    "Permission Center": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Permission Center" } },
+        "pt": { "stringUnit": { "state": "translated", "value": "Central de permissões" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Centro de permisos" } }
+      }
+    },
+    "Refresh permission status": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Refresh permission status" } },
+        "pt": { "stringUnit": { "state": "translated", "value": "Atualizar status das permissões" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Actualizar estado de permisos" } }
+      }
+    },
+    "MacGiver never requests permissions when it opens. Refresh after changing a permission in System Settings.": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "MacGiver never requests permissions when it opens. Refresh after changing a permission in System Settings." } },
+        "pt": { "stringUnit": { "state": "translated", "value": "O MacGiver nunca solicita permissões ao abrir. Atualize após alterar uma permissão nos Ajustes do Sistema." } },
+        "es": { "stringUnit": { "state": "translated", "value": "MacGiver nunca solicita permisos al abrirse. Actualiza después de cambiar un permiso en Ajustes del Sistema." } }
+      }
+    },
+    "Screen Recording": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Screen Recording" } },
+        "pt": { "stringUnit": { "state": "translated", "value": "Gravação de tela" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Grabación de pantalla" } }
+      }
+    },
+    "Accessibility": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Accessibility" } },
+        "pt": { "stringUnit": { "state": "translated", "value": "Acessibilidade" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Accesibilidad" } }
+      }
+    },
+    "System Audio Recording": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "System Audio Recording" } },
+        "pt": { "stringUnit": { "state": "translated", "value": "Gravação de áudio do sistema" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Grabación de audio del sistema" } }
+      }
+    },
+    "Required by Text Extractor to capture the selected display locally.": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Required by Text Extractor to capture the selected display locally." } },
+        "pt": { "stringUnit": { "state": "translated", "value": "Necessária para o Extrator de Texto capturar localmente a tela selecionada." } },
+        "es": { "stringUnit": { "state": "translated", "value": "Necesario para que el Extractor de texto capture localmente la pantalla seleccionada." } }
+      }
+    },
+    "Required by Keyboard Lock to intercept keyboard input.": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Required by Keyboard Lock to intercept keyboard input." } },
+        "pt": { "stringUnit": { "state": "translated", "value": "Necessária para o Bloqueio do Teclado interceptar a entrada do teclado." } },
+        "es": { "stringUnit": { "state": "translated", "value": "Necesario para que el Bloqueo del teclado intercepte la entrada del teclado." } }
+      }
+    },
+    "Required by the per-application volume mixer. macOS does not expose a reliable preflight status for this permission.": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Required by the per-application volume mixer. macOS does not expose a reliable preflight status for this permission." } },
+        "pt": { "stringUnit": { "state": "translated", "value": "Necessária para o mixer de volume por aplicativo. O macOS não expõe um status de pré-verificação confiável para essa permissão." } },
+        "es": { "stringUnit": { "state": "translated", "value": "Necesario para el mezclador de volumen por aplicación. macOS no expone un estado previo fiable para este permiso." } }
+      }
+    },
+    "Granted": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Granted" } },
+        "pt": { "stringUnit": { "state": "translated", "value": "Concedida" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Concedido" } }
+      }
+    },
+    "Not enabled": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Not enabled" } },
+        "pt": { "stringUnit": { "state": "translated", "value": "Não ativada" } },
+        "es": { "stringUnit": { "state": "translated", "value": "No activado" } }
+      }
+    },
+    "Unknown": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Unknown" } },
+        "pt": { "stringUnit": { "state": "translated", "value": "Desconhecida" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Desconocido" } }
+      }
+    },
+    "Open Settings": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Open Settings" } },
+        "pt": { "stringUnit": { "state": "translated", "value": "Abrir Ajustes" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Abrir Ajustes" } }
+      }
+    },
+    "Open the matching Privacy & Security panel": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Open the matching Privacy & Security panel" } },
+        "pt": { "stringUnit": { "state": "translated", "value": "Abrir o painel correspondente de Privacidade e Segurança" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Abrir el panel correspondiente de Privacidad y seguridad" } }
+      }
+    },
+    "Clipboard": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Clipboard" } },
+        "pt": { "stringUnit": { "state": "translated", "value": "Área de transferência" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Portapapeles" } }
+      }
+    },
+    "No saved text": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "No saved text" } },
+        "pt": { "stringUnit": { "state": "translated", "value": "Nenhum texto salvo" } },
+        "es": { "stringUnit": { "state": "translated", "value": "No hay texto guardado" } }
+      }
+    },
+    "%lld saved items": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "%lld saved items" } },
+        "pt": { "stringUnit": { "state": "translated", "value": "%lld itens salvos" } },
+        "es": { "stringUnit": { "state": "translated", "value": "%lld elementos guardados" } }
+      }
+    },
+    "Manage local clipboard history": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Manage local clipboard history" } },
+        "pt": { "stringUnit": { "state": "translated", "value": "Gerenciar histórico local da área de transferência" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Gestionar el historial local del portapapeles" } }
+      }
+    },
+    "Stored only on this Mac. Monitoring starts while this panel is open.": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Stored only on this Mac. Monitoring starts while this panel is open." } },
+        "pt": { "stringUnit": { "state": "translated", "value": "Armazenado apenas neste Mac. O monitoramento começa enquanto este painel está aberto." } },
+        "es": { "stringUnit": { "state": "translated", "value": "Se almacena solo en este Mac. El monitoreo comienza mientras este panel está abierto." } }
+      }
+    },
+    "No clipboard history yet.": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "No clipboard history yet." } },
+        "pt": { "stringUnit": { "state": "translated", "value": "Ainda não há histórico da área de transferência." } },
+        "es": { "stringUnit": { "state": "translated", "value": "Aún no hay historial del portapapeles." } }
+      }
+    },
+    "Copy text while this panel is open to save it here.": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Copy text while this panel is open to save it here." } },
+        "pt": { "stringUnit": { "state": "translated", "value": "Copie texto enquanto este painel estiver aberto para salvá-lo aqui." } },
+        "es": { "stringUnit": { "state": "translated", "value": "Copia texto mientras este panel esté abierto para guardarlo aquí." } }
+      }
+    },
+    "Copy": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Copy" } },
+        "pt": { "stringUnit": { "state": "translated", "value": "Copiar" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Copiar" } }
+      }
+    },
+    "Copy %@": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Copy %@" } },
+        "pt": { "stringUnit": { "state": "translated", "value": "Copiar %@" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Copiar %@" } }
+      }
+    },
+    "Battery Low": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Battery Low" } },
+        "pt": { "stringUnit": { "state": "translated", "value": "Bateria baixa" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Batería baja" } }
+      }
+    },
+    "Battery level is low: %@.": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Battery level is low: %@." } },
+        "pt": { "stringUnit": { "state": "translated", "value": "O nível da bateria está baixo: %@." } },
+        "es": { "stringUnit": { "state": "translated", "value": "El nivel de batería es bajo: %@." } }
+      }
+    },
+    "Storage Critical": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Storage Critical" } },
+        "pt": { "stringUnit": { "state": "translated", "value": "Armazenamento crítico" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Almacenamiento crítico" } }
+      }
+    },
+    "Storage is almost full: %@ used.": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Storage is almost full: %@ used." } },
+        "pt": { "stringUnit": { "state": "translated", "value": "O armazenamento está quase cheio: %@ usado." } },
+        "es": { "stringUnit": { "state": "translated", "value": "El almacenamiento está casi lleno: %@ usado." } }
       }
     }
   },

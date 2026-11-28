@@ -37,14 +37,50 @@ struct SettingsView: View {
                 }
             }
 
-            Section {
-                Label("Screen Recording permission is required for selection.", systemImage: "record.circle")
+            Section("Notifications") {
+                Toggle("Critical system alerts", isOn: Binding(
+                    get: { notificationCoordinator.notificationsEnabled },
+                    set: { enabled in
+                        if enabled {
+                            Task { await notificationCoordinator.requestAuthorization() }
+                        } else {
+                            notificationCoordinator.disableNotifications()
+                        }
+                    }
+                ))
+                .disabled(notificationCoordinator.authorizationStatus == .denied)
+
+                Text("Notifications are delivered even when the panel is closed.")
                     .font(.caption)
                     .foregroundStyle(.secondary)
+
+                if !notificationCoordinator.notificationsEnabled {
+                    Button("Allow Notifications") {
+                        Task { await notificationCoordinator.requestAuthorization() }
+                    }
+                    .disabled(notificationCoordinator.authorizationStatus == .denied)
+                }
+
+                Text(notificationCoordinator.statusDescription)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+
+                if let errorMessage = notificationCoordinator.errorMessage {
+                    Label(errorMessage, systemImage: "exclamationmark.triangle")
+                        .font(.caption)
+                        .foregroundStyle(.orange)
+                }
+            }
+
+            Section("Permissions") {
+                PermissionCenterView(permissionCenter: permissionCenter)
             }
         }
         .formStyle(.grouped)
         .padding(20)
-        .frame(width: 580, height: 310)
+        .frame(width: 620, height: 620)
     }
+
+    @EnvironmentObject private var notificationCoordinator: SystemNotificationCoordinator
+    @EnvironmentObject private var permissionCenter: PermissionCenter
 }

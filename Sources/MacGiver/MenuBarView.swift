@@ -11,6 +11,7 @@ enum MacGiverPalette {
 struct MenuBarView: View {
     @EnvironmentObject private var appState: AppState
     @EnvironmentObject private var audioMixer: AudioMixer
+    @EnvironmentObject private var clipboardController: ClipboardHistoryController
     @Environment(\.openSettings) private var openSettings
     @StateObject private var releaseChecker = GitHubReleaseChecker()
     @State private var expandedPanel: ExpandedPanel?
@@ -22,6 +23,7 @@ struct MenuBarView: View {
         case storage
         case volume
         case homebrew
+        case clipboard
         case updates
     }
 
@@ -109,6 +111,8 @@ struct MenuBarView: View {
             VolumeMenuPanel { expandedPanel = nil }
             case .homebrew:
                 HomebrewMenuPanel { expandedPanel = nil }
+            case .clipboard:
+                ClipboardMenuPanel(controller: clipboardController) { expandedPanel = nil }
             case .updates:
                 GitHubUpdatesPanel(checker: releaseChecker) { expandedPanel = nil }
             case nil:
@@ -156,6 +160,7 @@ struct MenuBarView: View {
                     .tracking(1.15)
                     .foregroundStyle(.secondary)
                 Spacer(minLength: 4)
+                ClipboardCollapsedSummary(onExpand: { expandedPanel = .clipboard })
                 Button {
                     appState.beginTextExtraction()
                 } label: {
