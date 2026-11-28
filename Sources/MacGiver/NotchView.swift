@@ -8,92 +8,112 @@ enum NotchPalette {
 }
 
 struct NotchLauncher: View {
-    @EnvironmentObject private var appState: AppState
     @EnvironmentObject private var battery: BatteryMonitor
     let layout: NotchLayout
-    let onExpand: () -> Void
-
-    private var charging: Bool { battery.reading.state == .charging }
-    private var hasActiveUtility: Bool { appState.keepAwakeEnabled || appState.keyboardLockEnabled }
+    let controls: NotchSystemControls
+    let onToggle: () -> Void
 
     var body: some View {
         GeometryReader { geometry in
-            let wing = max(0, (geometry.size.width - layout.notchWidth) / 2)
             let fullWing = (layout.previewWidth - layout.notchWidth) / 2
-            let progress = min(1, wing / fullWing)
-            Button(action: onExpand) {
-                HStack(spacing: 0) {
-                    Image(systemName: hasActiveUtility ? appState.menuBarSymbolName : "wrench.and.screwdriver.fill")
-                        .font(.system(size: 12, weight: .semibold))
-                        .foregroundStyle(hasActiveUtility ? NotchPalette.accent : Color.white.opacity(0.86))
-                        .frame(width: fullWing)
-                        .frame(width: wing, alignment: .trailing)
-                        .clipped()
+            let wing = min(fullWing, max(0, (geometry.size.width - layout.notchWidth) / 2))
+            let progress = wing / fullWing
 
-                    Spacer(minLength: 0)
-
-                    HStack(spacing: 4) {
-                        if let percent = battery.reading.percent {
-                            Image(systemName: charging ? "battery.100percent.bolt" : batterySymbol(for: percent))
-                                .foregroundStyle(charging ? NotchPalette.battery : Color.white.opacity(0.78))
-                            Text(battery.reading.percentText)
-                                .monospacedDigit()
-                                .foregroundStyle(.white)
-                                .lineLimit(1)
-                                .minimumScaleFactor(0.75)
-                        }
-                    }
-                    .font(.system(size: 11, weight: .semibold))
-                    .frame(width: fullWing)
-                    .frame(width: wing, alignment: .leading)
-                    .clipped()
-                }
-                .frame(height: layout.notchHeight)
-                .opacity(progress)
-                .accessibilityHidden(true)
-                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-                .background {
-                    UnevenRoundedRectangle(
-                        bottomLeadingRadius: 7 + 7 * progress,
-                        bottomTrailingRadius: 7 + 7 * progress
+            HStack(spacing: 0) {
+                wingControl(width: wing, fullWidth: fullWing, isLeft: true) {
+                    levelSlider(
+                        "System Volume", symbol: controls.volume == 0 ? "speaker.slash" : "speaker.wave.2",
+                        value: controls.volume, tint: NotchPalette.accent, set: controls.setVolume
                     )
-                    .fill(.black)
                 }
-                .contentShape(Rectangle())
+
+                Button(action: onToggle) {
+                    Color.clear
+                        .frame(width: layout.notchWidth)
+                        .frame(maxHeight: .infinity)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(controls.isDashboardOpen ? Text("Collapse MacGiver") : Text("Open MacGiver"))
+                .accessibilityValue(battery.reading.percent == nil ? Text("") : Text("Battery: \(battery.reading.percentText)"))
+
+                wingControl(width: wing, fullWidth: fullWing, isLeft: false) {
+                    levelSlider("Screen Brightness", symbol: "sun.max", value: controls.brightness, tint: .white) {
+                        controls.setBrightness($0, displayID: layout.displayID)
+                    }
+                }
             }
-            .buttonStyle(.plain)
-            .accessibilityLabel("Open MacGiver")
-            .accessibilityValue(battery.reading.percent == nil ? Text("") : Text("Battery: \(battery.reading.percentText)"))
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .background {
+                UnevenRoundedRectangle(bottomLeadingRadius: 7 + 7 * progress,
+                                       bottomTrailingRadius: 7 + 7 * progress)
+                    .fill(.black)
+            }
+            .task(id: progress >= 0.8) {
+                guard progress >= 0.8 else { return }
+                while !Task.isCancelled {
+                    controls.refresh(displayID: layout.displayID)
+                    do { try await Task.sleep(for: .milliseconds(400)) } catch { return }
+                }
+            }
         }
         .frame(height: layout.notchHeight + NotchLayout.launcherLip)
+        .environment(\.colorScheme, .dark)
     }
 
-    private func batterySymbol(for percent: Double) -> String {
-        switch percent {
-        case ..<15: "battery.0percent"
-        case ..<38: "battery.25percent"
-        case ..<63: "battery.50percent"
-        case ..<88: "battery.75percent"
-        default: "battery.100percent"
+    private func levelSlider(_ title: LocalizedStringKey, symbol: String, value: Double?, tint: Color,
+                             set: @escaping (Double) -> Void) -> some View {
+        HStack(spacing: 6) {
+            Image(systemName: symbol)
+                .font(.system(size: 12, weight: .medium))
+                .foregroundStyle(value == nil ? .secondary : .primary)
+                .accessibilityHidden(true)
+            Slider(value: Binding(get: { value ?? 0 }, set: set), in: 0...1) {
+                Text(title)
+            }
+            .labelsHidden()
+            .controlSize(.small)
+            .tint(tint)
+            .disabled(value == nil)
+            .accessibilityValue(value.map { Text($0, format: .percent.precision(.fractionLength(0))) }
+                                ?? Text("Unavailable"))
         }
+        .padding(.horizontal, 9)
+        .frame(height: 28)
+        .background(.white.opacity(0.085), in: Capsule())
+        .padding(.horizontal, 5)
+        .help(Text(title))
+    }
+
+    private func wingControl<Content: View>(width: CGFloat, fullWidth: CGFloat, isLeft: Bool,
+                                            @ViewBuilder content: () -> Content) -> some View {
+        content()
+            .frame(width: fullWidth)
+            .frame(width: width, height: layout.notchHeight, alignment: isLeft ? .trailing : .leading)
+            .clipped()
+            .opacity(min(1, width / (fullWidth * 0.8)))
+            .allowsHitTesting(width >= fullWidth * 0.8)
+            .accessibilityHidden(width < fullWidth * 0.8)
+            .frame(maxHeight: .infinity, alignment: .top)
     }
 }
 
 struct NotchDashboardShape: Shape {
     static let shoulderHeight: CGFloat = 20
-    let notchWidth: CGFloat
+    let connectionWidth: CGFloat
 
     func path(in rect: CGRect) -> Path {
         let shoulder = Self.shoulderHeight
-        let left = rect.midX - notchWidth / 2
-        let right = rect.midX + notchWidth / 2
+        let left = rect.midX - connectionWidth / 2
+        let right = rect.midX + connectionWidth / 2
+        let flare = min(12, max(0, (rect.width - connectionWidth) / 2))
         let radius = min(24, rect.width / 2, max(0, (rect.height - shoulder) / 2))
 
         return Path { path in
             path.move(to: CGPoint(x: left, y: 0))
             path.addLine(to: CGPoint(x: right, y: 0))
             path.addCurve(to: CGPoint(x: rect.maxX, y: shoulder),
-                          control1: CGPoint(x: right + 12, y: shoulder),
+                          control1: CGPoint(x: right + flare, y: shoulder),
                           control2: CGPoint(x: rect.maxX, y: 0))
             path.addLine(to: CGPoint(x: rect.maxX, y: rect.maxY - radius))
             path.addQuadCurve(to: CGPoint(x: rect.maxX - radius, y: rect.maxY),
@@ -104,7 +124,7 @@ struct NotchDashboardShape: Shape {
             path.addLine(to: CGPoint(x: 0, y: shoulder))
             path.addCurve(to: CGPoint(x: left, y: 0),
                           control1: CGPoint(x: 0, y: 0),
-                          control2: CGPoint(x: left - 12, y: shoulder))
+                          control2: CGPoint(x: left - flare, y: shoulder))
             path.closeSubpath()
         }
     }

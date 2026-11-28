@@ -28,6 +28,7 @@ final class LocalizationTests: XCTestCase {
         let requiredKeys: Set<String> = [
             "About MacGiver", "Settings…", "Refresh", "MacGiver Help",
             "Placement", "Show MacGiver in", "Menu Bar", "Notch", "Open MacGiver", "Collapse MacGiver",
+            "System Volume", "Screen Brightness",
             "Notch mode uses the menu bar when a display with a camera notch is unavailable.",
             "Prevents the Mac from going to sleep while enabled.",
             "Blocks keyboard input while enabled. Use the mouse or trackpad to turn it off.",
@@ -194,8 +195,7 @@ final class LocalizationTests: XCTestCase {
         try await attachPanel(notch, name: "notch-dashboard", maximumHeight: layout.expandedMaxHeight)
         for preview in [false, true] {
             try await attachPanel(
-                NotchLauncher(layout: layout, onExpand: {})
-                    .environmentObject(litKeyboard)
+                NotchLauncher(layout: layout, controls: NotchSystemControls(), onToggle: {})
                     .environmentObject(monitor)
                     .frame(width: layout.launcherFrame(preview: preview).width),
                 name: preview ? "notch-preview" : "notch-resting"

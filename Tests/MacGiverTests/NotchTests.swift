@@ -12,24 +12,27 @@ final class NotchTests: XCTestCase {
 
         let compact = layout.launcherFrame(preview: false)
         let preview = layout.launcherFrame(preview: true)
-        let expanded = layout.panelFrame(width: layout.expandedWidth, height: layout.expandedMaxHeight)
+        let expanded = layout.dashboardFrame(contentHeight: layout.expandedMaxHeight)
         XCTAssertEqual(compact.minX, -875)
         XCTAssertEqual(compact.maxX, -675)
         XCTAssertEqual(compact.maxY, frame.maxY)
         XCTAssertEqual(compact.minY, 1115 - NotchLayout.launcherLip)
         XCTAssertEqual(preview.maxY, compact.maxY)
         XCTAssertEqual(preview.height, compact.height)
-        XCTAssertEqual(preview.minX, compact.minX - 72)
-        XCTAssertEqual(preview.maxX, compact.maxX + 72)
+        XCTAssertEqual(preview.minX, compact.minX - 120)
+        XCTAssertEqual(preview.maxX, compact.maxX + 120)
         XCTAssertEqual(expanded.midX, compact.midX)
-        XCTAssertEqual(expanded.maxY, 1115)
+        XCTAssertEqual(expanded.maxY, compact.maxY)
+        XCTAssertGreaterThanOrEqual(expanded.width, preview.width)
 
         let wing = CGPoint(x: preview.minX + 10, y: 1125)
         XCTAssertFalse(layout.hoverRegion(preview: false).contains(wing))
         XCTAssertTrue(layout.hoverRegion(preview: true).contains(wing))
         XCTAssertTrue(layout.hoverRegion(preview: false).contains(CGPoint(x: compact.midX, y: 1106)))
         XCTAssertFalse(layout.hoverRegion(preview: true).contains(CGPoint(x: compact.midX, y: 1095)))
-        XCTAssertTrue(visibleFrame.contains(expanded))
+        let dashboardBody = CGRect(x: expanded.minX, y: expanded.minY,
+                                   width: expanded.width, height: expanded.height - layout.notchHeight)
+        XCTAssertTrue(visibleFrame.contains(dashboardBody))
     }
 
     func testFrameAnimationKeepsTheNotchAnchoredWhenReversed() {
@@ -52,9 +55,9 @@ final class NotchTests: XCTestCase {
         let layout = try XCTUnwrap(NotchLayout(
             frame: frame, visibleFrame: visibleFrame, topInset: 26, notchLeft: 310, notchRight: 490
         ))
-        let expanded = layout.panelFrame(width: layout.expandedWidth, height: layout.expandedMaxHeight)
+        let expanded = layout.dashboardFrame(contentHeight: layout.expandedMaxHeight)
         XCTAssertEqual(expanded.minY, visibleFrame.minY + 12)
-        XCTAssertEqual(expanded.maxY, visibleFrame.maxY)
+        XCTAssertEqual(expanded.maxY, frame.maxY)
     }
 
     func testDisplayWithoutAValidNotchCannotHostPanel() {

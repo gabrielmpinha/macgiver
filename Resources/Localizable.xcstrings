@@ -57,6 +57,20 @@
         "es": { "stringUnit": { "state": "translated", "value": "Batería: %@" } }
       }
     },
+    "System Volume": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "System Volume" } },
+        "pt": { "stringUnit": { "state": "translated", "value": "Volume do sistema" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Volumen del sistema" } }
+      }
+    },
+    "Screen Brightness": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Screen Brightness" } },
+        "pt": { "stringUnit": { "state": "translated", "value": "Brilho da tela" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Brillo de la pantalla" } }
+      }
+    },
     "Battery": {
       "localizations": {
         "en": { "stringUnit": { "state": "translated", "value": "Battery" } },

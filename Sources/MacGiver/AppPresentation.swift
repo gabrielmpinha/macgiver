@@ -112,9 +112,11 @@ final class AppPresentation: NSObject, NSApplicationDelegate, NSWindowDelegate, 
     private func makeNotchPanel() -> NotchPanel {
         let panel = NotchPanel()
         panel.makeLauncher = { [weak self, weak panel] layout in
-            guard let self else { return AnyView(EmptyView()) }
-            return AnyView(NotchLauncher(layout: layout, onExpand: { [weak panel] in panel?.expand() })
-                .environmentObject(appState)
+            guard let self, let panel else { return AnyView(EmptyView()) }
+            return AnyView(NotchLauncher(
+                layout: layout, controls: panel.controls,
+                onToggle: { [weak panel] in panel?.toggleDashboard() }
+            )
                 .environmentObject(batteryMonitor))
         }
         panel.makeDashboard = { [weak self, weak panel] layout in

@@ -28,6 +28,7 @@
 		7EF7AB19E98C451BC7AE5477 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C9D38890654D3B3CB78FFA27 /* SettingsView.swift */; };
 		89A62612A1566AF3616F17DF /* HomebrewManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = C1BE9B6A408C87B713EA6840 /* HomebrewManager.swift */; };
 		937B2FDCE0CB71723E288A48 /* GlobalShortcut.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7AEE3ECDFCC03E47E67547D6 /* GlobalShortcut.swift */; };
+		B2ABEA608BD28C25223183ED /* NotchSystemControls.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6F298561B24C90EF1EF5BB9F /* NotchSystemControls.swift */; };
 		B6AB050B7301E3B0EDACB8F9 /* StorageMonitor.swift in Sources */ = {isa = PBXBuildFile; fileRef = CE6B140D52430544259E8C37 /* StorageMonitor.swift */; };
 		BEA2E312393E68922D200DBC /* StorageReading.swift in Sources */ = {isa = PBXBuildFile; fileRef = BA8F9A6777C0CB24F96A99F6 /* StorageReading.swift */; };
 		C2770E53962957063C9A7DFD /* GitHubUpdatesPanel.swift in Sources */ = {isa = PBXBuildFile; fileRef = A78EB49FFFDA28152F6B1671 /* GitHubUpdatesPanel.swift */; };
@@ -62,6 +63,7 @@
 		3BD8FB012DF9E2F09F8DDF49 /* KeyboardBacklight.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeyboardBacklight.swift; sourceTree = "<group>"; };
 		433875806E2BA2B989279CB3 /* NotchPanel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotchPanel.swift; sourceTree = "<group>"; };
 		44F3BE07332F1B1E60748C15 /* BatteryMonitor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BatteryMonitor.swift; sourceTree = "<group>"; };
+		6F298561B24C90EF1EF5BB9F /* NotchSystemControls.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotchSystemControls.swift; sourceTree = "<group>"; };
 		76524CDF64B5DC8F4689E4DE /* MacGiver.icon */ = {isa = PBXFileReference; lastKnownFileType = wrapper.icon; path = MacGiver.icon; sourceTree = "<group>"; };
 		765E43A3632EF5AD3BBBF3D4 /* AppPresentation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppPresentation.swift; sourceTree = "<group>"; };
 		77CBE02D1EF13CD69A4433D0 /* AppStateTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppStateTests.swift; sourceTree = "<group>"; };
@@ -141,6 +143,7 @@
 				20C307B8233A211C44204F09 /* MacGiverApp.swift */,
 				36C933D04077EDCE5A275C41 /* MenuBarView.swift */,
 				433875806E2BA2B989279CB3 /* NotchPanel.swift */,
+				6F298561B24C90EF1EF5BB9F /* NotchSystemControls.swift */,
 				96A4DFD8F5850780D9A2C5AF /* NotchView.swift */,
 				C9D38890654D3B3CB78FFA27 /* SettingsView.swift */,
 				FB5711EFEB4F1991E6FD7A27 /* StorageMenuPanel.swift */,
@@ -320,6 +323,7 @@
 				0B1662041AF7C1B4A1897ABC /* MacGiverApp.swift in Sources */,
 				43438D532FF4999EAC4951ED /* MenuBarView.swift in Sources */,
 				255CCB23A3A480FAF1EAAF7D /* NotchPanel.swift in Sources */,
+				B2ABEA608BD28C25223183ED /* NotchSystemControls.swift in Sources */,
 				DDB8D19DD319E52B04B32FB9 /* NotchView.swift in Sources */,
 				7EF7AB19E98C451BC7AE5477 /* SettingsView.swift in Sources */,
 				38834636CBCE25426D6F2A5A /* StorageMenuPanel.swift in Sources */,

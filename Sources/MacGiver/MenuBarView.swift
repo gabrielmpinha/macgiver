@@ -47,7 +47,7 @@ struct MenuBarView: View {
                 .padding(.top, shoulder)
                 .frame(width: notchLayout.expandedWidth)
                 .background {
-                    NotchDashboardShape(notchWidth: notchLayout.notchWidth)
+                    NotchDashboardShape(connectionWidth: notchLayout.previewWidth)
                         .fill(LinearGradient(stops: [
                             .init(color: .black, location: 0),
                             .init(color: NotchPalette.surface, location: 0.24)
