@@ -19,7 +19,6 @@ struct MenuBarView: View {
     @State private var expandedPanel: ExpandedPanel?
     @State private var availableHeight: CGFloat = 700
     @State private var openingScreenID: NSNumber?
-    @State private var notchPresented = false
 
     private enum ExpandedPanel {
         case battery
@@ -47,19 +46,12 @@ struct MenuBarView: View {
                 }
                 .padding(.top, shoulder)
                 .frame(width: notchLayout.expandedWidth)
-                .opacity(notchPresented || reduceMotion ? 1 : 0)
                 .background {
                     NotchDashboardShape(notchWidth: notchLayout.notchWidth)
                         .fill(LinearGradient(stops: [
                             .init(color: .black, location: 0),
                             .init(color: NotchPalette.surface, location: 0.24)
                         ], startPoint: .top, endPoint: .bottom))
-                }
-                .scaleEffect(x: 1, y: notchPresented || reduceMotion ? 1 : 0.94, anchor: .top)
-                .onAppear {
-                    withAnimation(reduceMotion ? nil : .easeOut(duration: 0.18)) {
-                        notchPresented = true
-                    }
                 }
                 .preferredColorScheme(.dark)
                 .environment(\.colorScheme, .dark)
@@ -81,6 +73,14 @@ struct MenuBarView: View {
             if notchLayout == nil { updateAvailableHeight() }
         }
         .task {
+            if notchLayout != nil, !reduceMotion {
+                // Keep the initial audio and hardware refresh off the opening frames.
+                do {
+                    try await Task.sleep(for: .seconds(NotchFrameTransition.dashboardOpeningDuration))
+                } catch {
+                    return
+                }
+            }
             // External keyboard brightness changes are relevant only while the
             // menu panel is visible.
             while !Task.isCancelled {
@@ -96,17 +96,32 @@ struct MenuBarView: View {
     }
 
     private func panelContent(maxHeight: CGFloat) -> some View {
-        ContentSizedScrollView(maxHeight: maxHeight) {
-            Group {
-                if expandedPanel != nil {
-                    expandedContent
-                } else {
-                    compactContent
+        Group {
+            if notchLayout != nil {
+                NotchHeightLimit(maxHeight: maxHeight) {
+                    ViewThatFits(in: .vertical) {
+                        panelPage
+                        ScrollView { panelPage }
+                    }
                 }
+            } else {
+                ContentSizedScrollView(maxHeight: maxHeight) { panelPage }
             }
-            .padding(notchLayout == nil ? 14 : 16)
         }
         .id(expandedPanel)
+    }
+
+    private var panelPage: some View {
+        Group {
+            if expandedPanel != nil {
+                expandedContent
+            } else {
+                compactContent
+            }
+        }
+        .padding(notchLayout == nil ? 14 : 16)
+        .frame(maxWidth: .infinity, alignment: .topLeading)
+        .fixedSize(horizontal: false, vertical: true)
     }
 
     private var notchHeader: some View {
@@ -395,6 +410,21 @@ struct MenuBarView: View {
                 .help("Quit MacGiver")
             }
         }
+    }
+}
+
+/// Reports the page's natural size before its hosting window is visible.
+private struct NotchHeightLimit: Layout {
+    let maxHeight: CGFloat
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        guard let content = subviews.first else { return .zero }
+        let ideal = content.sizeThatFits(ProposedViewSize(width: proposal.width, height: nil))
+        return CGSize(width: ideal.width, height: min(ideal.height, maxHeight))
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        subviews.first?.place(at: bounds.origin, proposal: ProposedViewSize(bounds.size))
     }
 }
 

@@ -1,4 +1,5 @@
 import AppKit
+import QuartzCore
 import SwiftUI
 
 struct NotchLayout: Equatable {
@@ -73,11 +74,16 @@ struct NotchLayout: Equatable {
 
 @MainActor
 final class NotchPanel: NSPanel {
-    var makeLauncher: ((NotchLayout, Bool) -> AnyView)?
+    var makeLauncher: ((NotchLayout) -> AnyView)?
     var makeDashboard: ((NotchLayout) -> AnyView)?
 
     private var layout: NotchLayout?
     private var isExpanded = false
+    private var launcher: NSHostingView<AnyView>?
+    private var dashboard: NotchDashboardViewport?
+    private var frameTransition: NotchFrameTransition?
+    private var transitionCompletion: (() -> Void)?
+    private var frameClock: CADisplayLink?
     private var presentationID = UUID()
     private var outsideClickMonitor: Any?
     private var globalHoverMonitor: Any?
@@ -94,6 +100,7 @@ final class NotchPanel: NSPanel {
         hasShadow = false
         acceptsMouseMovedEvents = true
         isMovable = false
+        animationBehavior = .none
         hidesOnDeactivate = false
         isReleasedWhenClosed = false
         collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .transient, .ignoresCycle]
@@ -105,11 +112,7 @@ final class NotchPanel: NSPanel {
 
     func present(at layout: NotchLayout) {
         guard self.layout != layout || !isVisible else { return }
-        stopMonitoringOutsideClicks()
-        stopMonitoringHover()
-        if isExpanded { orderOut(nil) }
-        isExpanded = false
-        presentationID = UUID()
+        dismiss()
         self.layout = layout
         showLauncher(at: layout)
     }
@@ -119,41 +122,63 @@ final class NotchPanel: NSPanel {
         stopMonitoringHover()
         isExpanded = true
         level = .floating
-        hasShadow = true
-        let id = UUID()
-        presentationID = id
-        let dashboard = makeDashboard(layout)
-            .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { [weak self] height in
-                Task { @MainActor in
-                    guard let self, self.presentationID == id else { return }
-                    self.resizeDashboard(to: height, at: layout)
+
+        let viewport: NotchDashboardViewport
+        if let dashboard {
+            viewport = dashboard
+        } else {
+            let id = UUID()
+            presentationID = id
+            let view = makeDashboard(layout)
+                .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { [weak self] height in
+                    Task { @MainActor in
+                        guard let self, self.presentationID == id else { return }
+                        self.resizeDashboard(to: height, at: layout)
+                    }
                 }
-            }
-        let hosting = NSHostingView(rootView: dashboard)
-        hosting.sizingOptions = []
-        // The initial size is measured before ordering front. Live content
-        // changes are measured independently of the panel's current height.
-        let height = hosting.fittingSize.height
-        contentView = hosting
-        resizeDashboard(to: height > 0 ? height : layout.expandedMaxHeight, at: layout)
+                .frame(maxHeight: .infinity, alignment: .top)
+            let hosting = NSHostingView(rootView: view)
+            let size = hosting.fittingSize
+            hosting.sizingOptions = []
+            viewport = NotchDashboardViewport(
+                content: hosting, width: layout.expandedWidth,
+                height: size.height > 0 ? min(ceil(size.height), layout.expandedMaxHeight) : layout.expandedMaxHeight
+            )
+            dashboard = viewport
+            stopFrameTransition()
+            let start = layout.panelFrame(width: frame.width, height: NotchLayout.launcherLip)
+            setFrame(start, display: false)
+            contentView = viewport
+        }
+
+        viewport.isInteractive = true
         makeKeyAndOrderFront(nil)
+        makeFirstResponder(viewport.dashboardContent)
+        animateFrame(to: layout.panelFrame(width: layout.expandedWidth, height: viewport.contentHeight),
+                     duration: NotchFrameTransition.dashboardOpeningDuration) { [weak self] in self?.hasShadow = true }
+
         outsideClickMonitor = NSEvent.addGlobalMonitorForEvents(matching: [
             .leftMouseDown, .rightMouseDown, .otherMouseDown
         ]) { [weak self] _ in
-            Task { @MainActor in
-                guard let self, self.presentationID == id else { return }
-                self.collapse()
-            }
+            MainActor.assumeIsolated { self?.collapse() }
         }
     }
 
-    func collapse() {
-        guard isExpanded, let layout else { return }
+    func collapse(animated: Bool = true) {
+        guard let dashboard, let layout, isExpanded || !animated else { return }
         isExpanded = false
-        presentationID = UUID()
         stopMonitoringOutsideClicks()
-        orderOut(nil)
-        showLauncher(at: layout)
+        dashboard.isInteractive = false
+        resignKey()
+        hasShadow = false
+        let finish: () -> Void = { [weak self] in self?.showLauncher(at: layout) }
+        if animated {
+            animateFrame(to: layout.panelFrame(width: layout.notchWidth, height: NotchLayout.launcherLip),
+                         duration: 0.21, completion: finish)
+        } else {
+            stopFrameTransition()
+            finish()
+        }
     }
 
     func dismiss() {
@@ -161,7 +186,10 @@ final class NotchPanel: NSPanel {
         presentationID = UUID()
         stopMonitoringOutsideClicks()
         stopMonitoringHover()
+        stopFrameTransition()
         layout = nil
+        dashboard = nil
+        launcher = nil
         orderOut(nil)
         contentView = nil
     }
@@ -173,25 +201,39 @@ final class NotchPanel: NSPanel {
         }
     }
 
+    override func sendEvent(_ event: NSEvent) {
+        if isExpanded, event.type == .keyDown, event.charactersIgnoringModifiers == "\u{1b}",
+           event.modifierFlags.intersection([.command, .control, .option, .shift]).isEmpty {
+            collapse()
+            return
+        }
+        super.sendEvent(event)
+    }
+
     override func cancelOperation(_ sender: Any?) {
         collapse()
     }
 
     private func showLauncher(at layout: NotchLayout) {
-        level = .statusBar
+        dashboard = nil
+        presentationID = UUID()
         hasShadow = false
-        updateLauncher(at: layout, preview: false)
+        isPreviewing = false
+        if launcher == nil, let makeLauncher {
+            let hosting = NSHostingView(rootView: makeLauncher(layout))
+            hosting.sizingOptions = []
+            launcher = hosting
+        }
+        level = .statusBar
+        setFrame(layout.launcherFrame(preview: false), display: false)
+        contentView = launcher
         orderFront(nil)
         startMonitoringHover()
     }
 
     private func updateLauncher(at layout: NotchLayout, preview: Bool) {
-        guard let makeLauncher else { return }
         isPreviewing = preview
-        let hosting = NSHostingView(rootView: makeLauncher(layout, preview))
-        hosting.sizingOptions = []
-        contentView = hosting
-        setFrame(layout.launcherFrame(preview: preview), display: true)
+        animateFrame(to: layout.launcherFrame(preview: preview), duration: 0.15)
     }
 
     private func startMonitoringHover() {
@@ -215,7 +257,7 @@ final class NotchPanel: NSPanel {
             if isPreviewing { updateLauncher(at: layout, preview: false) }
         } else if !isPreviewing, hoverTask == nil {
             hoverTask = Task { @MainActor [weak self] in
-                do { try await Task.sleep(for: .milliseconds(105)) } catch { return }
+                do { try await Task.sleep(for: .milliseconds(65)) } catch { return }
                 guard let self else { return }
                 self.hoverTask = nil
                 guard layout.hoverRegion(preview: false).contains(NSEvent.mouseLocation) else { return }
@@ -234,9 +276,111 @@ final class NotchPanel: NSPanel {
     }
 
     private func resizeDashboard(to height: CGFloat, at layout: NotchLayout) {
-        guard height.isFinite, height > 0 else { return }
-        let frame = layout.panelFrame(width: layout.expandedWidth, height: min(ceil(height), layout.expandedMaxHeight))
-        guard frame != self.frame else { return }
-        setFrame(frame, display: true)
+        guard let dashboard, height.isFinite, height > 0 else { return }
+        let measured = min(ceil(height), layout.expandedMaxHeight)
+        guard dashboard.contentHeight != measured else { return }
+        dashboard.contentHeight = measured
+        guard isExpanded else { return }
+        animateFrame(to: layout.panelFrame(width: layout.expandedWidth, height: measured), duration: 0.18) { [weak self] in
+            self?.hasShadow = true
+        }
+    }
+
+    private func animateFrame(to target: CGRect, duration: TimeInterval, completion: (() -> Void)? = nil) {
+        guard frame != target, !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion else {
+            stopFrameTransition()
+            setFrame(target, display: false)
+            completion?()
+            return
+        }
+
+        // Retarget from the last on-screen frame when the pointer reverses direction.
+        frameTransition = NotchFrameTransition(from: frame, to: target, duration: duration)
+        transitionCompletion = completion
+        if frameClock == nil {
+            let clock = displayLink(target: self, selector: #selector(advanceFrame(_:)))
+            frameClock = clock
+            clock.add(to: .main, forMode: .common)
+        }
+    }
+
+    @objc private func advanceFrame(_ clock: CADisplayLink) {
+        guard var transition = frameTransition else { return }
+        if transition.startedAt == nil {
+            transition.startedAt = clock.targetTimestamp
+            frameTransition = transition
+        }
+        let elapsed = clock.targetTimestamp - (transition.startedAt ?? clock.targetTimestamp)
+        if elapsed >= transition.duration {
+            let completion = transitionCompletion
+            stopFrameTransition()
+            setFrame(transition.to, display: false)
+            completion?()
+        } else {
+            setFrame(transition.frame(at: elapsed), display: false)
+        }
+    }
+
+    private func stopFrameTransition() {
+        frameClock?.invalidate()
+        frameClock = nil
+        frameTransition = nil
+        transitionCompletion = nil
+    }
+}
+
+struct NotchFrameTransition {
+    static let dashboardOpeningDuration: TimeInterval = 0.26
+
+    let from: CGRect
+    let to: CGRect
+    let duration: TimeInterval
+    var startedAt: CFTimeInterval?
+
+    func frame(at elapsed: TimeInterval) -> CGRect {
+        let time = min(1, max(0, elapsed / duration))
+        let progress = time * time * (3 - 2 * time)
+        return CGRect(
+            x: from.minX + (to.minX - from.minX) * progress,
+            y: from.minY + (to.minY - from.minY) * progress,
+            width: from.width + (to.width - from.width) * progress,
+            height: from.height + (to.height - from.height) * progress
+        )
+    }
+}
+
+/// The window reveals a full-size dashboard so controls and charts don't resize
+/// on every animation frame.
+@MainActor
+private final class NotchDashboardViewport: NSView {
+    let dashboardContent: NSView
+    private let contentWidth: CGFloat
+    var contentHeight: CGFloat { didSet { needsLayout = true } }
+    var isInteractive = true
+
+    init(content: NSView, width: CGFloat, height: CGFloat) {
+        dashboardContent = content
+        contentWidth = width
+        contentHeight = height
+        super.init(frame: .zero)
+        wantsLayer = true
+        layer?.masksToBounds = true
+        addSubview(content)
+    }
+
+    required init?(coder: NSCoder) { nil }
+
+    override var isFlipped: Bool { true }
+
+    override func layout() {
+        super.layout()
+        dashboardContent.frame = CGRect(
+            x: (bounds.width - contentWidth) / 2, y: 0,
+            width: contentWidth, height: contentHeight
+        )
+    }
+
+    override func hitTest(_ point: NSPoint) -> NSView? {
+        isInteractive ? super.hitTest(point) : nil
     }
 }

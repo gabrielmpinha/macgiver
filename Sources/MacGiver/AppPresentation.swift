@@ -106,14 +106,14 @@ final class AppPresentation: NSObject, NSApplicationDelegate, NSWindowDelegate, 
     }
 
     @objc private func collapseNotch() {
-        notchPanel?.collapse()
+        notchPanel?.collapse(animated: false)
     }
 
     private func makeNotchPanel() -> NotchPanel {
         let panel = NotchPanel()
-        panel.makeLauncher = { [weak self, weak panel] layout, preview in
+        panel.makeLauncher = { [weak self, weak panel] layout in
             guard let self else { return AnyView(EmptyView()) }
-            return AnyView(NotchLauncher(layout: layout, isPreviewing: preview, onExpand: { [weak panel] in panel?.expand() })
+            return AnyView(NotchLauncher(layout: layout, onExpand: { [weak panel] in panel?.expand() })
                 .environmentObject(appState)
                 .environmentObject(batteryMonitor))
         }
@@ -136,7 +136,7 @@ final class AppPresentation: NSObject, NSApplicationDelegate, NSWindowDelegate, 
 
     func openSettings() {
         closeMenuBarWindow()
-        notchPanel?.collapse()
+        notchPanel?.collapse(animated: false)
         let window = settingsWindow ?? makeSettingsWindow()
         settingsWindow = window
         NSApp.activate()

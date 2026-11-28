@@ -188,12 +188,16 @@ final class LocalizationTests: XCTestCase {
             .environmentObject(storage)
             .environmentObject(audioMixer)
             .environmentObject(homebrew)
+        let openingHeight = NSHostingView(rootView: notch).fittingSize.height
+        XCTAssertGreaterThan(openingHeight, 100)
+        XCTAssertLessThan(openingHeight, layout.expandedMaxHeight)
         try await attachPanel(notch, name: "notch-dashboard", maximumHeight: layout.expandedMaxHeight)
         for preview in [false, true] {
             try await attachPanel(
-                NotchLauncher(layout: layout, isPreviewing: preview, onExpand: {})
+                NotchLauncher(layout: layout, onExpand: {})
                     .environmentObject(litKeyboard)
-                    .environmentObject(monitor),
+                    .environmentObject(monitor)
+                    .frame(width: layout.launcherFrame(preview: preview).width),
                 name: preview ? "notch-preview" : "notch-resting"
             )
         }

@@ -10,26 +10,25 @@ enum NotchPalette {
 struct NotchLauncher: View {
     @EnvironmentObject private var appState: AppState
     @EnvironmentObject private var battery: BatteryMonitor
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var showStatus = false
     let layout: NotchLayout
-    let isPreviewing: Bool
     let onExpand: () -> Void
 
-    private var sideWidth: CGFloat { (layout.previewWidth - layout.notchWidth) / 2 }
     private var charging: Bool { battery.reading.state == .charging }
     private var hasActiveUtility: Bool { appState.keepAwakeEnabled || appState.keyboardLockEnabled }
 
     var body: some View {
-        let size = layout.launcherFrame(preview: isPreviewing).size
-        Button(action: onExpand) {
-            HStack(spacing: 0) {
-                if isPreviewing {
+        GeometryReader { geometry in
+            let wing = max(0, (geometry.size.width - layout.notchWidth) / 2)
+            let fullWing = (layout.previewWidth - layout.notchWidth) / 2
+            let progress = min(1, wing / fullWing)
+            Button(action: onExpand) {
+                HStack(spacing: 0) {
                     Image(systemName: hasActiveUtility ? appState.menuBarSymbolName : "wrench.and.screwdriver.fill")
                         .font(.system(size: 12, weight: .semibold))
                         .foregroundStyle(hasActiveUtility ? NotchPalette.accent : Color.white.opacity(0.86))
-                        .frame(width: sideWidth)
-                        .offset(x: showStatus || reduceMotion ? 0 : 7)
+                        .frame(width: fullWing)
+                        .frame(width: wing, alignment: .trailing)
+                        .clipped()
 
                     Spacer(minLength: 0)
 
@@ -45,31 +44,28 @@ struct NotchLauncher: View {
                         }
                     }
                     .font(.system(size: 11, weight: .semibold))
-                    .frame(width: sideWidth)
-                    .offset(x: showStatus || reduceMotion ? 0 : -7)
+                    .frame(width: fullWing)
+                    .frame(width: wing, alignment: .leading)
+                    .clipped()
                 }
+                .frame(height: layout.notchHeight)
+                .opacity(progress)
+                .accessibilityHidden(true)
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+                .background {
+                    UnevenRoundedRectangle(
+                        bottomLeadingRadius: 7 + 7 * progress,
+                        bottomTrailingRadius: 7 + 7 * progress
+                    )
+                    .fill(.black)
+                }
+                .contentShape(Rectangle())
             }
-            .frame(width: size.width, height: layout.notchHeight)
-            .opacity(showStatus || reduceMotion ? 1 : 0)
-            .accessibilityHidden(true)
-            .frame(width: size.width, height: size.height, alignment: .top)
-            .background {
-                UnevenRoundedRectangle(
-                    bottomLeadingRadius: isPreviewing ? 14 : 7,
-                    bottomTrailingRadius: isPreviewing ? 14 : 7
-                )
-                .fill(.black)
-            }
-            .contentShape(Rectangle())
+            .buttonStyle(.plain)
+            .accessibilityLabel("Open MacGiver")
+            .accessibilityValue(battery.reading.percent == nil ? Text("") : Text("Battery: \(battery.reading.percentText)"))
         }
-        .buttonStyle(.plain)
-        .accessibilityLabel("Open MacGiver")
-        .accessibilityValue(battery.reading.percent == nil ? Text("") : Text("Battery: \(battery.reading.percentText)"))
-        .onAppear {
-            withAnimation(reduceMotion ? nil : .easeOut(duration: 0.16)) {
-                showStatus = true
-            }
-        }
+        .frame(height: layout.notchHeight + NotchLayout.launcherLip)
     }
 
     private func batterySymbol(for percent: Double) -> String {

@@ -32,6 +32,20 @@ final class NotchTests: XCTestCase {
         XCTAssertTrue(visibleFrame.contains(expanded))
     }
 
+    func testFrameAnimationKeepsTheNotchAnchoredWhenReversed() {
+        let resting = CGRect(x: 751, y: 1069, width: 208, height: 43)
+        let preview = CGRect(x: 679, y: 1069, width: 352, height: 43)
+        let expanding = NotchFrameTransition(from: resting, to: preview, duration: 0.15)
+        let intermediate = expanding.frame(at: 0.075)
+        let reversing = NotchFrameTransition(from: intermediate, to: resting, duration: 0.15)
+
+        XCTAssertEqual(intermediate.midX, resting.midX)
+        XCTAssertEqual(intermediate.maxY, resting.maxY)
+        XCTAssertEqual(intermediate.width, 280)
+        XCTAssertEqual(reversing.frame(at: 0), intermediate)
+        XCTAssertEqual(reversing.frame(at: 0.15), resting)
+    }
+
     func testPanelFitsAboveDockOnSmallerDisplay() throws {
         let frame = CGRect(x: 0, y: 0, width: 800, height: 540)
         let visibleFrame = CGRect(x: 0, y: 105, width: 800, height: 409)
