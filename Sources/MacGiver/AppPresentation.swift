@@ -111,16 +111,16 @@ final class AppPresentation: NSObject, NSApplicationDelegate, NSWindowDelegate, 
 
     private func makeNotchPanel() -> NotchPanel {
         let panel = NotchPanel()
-        panel.makeLauncher = { [weak self, weak panel] width in
+        panel.makeLauncher = { [weak self, weak panel] layout, preview in
             guard let self else { return AnyView(EmptyView()) }
-            return AnyView(NotchLauncher(width: width, onExpand: { [weak panel] in panel?.expand() })
+            return AnyView(NotchLauncher(layout: layout, isPreviewing: preview, onExpand: { [weak panel] in panel?.expand() })
                 .environmentObject(appState)
                 .environmentObject(batteryMonitor))
         }
-        panel.makeDashboard = { [weak self, weak panel] width, height in
+        panel.makeDashboard = { [weak self, weak panel] layout in
             guard let self else { return AnyView(EmptyView()) }
             return AnyView(withUtilities(MenuBarView(
-                notchSize: CGSize(width: width, height: height),
+                notchLayout: layout,
                 onOpenSettings: { [weak self] in self?.openSettings() },
                 onClose: { [weak panel] in panel?.collapse() }
             )))

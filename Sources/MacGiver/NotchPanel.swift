@@ -5,11 +5,13 @@ struct NotchLayout: Equatable {
     let displayFrame: CGRect
     let centerX: CGFloat
     let top: CGFloat
-    let compactWidth: CGFloat
+    let notchWidth: CGFloat
+    let notchHeight: CGFloat
+    let previewWidth: CGFloat
     let expandedWidth: CGFloat
     let expandedMaxHeight: CGFloat
 
-    static let compactHeight: CGFloat = 27
+    static let launcherLip: CGFloat = 6
 
     @MainActor
     static var current: Self? {
@@ -33,15 +35,35 @@ struct NotchLayout: Equatable {
             return nil
         }
 
-        displayFrame = frame
-        centerX = (notchLeft + notchRight) / 2
-        top = frame.maxY - topInset
+        let centerX = (notchLeft + notchRight) / 2
+        let top = frame.maxY - topInset
+        let notchWidth = notchRight - notchLeft
         let horizontalRoom = 2 * min(centerX - visibleFrame.minX, visibleFrame.maxX - centerX) - 24
-        guard horizontalRoom >= 360, top - visibleFrame.minY >= 180 else { return nil }
+        guard horizontalRoom >= max(360, notchWidth + 96),
+              top - visibleFrame.minY >= 180 else { return nil }
 
-        expandedWidth = min(460, horizontalRoom)
-        compactWidth = min(notchRight - notchLeft, expandedWidth)
+        displayFrame = frame
+        self.centerX = centerX
+        self.top = top
+        self.notchWidth = notchWidth
+        notchHeight = topInset
+        previewWidth = min(notchWidth + 144, horizontalRoom)
+        expandedWidth = min(max(460, notchWidth + 48), horizontalRoom)
         expandedMaxHeight = min(690, top - visibleFrame.minY - 12)
+    }
+
+    func launcherFrame(preview: Bool) -> CGRect {
+        let width = preview ? previewWidth : notchWidth
+        let height = notchHeight + Self.launcherLip
+        return CGRect(x: centerX - width / 2, y: displayFrame.maxY - height, width: width, height: height)
+    }
+
+    func hoverRegion(preview: Bool) -> CGRect {
+        let frame = launcherFrame(preview: preview)
+        // The pointer can jump to the lower edge when it crosses the cutout.
+        let bottomTolerance: CGFloat = preview ? 12 : 7
+        return CGRect(x: frame.minX, y: frame.minY - bottomTolerance,
+                      width: frame.width, height: frame.height + bottomTolerance)
     }
 
     func panelFrame(width: CGFloat, height: CGFloat) -> CGRect {
@@ -51,13 +73,17 @@ struct NotchLayout: Equatable {
 
 @MainActor
 final class NotchPanel: NSPanel {
-    var makeLauncher: ((CGFloat) -> AnyView)?
-    var makeDashboard: ((CGFloat, CGFloat) -> AnyView)?
+    var makeLauncher: ((NotchLayout, Bool) -> AnyView)?
+    var makeDashboard: ((NotchLayout) -> AnyView)?
 
     private var layout: NotchLayout?
     private var isExpanded = false
     private var presentationID = UUID()
     private var outsideClickMonitor: Any?
+    private var globalHoverMonitor: Any?
+    private var localHoverMonitor: Any?
+    private var hoverTask: Task<Void, Never>?
+    private var isPreviewing = false
 
     init() {
         super.init(contentRect: .zero, styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: true)
@@ -65,7 +91,8 @@ final class NotchPanel: NSPanel {
         level = .floating
         isOpaque = false
         backgroundColor = .clear
-        hasShadow = true
+        hasShadow = false
+        acceptsMouseMovedEvents = true
         isMovable = false
         hidesOnDeactivate = false
         isReleasedWhenClosed = false
@@ -78,17 +105,24 @@ final class NotchPanel: NSPanel {
 
     func present(at layout: NotchLayout) {
         guard self.layout != layout || !isVisible else { return }
-        collapse()
+        stopMonitoringOutsideClicks()
+        stopMonitoringHover()
+        if isExpanded { orderOut(nil) }
+        isExpanded = false
+        presentationID = UUID()
         self.layout = layout
         showLauncher(at: layout)
     }
 
     func expand() {
         guard !isExpanded, let layout, let makeDashboard else { return }
+        stopMonitoringHover()
         isExpanded = true
+        level = .floating
+        hasShadow = true
         let id = UUID()
         presentationID = id
-        let dashboard = makeDashboard(layout.expandedWidth, layout.expandedMaxHeight)
+        let dashboard = makeDashboard(layout)
             .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { [weak self] height in
                 Task { @MainActor in
                     guard let self, self.presentationID == id else { return }
@@ -126,6 +160,7 @@ final class NotchPanel: NSPanel {
         isExpanded = false
         presentationID = UUID()
         stopMonitoringOutsideClicks()
+        stopMonitoringHover()
         layout = nil
         orderOut(nil)
         contentView = nil
@@ -143,12 +178,59 @@ final class NotchPanel: NSPanel {
     }
 
     private func showLauncher(at layout: NotchLayout) {
+        level = .statusBar
+        hasShadow = false
+        updateLauncher(at: layout, preview: false)
+        orderFront(nil)
+        startMonitoringHover()
+    }
+
+    private func updateLauncher(at layout: NotchLayout, preview: Bool) {
         guard let makeLauncher else { return }
-        let hosting = NSHostingView(rootView: makeLauncher(layout.compactWidth))
+        isPreviewing = preview
+        let hosting = NSHostingView(rootView: makeLauncher(layout, preview))
         hosting.sizingOptions = []
         contentView = hosting
-        setFrame(layout.panelFrame(width: layout.compactWidth, height: NotchLayout.compactHeight), display: true)
-        orderFront(nil)
+        setFrame(layout.launcherFrame(preview: preview), display: true)
+    }
+
+    private func startMonitoringHover() {
+        // AppKit invokes both event monitors on the main thread. The global
+        // monitor catches the cutout boundary while another app has focus.
+        globalHoverMonitor = NSEvent.addGlobalMonitorForEvents(matching: .mouseMoved) { [weak self] _ in
+            MainActor.assumeIsolated { self?.updateHover() }
+        }
+        localHoverMonitor = NSEvent.addLocalMonitorForEvents(matching: .mouseMoved) { [weak self] event in
+            MainActor.assumeIsolated { self?.updateHover() }
+            return event
+        }
+    }
+
+    private func updateHover() {
+        guard !isExpanded, let layout else { return }
+        let inside = layout.hoverRegion(preview: isPreviewing).contains(NSEvent.mouseLocation)
+        if !inside {
+            hoverTask?.cancel()
+            hoverTask = nil
+            if isPreviewing { updateLauncher(at: layout, preview: false) }
+        } else if !isPreviewing, hoverTask == nil {
+            hoverTask = Task { @MainActor [weak self] in
+                do { try await Task.sleep(for: .milliseconds(105)) } catch { return }
+                guard let self else { return }
+                self.hoverTask = nil
+                guard layout.hoverRegion(preview: false).contains(NSEvent.mouseLocation) else { return }
+                self.updateLauncher(at: layout, preview: true)
+            }
+        }
+    }
+
+    private func stopMonitoringHover() {
+        hoverTask?.cancel()
+        hoverTask = nil
+        if let globalHoverMonitor { NSEvent.removeMonitor(globalHoverMonitor) }
+        if let localHoverMonitor { NSEvent.removeMonitor(localHoverMonitor) }
+        globalHoverMonitor = nil
+        localHoverMonitor = nil
     }
 
     private func resizeDashboard(to height: CGFloat, at layout: NotchLayout) {

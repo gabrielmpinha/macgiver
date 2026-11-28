@@ -3,20 +3,32 @@ import XCTest
 @testable import MacGiver
 
 final class NotchTests: XCTestCase {
-    func testPanelUsesActualNotchCenterAndPreservesItsTopWhenExpanded() throws {
+    func testLauncherAndDashboardAttachToTheCameraCutout() throws {
         let frame = CGRect(x: -1500, y: 150, width: 1500, height: 1000)
         let visibleFrame = CGRect(x: -1500, y: 195, width: 1500, height: 920)
         let layout = try XCTUnwrap(NotchLayout(
             frame: frame, visibleFrame: visibleFrame, topInset: 35, notchLeft: -875, notchRight: -675
         ))
 
-        let compact = layout.panelFrame(width: layout.compactWidth, height: NotchLayout.compactHeight)
+        let compact = layout.launcherFrame(preview: false)
+        let preview = layout.launcherFrame(preview: true)
         let expanded = layout.panelFrame(width: layout.expandedWidth, height: layout.expandedMaxHeight)
         XCTAssertEqual(compact.minX, -875)
         XCTAssertEqual(compact.maxX, -675)
-        XCTAssertEqual(compact.maxY, 1115)
+        XCTAssertEqual(compact.maxY, frame.maxY)
+        XCTAssertEqual(compact.minY, 1115 - NotchLayout.launcherLip)
+        XCTAssertEqual(preview.maxY, compact.maxY)
+        XCTAssertEqual(preview.height, compact.height)
+        XCTAssertEqual(preview.minX, compact.minX - 72)
+        XCTAssertEqual(preview.maxX, compact.maxX + 72)
         XCTAssertEqual(expanded.midX, compact.midX)
-        XCTAssertEqual(expanded.maxY, compact.maxY)
+        XCTAssertEqual(expanded.maxY, 1115)
+
+        let wing = CGPoint(x: preview.minX + 10, y: 1125)
+        XCTAssertFalse(layout.hoverRegion(preview: false).contains(wing))
+        XCTAssertTrue(layout.hoverRegion(preview: true).contains(wing))
+        XCTAssertTrue(layout.hoverRegion(preview: false).contains(CGPoint(x: compact.midX, y: 1106)))
+        XCTAssertFalse(layout.hoverRegion(preview: true).contains(CGPoint(x: compact.midX, y: 1095)))
         XCTAssertTrue(visibleFrame.contains(expanded))
     }
 

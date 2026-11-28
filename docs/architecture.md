@@ -42,7 +42,7 @@ flowchart TD
 | --- | --- |
 | [MacGiverApp.swift](../Sources/MacGiver/MacGiverApp.swift) | Declares the menu bar scene and app commands. |
 | [AppPresentation.swift](../Sources/MacGiver/AppPresentation.swift) | Owns shared utility models and coordinates the saved placement, display fallback, and Settings window. |
-| [NotchPanel.swift](../Sources/MacGiver/NotchPanel.swift) | Positions a floating AppKit panel beneath the hardware notch using the unobscured screen areas and safe-area inset. |
+| [NotchPanel.swift](../Sources/MacGiver/NotchPanel.swift) | Anchors an AppKit launcher and its hover preview to the hardware notch and positions the expanded dashboard beneath it. |
 | [NotchView.swift](../Sources/MacGiver/NotchView.swift) | SwiftUI notch capsule, live battery and storage summaries, and dashboard shortcuts. |
 | [MenuBarView.swift](../Sources/MacGiver/MenuBarView.swift) | Utility switches, compact/expanded presentation, one-second visible-panel brightness/audio refresh, and quit action. |
 | [AudioMixer.swift](../Sources/MacGiver/AudioMixer.swift) | Running-application discovery, per-app volume state, Core Audio process taps, private aggregate rendering, and injectable provider/engine boundaries. |

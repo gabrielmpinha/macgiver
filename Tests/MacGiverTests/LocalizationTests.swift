@@ -177,17 +177,26 @@ final class LocalizationTests: XCTestCase {
             .environmentObject(homebrew)
         try await attachPanel(compact.preferredColorScheme(.light), name: "compact", maximumHeight: 650)
         try await attachPanel(compact.preferredColorScheme(.dark), name: "compact-dark", maximumHeight: 650)
-        let notch = MenuBarView(notchSize: CGSize(width: 460, height: 660))
+        let layout = try XCTUnwrap(NotchLayout(
+            frame: CGRect(x: 0, y: 0, width: 1440, height: 900),
+            visibleFrame: CGRect(x: 0, y: 45, width: 1440, height: 818),
+            topInset: 37, notchLeft: 616, notchRight: 824
+        ))
+        let notch = MenuBarView(notchLayout: layout)
             .environmentObject(litKeyboard)
             .environmentObject(monitor)
             .environmentObject(storage)
             .environmentObject(audioMixer)
             .environmentObject(homebrew)
-        try await attachPanel(notch, name: "notch-dashboard", maximumHeight: 660)
-        try await attachPanel(
-            NotchLauncher(width: 208, onExpand: {}).environmentObject(litKeyboard).environmentObject(monitor),
-            name: "notch-launcher"
-        )
+        try await attachPanel(notch, name: "notch-dashboard", maximumHeight: layout.expandedMaxHeight)
+        for preview in [false, true] {
+            try await attachPanel(
+                NotchLauncher(layout: layout, isPreviewing: preview, onExpand: {})
+                    .environmentObject(litKeyboard)
+                    .environmentObject(monitor),
+                name: preview ? "notch-preview" : "notch-resting"
+            )
+        }
         try await attachPanel(SettingsView(placement: .constant(.menuBar), hasNotch: true).environmentObject(litKeyboard).preferredColorScheme(.light), name: "settings")
         try await attachPanel(
             TextExtractorResultView(

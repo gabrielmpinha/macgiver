@@ -12,7 +12,7 @@ struct MenuBarView: View {
     @EnvironmentObject private var appState: AppState
     @EnvironmentObject private var audioMixer: AudioMixer
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    var notchSize: CGSize?
+    var notchLayout: NotchLayout?
     var onOpenSettings: () -> Void = {}
     var onClose: (() -> Void)?
     @StateObject private var releaseChecker = GitHubReleaseChecker()
@@ -39,23 +39,25 @@ struct MenuBarView: View {
 
     var body: some View {
         Group {
-            if let notchSize {
+            if let notchLayout {
+                let shoulder = NotchDashboardShape.shoulderHeight
                 VStack(spacing: 0) {
                     notchHeader
-                    Divider()
-                    panelContent(maxHeight: notchSize.height - 49)
+                    panelContent(maxHeight: notchLayout.expandedMaxHeight - shoulder - 42)
                 }
-                .frame(width: notchSize.width)
+                .padding(.top, shoulder)
+                .frame(width: notchLayout.expandedWidth)
+                .opacity(notchPresented || reduceMotion ? 1 : 0)
                 .background {
-                    let shape = UnevenRoundedRectangle(topLeadingRadius: 16, bottomLeadingRadius: 24,
-                                                       bottomTrailingRadius: 24, topTrailingRadius: 16)
-                    shape.fill(NotchPalette.surface)
-                        .overlay { shape.strokeBorder(.white.opacity(0.14)) }
+                    NotchDashboardShape(notchWidth: notchLayout.notchWidth)
+                        .fill(LinearGradient(stops: [
+                            .init(color: .black, location: 0),
+                            .init(color: NotchPalette.surface, location: 0.24)
+                        ], startPoint: .top, endPoint: .bottom))
                 }
-                .offset(y: notchPresented || reduceMotion ? 0 : -3)
-                .opacity(notchPresented || reduceMotion ? 1 : 0.80)
+                .scaleEffect(x: 1, y: notchPresented || reduceMotion ? 1 : 0.94, anchor: .top)
                 .onAppear {
-                    withAnimation(reduceMotion ? nil : .easeOut(duration: 0.16)) {
+                    withAnimation(reduceMotion ? nil : .easeOut(duration: 0.18)) {
                         notchPresented = true
                     }
                 }
@@ -74,9 +76,9 @@ struct MenuBarView: View {
         }
         .fixedSize(horizontal: false, vertical: true)
         .tint(MacGiverPalette.accent)
-        .onAppear { if notchSize == nil { updateAvailableHeight(isOpening: true) } }
+        .onAppear { if notchLayout == nil { updateAvailableHeight(isOpening: true) } }
         .onReceive(NotificationCenter.default.publisher(for: NSApplication.didChangeScreenParametersNotification)) { _ in
-            if notchSize == nil { updateAvailableHeight() }
+            if notchLayout == nil { updateAvailableHeight() }
         }
         .task {
             // External keyboard brightness changes are relevant only while the
@@ -102,7 +104,7 @@ struct MenuBarView: View {
                     compactContent
                 }
             }
-            .padding(notchSize == nil ? 14 : 16)
+            .padding(notchLayout == nil ? 14 : 16)
         }
         .id(expandedPanel)
     }
@@ -123,21 +125,23 @@ struct MenuBarView: View {
                 .keyboardShortcut(.cancelAction)
         }
         .padding(.horizontal, 16)
-        .frame(height: 48)
+        .frame(height: 42)
     }
 
     private var compactContent: some View {
         VStack(alignment: .leading, spacing: 12) {
-            if notchSize != nil {
+            if notchLayout != nil {
                 NotchMetrics(
                     onBattery: { expandedPanel = .battery },
                     onStorage: { expandedPanel = .storage }
                 )
-                HStack(spacing: 8) {
+                HStack(spacing: 4) {
                     NotchToolButton(title: "App volume", symbol: "waveform") { expandedPanel = .volume }
                     NotchToolButton(title: "Homebrew", symbol: "shippingbox") { expandedPanel = .homebrew }
                     NotchToolButton(title: "Text Extractor", symbol: "text.viewfinder") { appState.beginTextExtraction() }
                 }
+                .padding(4)
+                .background(.white.opacity(0.035), in: RoundedRectangle(cornerRadius: 14))
             } else {
                 header
                 HStack(spacing: 12) {
@@ -222,7 +226,7 @@ struct MenuBarView: View {
                     .tracking(1.15)
                     .foregroundStyle(.secondary)
                 Spacer(minLength: 4)
-                if notchSize == nil {
+                if notchLayout == nil {
                     Button {
                         appState.beginTextExtraction()
                     } label: {
@@ -316,7 +320,7 @@ struct MenuBarView: View {
             .toggleStyle(.switch)
             .controlSize(.small)
             .padding(.horizontal, 11)
-            .padding(.vertical, 9)
+            .padding(.vertical, notchLayout == nil ? 9 : 6)
             .background(
                 isOn ? accent.opacity(0.12) : .primary.opacity(0.035),
                 in: RoundedRectangle(cornerRadius: 13, style: .continuous)
@@ -374,7 +378,7 @@ struct MenuBarView: View {
                 .font(.caption.weight(.medium))
                 .foregroundStyle(releaseChecker.updateAvailable ? MacGiverPalette.warm : .secondary)
                 .help("Check for the latest MacGiver release on GitHub")
-                if notchSize == nil {
+                if notchLayout == nil {
                     Button("Settings", action: onOpenSettings)
                         .buttonStyle(.plain)
                         .font(.caption.weight(.medium))

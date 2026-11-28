@@ -12,9 +12,9 @@ The panel fits its content up to the available screen height. Scrolling is avail
 
 ## Use MacGiver at the notch
 
-Open **Settings**, then choose **Placement > Show MacGiver in > Notch**. The menu bar icon gives way to a capsule just below the camera notch on the MacBook display. The capsule shows battery charge and changes its icon when Keep Awake or Lock Keyboard is active.
+Open **Settings**, then choose **Placement > Show MacGiver in > Notch**. MacGiver sits at the camera notch on the MacBook display. Move the pointer over the notch to reveal battery charge on the right and MacGiver status on the left. The status icon changes when Keep Awake or Lock Keyboard is active.
 
-Click the capsule to open battery and storage summaries, audio, Homebrew, Text Extractor, and the utility switches. Press **Esc**, click the up chevron, or click outside the app to collapse it. The gear opens **Settings**, where you can switch back to **Menu Bar**.
+Click the notch to open battery and storage summaries, audio, Homebrew, Text Extractor, and the utility switches. Press **Esc**, click the up chevron, or click outside the app to collapse it. The gear opens **Settings**, where you can switch back to **Menu Bar**.
 
 If the notched display becomes unavailable, MacGiver temporarily uses the menu bar. It returns to the notch when that display is available again. The selected placement is saved across launches.
 
