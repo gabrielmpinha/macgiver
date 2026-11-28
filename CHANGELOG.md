@@ -2,6 +2,15 @@
 
 This file records documented changes from its introduction onward; it does not reconstruct earlier release history.
 
+## Unreleased — Notch mode
+
+- Added an optional capsule at the MacBook camera notch with battery charge, utility status, and an expandable dashboard.
+- Refined the notch idle state and moved the hover preview to the sides of the camera cutout. The dashboard now opens from the lower edge of the cutout.
+- Smoothed the hover, open, and close transitions and measured the dashboard before opening.
+- Added system-output volume and MacBook screen brightness sliders to the notch. Both sliders stay visible when the dashboard opens.
+- Added a persistent placement setting with automatic menu bar fallback when the notched display is unavailable.
+- Added English, Portuguese, and Spanish labels for the new interface.
+
 ## 2026-10-11 — Homebrew package manager
 
 - Added a menu-bar panel for installed formulae and casks with package search, installed/latest versions, and an updates-only filter.

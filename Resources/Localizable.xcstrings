@@ -1,6 +1,76 @@
 {
   "sourceLanguage": "en",
   "strings": {
+    "Placement": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Placement" } },
+        "pt": { "stringUnit": { "state": "translated", "value": "Localização" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Ubicación" } }
+      }
+    },
+    "Show MacGiver in": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Show MacGiver in" } },
+        "pt": { "stringUnit": { "state": "translated", "value": "Mostrar MacGiver em" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Mostrar MacGiver en" } }
+      }
+    },
+    "Menu Bar": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Menu Bar" } },
+        "pt": { "stringUnit": { "state": "translated", "value": "Barra de menus" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Barra de menús" } }
+      }
+    },
+    "Notch": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Notch" } },
+        "pt": { "stringUnit": { "state": "translated", "value": "Notch" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Notch" } }
+      }
+    },
+    "Notch mode uses the menu bar when a display with a camera notch is unavailable.": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Notch mode uses the menu bar when a display with a camera notch is unavailable." } },
+        "pt": { "stringUnit": { "state": "translated", "value": "O modo Notch usa a barra de menus quando não há uma tela com recorte para a câmera." } },
+        "es": { "stringUnit": { "state": "translated", "value": "El modo Notch usa la barra de menús cuando no hay una pantalla con recorte para la cámara." } }
+      }
+    },
+    "Open MacGiver": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Open MacGiver" } },
+        "pt": { "stringUnit": { "state": "translated", "value": "Abrir MacGiver" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Abrir MacGiver" } }
+      }
+    },
+    "Collapse MacGiver": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Collapse MacGiver" } },
+        "pt": { "stringUnit": { "state": "translated", "value": "Recolher MacGiver" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Contraer MacGiver" } }
+      }
+    },
+    "Battery: %@": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Battery: %@" } },
+        "pt": { "stringUnit": { "state": "translated", "value": "Bateria: %@" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Batería: %@" } }
+      }
+    },
+    "System Volume": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "System Volume" } },
+        "pt": { "stringUnit": { "state": "translated", "value": "Volume do sistema" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Volumen del sistema" } }
+      }
+    },
+    "Screen Brightness": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Screen Brightness" } },
+        "pt": { "stringUnit": { "state": "translated", "value": "Brilho da tela" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Brillo de la pantalla" } }
+      }
+    },
     "Battery": {
       "localizations": {
         "en": { "stringUnit": { "state": "translated", "value": "Battery" } },

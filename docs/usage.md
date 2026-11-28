@@ -4,11 +4,19 @@
 
 ## Open the panel
 
-Launch MacGiver, then click its menu bar icon. The app runs without a Dock icon or a standalone window.
+Launch MacGiver, then click its menu bar icon. The app runs without a Dock icon.
 
 The panel opens with square battery and storage summaries side by side, an app-volume row, and three utility switches. Battery shows the charge and power state; storage highlights free space and labels its usage bar with the percentage used. Click either tile or anywhere on the app-volume row to open details within the same panel. Use the back chevron to return. Closing and reopening the panel returns it to the compact layout.
 
 The panel fits its content up to the available screen height. Scrolling is available when details, status messages, or a smaller display need more room.
+
+## Use MacGiver at the notch
+
+Open **Settings**, then choose **Placement > Show MacGiver in > Notch**. MacGiver sits at the camera notch on the MacBook display. Move the pointer over the notch to reveal two sliders. Drag the left slider to adjust the current audio output volume, and the right slider to adjust the brightness of the MacBook display. Both stay available while the dashboard is open. A slider is disabled when the device does not support that control.
+
+Click the center of the notch to open or close the dashboard. Its overview shows battery and storage summaries, the per-app mixer, Homebrew, Text Extractor, and utility switches. Press **Esc**, click the up chevron, or click outside the app to collapse it. The gear opens **Settings**, where you can switch back to **Menu Bar**.
+
+If the notched display becomes unavailable, MacGiver temporarily uses the menu bar. It returns to the notch when that display is available again. The selected placement is saved across launches.
 
 ## Updating MacGiver
 
