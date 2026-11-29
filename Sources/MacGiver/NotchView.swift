@@ -97,18 +97,9 @@ struct NotchLauncher: View {
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
             .background {
-                VStack(spacing: 0) {
-                    Rectangle()
-                        .fill(.black)
-                        .frame(height: layout.notchHeight)
-                    if showPlayback {
-                        NotchPanelMaterial(shape: UnevenRoundedRectangle(
-                            bottomLeadingRadius: 22, bottomTrailingRadius: 22
-                        ))
-                        .frame(height: visiblePlayback + NotchLayout.launcherLip)
-                    }
-                }
-                .allowsHitTesting(false)
+                NotchPanelMaterial(shape: RoundedRectangle(cornerRadius: 26, style: .continuous),
+                                   hasDarkTop: true)
+                    .opacity(progress)
             }
             .task(id: progress >= 0.8) {
                 guard progress >= 0.8 else { return }
@@ -412,7 +403,7 @@ private struct NotchPlaybackStrip: View {
 }
 
 struct NotchDashboardShape: Shape {
-    static let shoulderHeight: CGFloat = 20
+    static let shoulderHeight: CGFloat = 28
     let connectionWidth: CGFloat
 
     func path(in rect: CGRect) -> Path {
@@ -420,7 +411,7 @@ struct NotchDashboardShape: Shape {
         let left = rect.midX - connectionWidth / 2
         let right = rect.midX + connectionWidth / 2
         let flare = min(12, max(0, (rect.width - connectionWidth) / 2))
-        let radius = min(24, rect.width / 2, max(0, (rect.height - shoulder) / 2))
+        let radius = min(32, rect.width / 2, max(0, (rect.height - shoulder) / 2))
 
         return Path { path in
             path.move(to: CGPoint(x: left, y: 0))
