@@ -1,6 +1,7 @@
 import AppKit
 import Carbon
 import Foundation
+import JavaScriptCore
 import XCTest
 @testable import MacGiver
 
@@ -34,7 +35,7 @@ final class NotchTests: XCTestCase {
         let playbackPoint = CGPoint(x: compact.midX, y: 1095)
         XCTAssertFalse(layout.hoverRegion(preview: false).contains(playbackPoint))
         XCTAssertTrue(layout.hoverRegion(preview: true).contains(playbackPoint))
-        XCTAssertFalse(layout.hoverRegion(preview: true).contains(CGPoint(x: compact.midX, y: 1050)))
+        XCTAssertFalse(layout.hoverRegion(preview: true).contains(CGPoint(x: compact.midX, y: preview.minY - 13)))
         let dashboardBody = CGRect(x: expanded.minX, y: expanded.minY,
                                    width: expanded.width, height: expanded.height - layout.notchHeight)
         XCTAssertTrue(visibleFrame.contains(dashboardBody))
@@ -69,6 +70,71 @@ final class NotchTests: XCTestCase {
                 XCTAssertEqual(receiver.lastEvent?.eventID, command.rawValue)
             }
         }
+    }
+
+    @MainActor
+    func testSafariPlaybackRequestReadsBackMetadataFromAddressedProcess() throws {
+        let eventClass = MediaAppleEvents.code("sfri")
+        let eventID = MediaAppleEvents.code("dojs")
+        let receiver = PlaybackEventReceiver(reply: """
+            {"identity":"fixture","title":"Safari media","subtitle":"Fixture","artworkURL":"https://i.ytimg.com/test.jpg",
+             "elapsed":15,"duration":90,"isPlaying":true}
+            """)
+        let events = NSAppleEventManager.shared()
+        events.setEventHandler(receiver, andSelector: #selector(PlaybackEventReceiver.receive(_:reply:)),
+                               forEventClass: eventClass, andEventID: eventID)
+        defer { events.removeEventHandler(forEventClass: eventClass, andEventID: eventID) }
+
+        let process = ProcessInfo.processInfo.processIdentifier
+        let snapshot = try XCTUnwrap(SafariMediaDetails.current(process: process, previous: nil))
+        XCTAssertEqual(snapshot.title, "Safari media")
+        XCTAssertEqual(snapshot.artworkURL?.host, "i.ytimg.com")
+        XCTAssertEqual(snapshot.elapsed, 15)
+        XCTAssertEqual(snapshot.duration, 90)
+        let updated = try SafariMediaDetails.perform(.seek(36), session: snapshot, process: process)
+        XCTAssertNotNil(updated)
+        let script = try XCTUnwrap(receiver.lastScript)
+        XCTAssertTrue(script.contains("const request = "))
+        let requestStart = try XCTUnwrap(script.range(of: "const request = ")).upperBound
+        let requestEnd = try XCTUnwrap(script[requestStart...].firstIndex(of: ";"))
+        let json = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(script[requestStart..<requestEnd].utf8)) as? [String: Any])
+        XCTAssertEqual(json["identity"] as? String, "fixture")
+        XCTAssertEqual(json["position"] as? Double, 36)
+        XCTAssertEqual(json["command"] as? String, "seek")
+    }
+
+    func testSafariMediaScriptReadsArtworkAndSeeksOnlyTheSameMedia() throws {
+        let appBundle = Bundle(for: NotchPlayback.self)
+        let scriptURL = try XCTUnwrap(appBundle.url(forResource: "NotchSafariMedia", withExtension: "js"))
+        let script = try String(contentsOf: scriptURL, encoding: .utf8)
+        let context = try XCTUnwrap(JSContext())
+        context.evaluateScript("""
+            const video = {readyState: 4, ended: false, currentSrc: 'blob:test', paused: false,
+                           currentTime: 12, duration: 90, poster: ''};
+            const location = {href: 'https://www.youtube.com/watch?v=fixture', hostname: 'www.youtube.com'};
+            const navigator = {mediaSession: {metadata: {title: 'Test media', artist: 'Fixture',
+                artwork: [{src: 'https://i.ytimg.com/fixture.jpg'}]}}};
+            const document = {querySelectorAll: () => [video], querySelector: () => null};
+            const URL = class { constructor(value) { this.href = value; } };
+            """)
+        func run(_ request: [String: Any]) throws -> String {
+            let input = try JSONSerialization.data(withJSONObject: request)
+            let source = script.replacingOccurrences(of: "__MACGIVER_REQUEST__", with: String(decoding: input, as: UTF8.self))
+            return try XCTUnwrap(context.evaluateScript(source)?.toString())
+        }
+
+        let snapshot = try run([:])
+        let media = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(snapshot.utf8)) as? [String: Any])
+        XCTAssertEqual(media["title"] as? String, "Test media")
+        XCTAssertEqual(media["artworkURL"] as? String, "https://i.ytimg.com/fixture.jpg")
+        XCTAssertEqual(media["duration"] as? Double, 90)
+        XCTAssertEqual(try run(["command": "seek", "position": 44, "identity": "another tab"]), "")
+        XCTAssertEqual(context.evaluateScript("video.currentTime")?.toDouble(), 12)
+
+        let identity = try XCTUnwrap(media["identity"] as? String)
+        let updated = try run(["command": "seek", "position": 44, "identity": identity])
+        XCTAssertFalse(updated.isEmpty)
+        XCTAssertEqual(context.evaluateScript("video.currentTime")?.toDouble(), 44)
     }
 
     func testFrameAnimationKeepsTheNotchAnchoredWhenReversed() {
@@ -122,12 +188,26 @@ final class NotchTests: XCTestCase {
 private final class PlaybackEventReceiver: NSObject {
     private let lock = NSLock()
     private var event: (eventClass: AEEventClass, eventID: AEEventID)?
+    private var script: String?
+    private let response: String?
+
+    init(reply: String? = nil) {
+        response = reply
+    }
+
+    var lastScript: String? { lock.withLock { script } }
 
     var lastEvent: (eventClass: AEEventClass, eventID: AEEventID)? {
         lock.withLock { event }
     }
 
     @objc func receive(_ event: NSAppleEventDescriptor, reply: NSAppleEventDescriptor) {
-        lock.withLock { self.event = (event.eventClass, event.eventID) }
+        lock.withLock {
+            self.event = (event.eventClass, event.eventID)
+            script = event.paramDescriptor(forKeyword: AEKeyword(keyDirectObject))?.stringValue
+        }
+        if let response {
+            reply.setParam(.init(string: response), forKeyword: AEKeyword(keyDirectObject))
+        }
     }
 }

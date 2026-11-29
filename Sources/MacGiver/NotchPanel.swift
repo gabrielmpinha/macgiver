@@ -13,7 +13,7 @@ struct NotchLayout: Equatable {
     let expandedMaxHeight: CGFloat
 
     static let launcherLip: CGFloat = 6
-    static let playbackHeight: CGFloat = 42
+    static let playbackHeight: CGFloat = 122
 
     @MainActor
     static var current: Self? {
@@ -94,6 +94,8 @@ final class NotchPanel: NSPanel {
     private var frameTransition: NotchFrameTransition?
     private var transitionCompletion: (() -> Void)?
     private var frameClock: CADisplayLink?
+    private var isCenterPress = false
+    private var isGlobalCenterPress = false
     private var presentationID = UUID()
     private var outsideClickMonitor: Any?
     private var globalHoverMonitor: Any?
@@ -167,7 +169,7 @@ final class NotchPanel: NSPanel {
         makeKeyAndOrderFront(nil)
         makeFirstResponder(viewport.dashboardContent)
         animateFrame(to: layout.dashboardFrame(contentHeight: viewport.contentHeight),
-                     duration: NotchFrameTransition.dashboardOpeningDuration) { [weak self] in self?.hasShadow = true }
+                     duration: NotchFrameTransition.dashboardOpeningDuration)
 
         outsideClickMonitor = NSEvent.addGlobalMonitorForEvents(matching: [
             .leftMouseDown, .rightMouseDown, .otherMouseDown
@@ -182,7 +184,6 @@ final class NotchPanel: NSPanel {
         stopMonitoringOutsideClicks()
         dashboard.isInteractive = false
         resignKey()
-        hasShadow = false
         let staysPreviewing = animated && layout.hoverRegion(preview: true).contains(NSEvent.mouseLocation)
         dashboard.showsPlayback = staysPreviewing
         if staysPreviewing { playback.refresh() }
@@ -200,6 +201,7 @@ final class NotchPanel: NSPanel {
 
     func dismiss() {
         controls.isDashboardOpen = false
+        isCenterPress = false
         presentationID = UUID()
         stopMonitoringOutsideClicks()
         stopMonitoringHover()
@@ -224,6 +226,19 @@ final class NotchPanel: NSPanel {
             collapse()
             return
         }
+
+        if let layout, event.type == .leftMouseDown || event.type == .leftMouseUp {
+            let point = convertPoint(toScreen: event.locationInWindow)
+            let center = layout.launcherFrame(preview: false)
+            if event.type == .leftMouseDown {
+                isCenterPress = center.contains(point)
+                if isCenterPress { return }
+            } else if event.type == .leftMouseUp, isCenterPress {
+                isCenterPress = false
+                if event.clickCount < 2, center.contains(point) { toggleDashboard() }
+                return
+            }
+        }
         super.sendEvent(event)
     }
 
@@ -234,7 +249,6 @@ final class NotchPanel: NSPanel {
     private func showLauncher(at layout: NotchLayout, preview: Bool = false) {
         dashboard = nil
         presentationID = UUID()
-        hasShadow = false
         isPreviewing = preview
         if launcher == nil, let makeLauncher {
             let hosting = NSHostingView(rootView: makeLauncher(layout))
@@ -258,12 +272,36 @@ final class NotchPanel: NSPanel {
     private func startMonitoringHover() {
         // AppKit invokes both event monitors on the main thread. The global
         // monitor catches the cutout boundary while another app has focus.
-        globalHoverMonitor = NSEvent.addGlobalMonitorForEvents(matching: .mouseMoved) { [weak self] _ in
-            MainActor.assumeIsolated { self?.updateHover() }
+        globalHoverMonitor = NSEvent.addGlobalMonitorForEvents(matching: [
+            .mouseMoved, .leftMouseDown, .leftMouseUp
+        ]) { [weak self] event in
+            MainActor.assumeIsolated { self?.handleGlobalLauncherEvent(event) }
         }
         localHoverMonitor = NSEvent.addLocalMonitorForEvents(matching: .mouseMoved) { [weak self] event in
             MainActor.assumeIsolated { self?.updateHover() }
             return event
+        }
+    }
+
+    private func handleGlobalLauncherEvent(_ event: NSEvent) {
+        if event.type == .mouseMoved {
+            updateHover()
+            return
+        }
+        // The window server can deliver a click near the hardware cutout to
+        // the app underneath, even when the pointer is inside our preview.
+        guard isPreviewing, let layout else {
+            isGlobalCenterPress = false
+            return
+        }
+        let center = layout.launcherFrame(preview: false)
+        let isInCenter = center.contains(NSEvent.mouseLocation)
+        if event.type == .leftMouseDown {
+            isGlobalCenterPress = isInCenter
+        } else {
+            let shouldOpen = isGlobalCenterPress && isInCenter && event.clickCount < 2
+            isGlobalCenterPress = false
+            if shouldOpen { expand() }
         }
     }
 
@@ -286,6 +324,7 @@ final class NotchPanel: NSPanel {
     }
 
     private func stopMonitoringHover() {
+        isGlobalCenterPress = false
         hoverTask?.cancel()
         hoverTask = nil
         if let globalHoverMonitor { NSEvent.removeMonitor(globalHoverMonitor) }
@@ -300,9 +339,7 @@ final class NotchPanel: NSPanel {
         guard dashboard.contentHeight != measured else { return }
         dashboard.contentHeight = measured
         guard isExpanded else { return }
-        animateFrame(to: layout.dashboardFrame(contentHeight: measured), duration: 0.18) { [weak self] in
-            self?.hasShadow = true
-        }
+        animateFrame(to: layout.dashboardFrame(contentHeight: measured), duration: 0.18)
     }
 
     private func animateFrame(to target: CGRect, duration: TimeInterval, completion: (() -> Void)? = nil) {

@@ -42,16 +42,14 @@ struct MenuBarView: View {
                 let shoulder = NotchDashboardShape.shoulderHeight
                 VStack(spacing: 0) {
                     notchHeader
-                    panelContent(maxHeight: notchLayout.expandedMaxHeight - shoulder - 42)
+                    panelContent(maxHeight: notchLayout.expandedMaxHeight - shoulder - 42 - NotchPalette.fadeHeight)
                 }
                 .padding(.top, shoulder)
+                .padding(.bottom, NotchPalette.fadeHeight)
                 .frame(width: notchLayout.expandedWidth)
                 .background {
-                    NotchDashboardShape(connectionWidth: notchLayout.previewWidth)
-                        .fill(LinearGradient(stops: [
-                            .init(color: .black, location: 0),
-                            .init(color: NotchPalette.surface, location: 0.24)
-                        ], startPoint: .top, endPoint: .bottom))
+                    NotchPanelMaterial(shape: NotchDashboardShape(connectionWidth: notchLayout.previewWidth),
+                                       hasDarkTop: true)
                 }
                 .preferredColorScheme(.dark)
                 .environment(\.colorScheme, .dark)
@@ -134,10 +132,14 @@ struct MenuBarView: View {
                 .font(.system(size: 14, weight: .semibold))
                 .accessibilityAddTraits(.isHeader)
             Spacer()
-            NotchIconButton(title: "Settings", symbol: "gearshape", action: onOpenSettings)
-                .keyboardShortcut(",", modifiers: .command)
-            NotchIconButton(title: "Collapse MacGiver", symbol: "chevron.up") { onClose?() }
-                .keyboardShortcut(.cancelAction)
+            HStack(spacing: 3) {
+                NotchIconButton(title: "Settings", symbol: "gearshape", action: onOpenSettings)
+                    .keyboardShortcut(",", modifiers: .command)
+                NotchIconButton(title: "Collapse MacGiver", symbol: "chevron.up") { onClose?() }
+                    .keyboardShortcut(.cancelAction)
+            }
+            .padding(3)
+            .background { NotchControlGlass() }
         }
         .padding(.horizontal, 16)
         .frame(height: 42)

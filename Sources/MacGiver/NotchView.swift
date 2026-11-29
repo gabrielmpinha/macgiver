@@ -5,6 +5,63 @@ enum NotchPalette {
     static let accent = Color(red: 0.72, green: 0.73, blue: 1)
     static let battery = Color(red: 0.48, green: 0.88, blue: 0.73)
     static let storage = Color(red: 0.59, green: 0.77, blue: 1)
+    static let fadeHeight: CGFloat = 26
+}
+
+struct NotchPanelMaterial<S: Shape>: View {
+    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
+    let shape: S
+    var hasDarkTop = false
+
+    var body: some View {
+        GeometryReader { geometry in
+            if reduceTransparency {
+                shape.fill(NotchPalette.surface)
+            } else {
+                let fadeStart = max(0.45, 1 - NotchPalette.fadeHeight / max(1, geometry.size.height))
+                ZStack {
+                    shape.fill(.regularMaterial)
+                        .mask(LinearGradient(
+                            stops: [
+                                .init(color: .black.opacity(0.30), location: 0),
+                                .init(color: .black.opacity(0.52), location: fadeStart),
+                                .init(color: .clear, location: 1)
+                            ],
+                            startPoint: .top, endPoint: .bottom
+                        ))
+                    shape.fill(LinearGradient(
+                        stops: [
+                            .init(color: .black.opacity(hasDarkTop ? 0.97 : 0.86), location: 0),
+                            .init(color: .black.opacity(0.77), location: fadeStart * 0.44),
+                            .init(color: .black.opacity(0.61), location: fadeStart),
+                            .init(color: .clear, location: 1)
+                        ],
+                        startPoint: .top, endPoint: .bottom
+                    ))
+                }
+            }
+        }
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+    }
+}
+
+struct NotchControlGlass: View {
+    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
+
+    var body: some View {
+        Group {
+            if reduceTransparency {
+                Capsule().fill(.white.opacity(0.12))
+            } else if #available(macOS 26, *) {
+                Color.clear.glassEffect(.regular.tint(.white.opacity(0.06)), in: Capsule())
+            } else {
+                Capsule().fill(.thinMaterial)
+            }
+        }
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+    }
 }
 
 struct NotchLauncher: View {
@@ -29,20 +86,29 @@ struct NotchLauncher: View {
                     .frame(height: stripHeight)
 
                 if showPlayback {
-                    NotchPlaybackStrip(playback: playback)
+                    NotchPlaybackStrip(playback: playback, onOpenDashboard: onToggle)
                         .frame(height: NotchLayout.playbackHeight)
                         .frame(height: visiblePlayback, alignment: .top)
                         .clipped()
-                        .opacity(min(1, visiblePlayback / 22))
-                        .allowsHitTesting(visiblePlayback >= 30)
-                        .accessibilityHidden(visiblePlayback < 30)
+                        .opacity(min(1, visiblePlayback / 60))
+                        .allowsHitTesting(visiblePlayback >= 72)
+                        .accessibilityHidden(visiblePlayback < 72)
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
             .background {
-                UnevenRoundedRectangle(bottomLeadingRadius: 7 + 7 * progress,
-                                       bottomTrailingRadius: 7 + 7 * progress)
-                    .fill(.black)
+                VStack(spacing: 0) {
+                    Rectangle()
+                        .fill(.black)
+                        .frame(height: layout.notchHeight)
+                    if showPlayback {
+                        NotchPanelMaterial(shape: UnevenRoundedRectangle(
+                            bottomLeadingRadius: 22, bottomTrailingRadius: 22
+                        ))
+                        .frame(height: visiblePlayback + NotchLayout.launcherLip)
+                    }
+                }
+                .allowsHitTesting(false)
             }
             .task(id: progress >= 0.8) {
                 guard progress >= 0.8 else { return }
@@ -103,7 +169,7 @@ struct NotchLauncher: View {
         }
         .padding(.horizontal, 9)
         .frame(height: 28)
-        .background(.white.opacity(0.085), in: Capsule())
+        .background { NotchControlGlass() }
         .padding(.horizontal, 5)
         .help(Text(title))
     }
@@ -123,53 +189,210 @@ struct NotchLauncher: View {
 
 private struct NotchPlaybackStrip: View {
     let playback: NotchPlayback
+    let onOpenDashboard: () -> Void
+    @State private var dragPosition: Double?
+    @State private var dragIdentity: String?
+    @State private var showsSources = false
 
     var body: some View {
-        VStack(spacing: 2) {
-            Divider().overlay(.white.opacity(0.08)).padding(.horizontal, 16)
-            HStack(spacing: 8) {
-                if playback.players.isEmpty {
-                    Label("Open Music or Spotify", systemImage: "music.note")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                        .lineLimit(1)
-                } else if playback.players.count == 1, let player = playback.selected {
-                    Label(player.name, systemImage: "music.note")
-                        .font(.caption.weight(.medium))
-                        .lineLimit(1)
-                } else {
-                    ForEach(playback.players, id: \.self) { player in
-                        Button {
-                            playback.select(player)
-                        } label: {
-                            Text(verbatim: player.name)
-                                .font(.caption.weight(.medium))
+        VStack(spacing: 7) {
+            HStack(spacing: 10) {
+                artwork
+                VStack(alignment: .leading, spacing: 3) {
+                    if let details = playback.details {
+                        Text(verbatim: details.title)
+                            .font(.system(size: 12, weight: .semibold))
+                            .lineLimit(1)
+                    } else {
+                        Text("Now Playing")
+                            .font(.system(size: 12, weight: .semibold))
+                    }
+                    HStack(spacing: 4) {
+                        sourceMenu
+                        if let details = playback.details, !details.subtitle.isEmpty {
+                            Text(verbatim: details.subtitle)
+                                .foregroundStyle(.secondary)
                                 .lineLimit(1)
-                                .padding(.horizontal, 8)
-                                .frame(height: 25)
-                                .background(.white.opacity(playback.selected == player ? 0.12 : 0), in: Capsule())
                         }
-                        .buttonStyle(NotchButtonStyle(tint: NotchPalette.accent))
-                        .disabled(playback.isSending)
-                        .accessibilityAddTraits(playback.selected == player ? .isSelected : [])
                     }
                 }
+                .frame(maxWidth: .infinity, alignment: .leading)
                 if let message = playback.message {
                     Image(systemName: "exclamationmark.circle")
                         .foregroundStyle(.orange)
                         .help(message)
                         .accessibilityLabel(Text(verbatim: message))
                 }
-                Spacer(minLength: 2)
-                HStack(spacing: 3) {
+                HStack(spacing: 2) {
                     transport("Previous Track", symbol: "backward.end.fill", command: .previous)
-                    transport("Play or Pause", symbol: "playpause.fill", command: .playPause)
+                    transport("Play or Pause", symbol: playPauseSymbol, command: .playPause)
                     transport("Next Track", symbol: "forward.end.fill", command: .next)
                 }
-                .disabled(playback.selected == nil || playback.isSending)
+                .padding(3)
+                .background { NotchControlGlass() }
+                .disabled(playback.isSending)
+                NotchIconButton(title: "Open MacGiver", symbol: "square.grid.2x2", action: onOpenDashboard)
+                    .background { NotchControlGlass() }
             }
-            .padding(.horizontal, 14)
+            if showsSources { sourcePicker }
+            else { timeline }
         }
+        .padding(.horizontal, 15)
+        .padding(.top, 7)
+        .padding(.bottom, NotchPalette.fadeHeight)
+        .onChange(of: playback.details?.identity) {
+            dragIdentity = nil
+            dragPosition = nil
+        }
+    }
+
+    private var artwork: some View {
+        Group {
+            if let data = playback.details?.artworkData, let image = NSImage(data: data) {
+                Image(nsImage: image).resizable().scaledToFill()
+            } else if let url = playback.details?.artworkURL {
+                AsyncImage(url: url) { phase in
+                    if case .success(let image) = phase { image.resizable().scaledToFill() }
+                    else { placeholderArtwork }
+                }
+            } else {
+                placeholderArtwork
+            }
+        }
+        .frame(width: 42, height: 42)
+        .clipShape(RoundedRectangle(cornerRadius: 9))
+        .overlay {
+            RoundedRectangle(cornerRadius: 9).strokeBorder(.white.opacity(0.18))
+        }
+        .accessibilityHidden(true)
+    }
+
+    private var placeholderArtwork: some View {
+        Rectangle()
+            .fill(LinearGradient(colors: [.white.opacity(0.15), .white.opacity(0.05)],
+                                 startPoint: .topLeading, endPoint: .bottomTrailing))
+            .overlay {
+                Image(systemName: "music.note")
+                    .font(.system(size: 15, weight: .medium))
+                    .foregroundStyle(.secondary)
+            }
+    }
+
+    private var sourceMenu: some View {
+        Button {
+            showsSources.toggle()
+        } label: {
+            HStack(spacing: 4) {
+                Text(sourceTitle(playback.selected))
+                    .font(.caption.weight(.medium))
+                Image(systemName: showsSources ? "chevron.up" : "chevron.down")
+                    .font(.system(size: 8, weight: .semibold))
+            }
+            .padding(.horizontal, 4)
+            .frame(height: 20)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(NotchButtonStyle(tint: NotchPalette.accent))
+        .fixedSize()
+        .accessibilityLabel("Media source")
+    }
+
+    private var sourcePicker: some View {
+        HStack(spacing: 3) {
+            ForEach(playback.sources) { source in
+                Button {
+                    playback.selectSource(source)
+                    showsSources = false
+                } label: {
+                    Text(sourceTitle(source))
+                        .font(.caption.weight(.medium))
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.8)
+                        .padding(.horizontal, 6)
+                        .frame(height: 21)
+                        .background(.white.opacity(source == playback.chosenSource ? 0.12 : 0), in: Capsule())
+                }
+                .buttonStyle(NotchButtonStyle(tint: NotchPalette.accent))
+                .accessibilityAddTraits(source == playback.chosenSource ? .isSelected : [])
+            }
+            Spacer(minLength: 0)
+        }
+    }
+
+    private func sourceTitle(_ source: NotchMediaSource) -> LocalizedStringKey {
+        switch source {
+        case .automatic: "Automatic"
+        case .system: "System Media"
+        case .safari: "Safari"
+        case .music: "Apple Music"
+        case .spotify: "Spotify"
+        }
+    }
+
+    private var playPauseSymbol: String {
+        guard let details = playback.details else { return "playpause.fill" }
+        return details.isPlaying ? "pause.fill" : "play.fill"
+    }
+
+    @ViewBuilder
+    private var timeline: some View {
+        if let details = playback.details, let duration = details.duration, duration.isFinite, duration > 0 {
+            let position = min(duration, max(0, dragPosition ?? details.elapsed))
+            HStack(spacing: 7) {
+                time(position)
+                Slider(value: Binding(get: { position }, set: { value in
+                    if dragIdentity != nil { dragPosition = value }
+                    else { playback.seek(value, identity: details.identity) }
+                }), in: 0...duration, onEditingChanged: { editing in
+                    if editing {
+                        dragIdentity = details.identity
+                        dragPosition = position
+                    } else {
+                        if dragIdentity == details.identity, let dragPosition {
+                            playback.seek(dragPosition, identity: details.identity)
+                        }
+                        dragIdentity = nil
+                        dragPosition = nil
+                    }
+                }) {
+                    Text("Playback position")
+                }
+                .controlSize(.mini)
+                .labelsHidden()
+                .tint(NotchPalette.accent)
+                time(duration)
+            }
+        } else if playback.access == .automation {
+            Button("Connect for artwork and progress") { playback.connect() }
+                .buttonStyle(.link)
+                .font(.caption)
+                .disabled(playback.isSending)
+                .frame(maxWidth: .infinity, alignment: .leading)
+        } else if playback.access == .safariJavaScript {
+            Text("In Safari, enable Allow JavaScript from Apple Events.")
+                .font(.caption)
+                .foregroundStyle(.secondary)
+                .frame(maxWidth: .infinity, alignment: .leading)
+        } else {
+            Text(playback.selected == .system
+                 ? "Choose a media source for artwork and progress."
+                 : "No playback timeline is available.")
+                .font(.caption)
+                .foregroundStyle(.secondary)
+                .lineLimit(1)
+                .frame(maxWidth: .infinity, alignment: .leading)
+        }
+    }
+
+    private func time(_ seconds: Double) -> some View {
+        let whole = Int(min(359_999, max(0, seconds.isFinite ? seconds : 0)))
+        let value = whole >= 3600
+            ? String(format: "%d:%02d:%02d", whole / 3600, whole / 60 % 60, whole % 60)
+            : String(format: "%d:%02d", whole / 60, whole % 60)
+        return Text(verbatim: value)
+            .font(.system(size: 10))
+            .monospacedDigit()
+            .foregroundStyle(.secondary)
     }
 
     private func transport(_ title: LocalizedStringKey, symbol: String, command: NotchPlaybackCommand) -> some View {
@@ -178,8 +401,8 @@ private struct NotchPlaybackStrip: View {
         } label: {
             Image(systemName: symbol)
                 .font(.system(size: 13, weight: .semibold))
-                .foregroundStyle(playback.selected == nil || playback.isSending ? .secondary : .primary)
-                .frame(width: 32, height: 28)
+                .foregroundStyle(playback.isSending ? .secondary : .primary)
+                .frame(width: 30, height: 30)
                 .contentShape(Rectangle())
         }
         .buttonStyle(NotchButtonStyle(tint: NotchPalette.accent))
@@ -339,7 +562,7 @@ struct NotchIconButton: View {
                 .frame(width: 29, height: 29)
                 .contentShape(Rectangle())
         }
-        .buttonStyle(SummaryButtonStyle(tint: NotchPalette.accent))
+        .buttonStyle(NotchButtonStyle(tint: NotchPalette.accent))
         .help(Text(title))
         .accessibilityLabel(Text(title))
     }

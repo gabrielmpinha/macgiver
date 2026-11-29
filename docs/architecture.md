@@ -45,7 +45,9 @@ flowchart TD
 | [NotchPanel.swift](../Sources/MacGiver/NotchPanel.swift) | Anchors the AppKit launcher at the hardware notch and keeps its side controls above the expanded dashboard. |
 | [NotchView.swift](../Sources/MacGiver/NotchView.swift) | SwiftUI notch controls, live battery and storage summaries, and dashboard shortcuts. |
 | [MenuBarView.swift](../Sources/MacGiver/MenuBarView.swift) | Utility switches, compact/expanded presentation, one-second visible-panel brightness/audio refresh, and quit action. |
-| [NotchPlayback.swift](../Sources/MacGiver/NotchPlayback.swift) | Finds running Apple Music and Spotify instances and sends playback commands directly to the selected process through Apple Events. |
+| [NotchPlayback.swift](../Sources/MacGiver/NotchPlayback.swift) | Routes system media keys and coordinates automatic or manually selected Safari, Apple Music, and Spotify sessions. |
+| [NotchMediaDetails.swift](../Sources/MacGiver/NotchMediaDetails.swift) | Queries connected media sources through Apple Events and applies timeline changes to the selected session. |
+| [NotchSafariMedia.js](../Resources/NotchSafariMedia.js) | Reads playback metadata from Safari media elements and validates the session before changing playback position. |
 | [NotchSystemControls.swift](../Sources/MacGiver/NotchSystemControls.swift) | Reads and writes the notched display brightness through the runtime-loaded DisplayServices framework and exposes both system sliders to the notch UI. |
 | [AudioMixer.swift](../Sources/MacGiver/AudioMixer.swift) | Running-application discovery, per-app volume state, Core Audio process taps, private aggregate rendering, and injectable provider/engine boundaries. |
 | [AppState.swift](../Sources/MacGiver/AppState.swift) | Main-actor published utility state, menu symbol, idle-sleep assertion, keyboard event tap, backlight errors, text-extractor launch action, and persisted shortcut registration. |

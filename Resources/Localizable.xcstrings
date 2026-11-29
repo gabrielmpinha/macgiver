@@ -57,6 +57,83 @@
         "es": { "stringUnit": { "state": "translated", "value": "Batería: %@" } }
       }
     },
+    "Now Playing": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Now Playing" } },
+        "pt": { "stringUnit": { "state": "translated", "value": "Reproduzindo agora" } },
+        "es": { "stringUnit": { "state": "translated", "value": "En reproducción" } }
+      }
+    },
+    "Automatic": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Automatic" } },
+        "pt": { "stringUnit": { "state": "translated", "value": "Automático" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Automático" } }
+      }
+    },
+    "System Media": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "System Media" } },
+        "pt": { "stringUnit": { "state": "translated", "value": "Mídia do sistema" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Contenido del sistema" } }
+      }
+    },
+    "Media source": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Media source" } },
+        "pt": { "stringUnit": { "state": "translated", "value": "Fonte de mídia" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Fuente multimedia" } }
+      }
+    },
+    "Playback position": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Playback position" } },
+        "pt": { "stringUnit": { "state": "translated", "value": "Posição da reprodução" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Posición de reproducción" } }
+      }
+    },
+    "Connect for artwork and progress": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Connect for artwork and progress" } },
+        "pt": { "stringUnit": { "state": "translated", "value": "Conectar para mostrar capa e progresso" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Conectar para mostrar portada y progreso" } }
+      }
+    },
+    "In Safari, enable Allow JavaScript from Apple Events.": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "In Safari, enable Allow JavaScript from Apple Events." } },
+        "pt": { "stringUnit": { "state": "translated", "value": "No Safari, permita JavaScript de Eventos da Apple." } },
+        "es": { "stringUnit": { "state": "translated", "value": "En Safari, permite JavaScript de eventos de Apple." } }
+      }
+    },
+    "Choose a media source for artwork and progress.": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Choose a media source for artwork and progress." } },
+        "pt": { "stringUnit": { "state": "translated", "value": "Escolha a fonte de mídia para ver capa e progresso." } },
+        "es": { "stringUnit": { "state": "translated", "value": "Elige la fuente multimedia para ver la portada y el progreso." } }
+      }
+    },
+    "No playback timeline is available.": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "No playback timeline is available." } },
+        "pt": { "stringUnit": { "state": "translated", "value": "A linha do tempo não está disponível." } },
+        "es": { "stringUnit": { "state": "translated", "value": "La línea de tiempo no está disponible." } }
+      }
+    },
+    "Allow media control in Privacy & Security → Automation.": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Allow media control in Privacy & Security → Automation." } },
+        "pt": { "stringUnit": { "state": "translated", "value": "Permita o controle de mídia em Privacidade e Segurança → Automação." } },
+        "es": { "stringUnit": { "state": "translated", "value": "Permite el control multimedia en Privacidad y seguridad → Automatización." } }
+      }
+    },
+    "Allow media keys in Privacy & Security → Accessibility.": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Allow media keys in Privacy & Security → Accessibility." } },
+        "pt": { "stringUnit": { "state": "translated", "value": "Permita as teclas de mídia em Privacidade e Segurança → Acessibilidade." } },
+        "es": { "stringUnit": { "state": "translated", "value": "Permite las teclas multimedia en Privacidad y seguridad → Accesibilidad." } }
+      }
+    },
     "System Volume": {
       "localizations": {
         "en": { "stringUnit": { "state": "translated", "value": "System Volume" } },
@@ -69,13 +146,6 @@
         "en": { "stringUnit": { "state": "translated", "value": "Screen Brightness" } },
         "pt": { "stringUnit": { "state": "translated", "value": "Brilho da tela" } },
         "es": { "stringUnit": { "state": "translated", "value": "Brillo de la pantalla" } }
-      }
-    },
-    "Open Music or Spotify": {
-      "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Open Music or Spotify" } },
-        "pt": { "stringUnit": { "state": "translated", "value": "Abra o app Música ou Spotify" } },
-        "es": { "stringUnit": { "state": "translated", "value": "Abre Música o Spotify" } }
       }
     },
     "Previous Track": {
@@ -97,13 +167,6 @@
         "en": { "stringUnit": { "state": "translated", "value": "Next Track" } },
         "pt": { "stringUnit": { "state": "translated", "value": "Próxima faixa" } },
         "es": { "stringUnit": { "state": "translated", "value": "Pista siguiente" } }
-      }
-    },
-    "Allow music control in Privacy & Security → Automation.": {
-      "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Allow music control in Privacy & Security → Automation." } },
-        "pt": { "stringUnit": { "state": "translated", "value": "Permita o controle em Privacidade e Segurança → Automação." } },
-        "es": { "stringUnit": { "state": "translated", "value": "Permite el control en Privacidad y seguridad → Automatización." } }
       }
     },
     "Playback command failed.": {

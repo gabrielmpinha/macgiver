@@ -28,7 +28,7 @@ final class LocalizationTests: XCTestCase {
         let requiredKeys: Set<String> = [
             "About MacGiver", "Settings…", "Refresh", "MacGiver Help",
             "Placement", "Show MacGiver in", "Menu Bar", "Notch", "Open MacGiver", "Collapse MacGiver",
-            "System Volume", "Screen Brightness", "Open Music or Spotify",
+            "System Volume", "Screen Brightness", "Now Playing", "Media source", "Playback position",
             "Previous Track", "Play or Pause", "Next Track",
             "Notch mode uses the menu bar when a display with a camera notch is unavailable.",
             "Prevents the Mac from going to sleep while enabled.",
