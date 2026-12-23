@@ -2,6 +2,11 @@
 
 This file records documented changes from its introduction onward; it does not reconstruct earlier release history.
 
+## 2026-12-23 — Version 0.2.0
+
+- Set the app version to 0.2.0 for the release with notch mode and the redesigned app.
+- Verification: the Release build, DMG packaging, and generated release notes were checked locally.
+
 ## 2026-12-23 — Test every language in CI
 
 - CI builds once and runs the tests in English, Portuguese, and Spanish, checking that each language is really active.
@@ -40,7 +45,7 @@ Verification: 90 XCTest cases passed in each of English, Portuguese, and Spanish
 - Replaced the battery-and-pliers icon with a single paperclip bent into an "M", layered for Icon Composer so the default, dark, and tinted appearances all render from one shape.
 - Verification: rendered with Icon Composer's `ictool` in default, dark, and tinted appearances, and at 16 points.
 
-## Unreleased — Notch mode
+## 2026-12-23 — Notch mode
 
 - Added an optional capsule at the MacBook camera notch with battery charge, utility status, and an expandable dashboard.
 - Refined the notch idle state and moved the hover preview to the sides of the camera cutout. The dashboard now opens from the lower edge of the cutout.
