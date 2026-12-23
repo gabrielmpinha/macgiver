@@ -4,7 +4,7 @@ This file records documented changes from its introduction onward; it does not r
 
 ## 2026-12-23 — Build with Xcode 26.6
 
-- Fixed a build failure with Xcode 26.6, which the GitHub runners use: its Swift compiler crashes when a binding receives a function directly, so those bindings now use closures.
+- Fixed a build failure with Xcode 26.6, which the GitHub runners use: its Swift compiler crashes when a binding receives a function directly, so those bindings now use closures. Also declared a closure result type that it could not infer.
 - Verification: all tests passed locally in the three languages with Xcode 27.3.
 
 ## 2026-12-23 — Version 0.2.0

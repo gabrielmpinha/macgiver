@@ -121,7 +121,7 @@ final class AudioMixer: ObservableObject {
         if retryingFailures { engine.allowRetry() }
         let previous = Dictionary(applications.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
         let updated = applicationProvider.applications()
-            .map { info in
+            .map { info -> AudioApplication in
                 let saved = info.bundleID.flatMap { savedLevels[$0] }
                 return AudioApplication(
                     id: info.id,
