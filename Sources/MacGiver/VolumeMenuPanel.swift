@@ -48,12 +48,12 @@ struct VolumeMenuPanel: View {
 private struct VolumeApplicationRow: View {
     @EnvironmentObject private var mixer: AudioMixer
     let application: AudioApplication
-    @State private var icon: NSImage?
+    @State private var icon: CGImage?
 
     var body: some View {
         HStack(spacing: 8) {
             Group {
-                if let icon { Image(nsImage: icon).resizable() } else { Image(systemName: "app.fill").foregroundStyle(.secondary) }
+                if let icon { Image(decorative: icon, scale: 2).resizable() } else { Image(systemName: "app.fill").foregroundStyle(.secondary) }
             }
             .frame(width: 24, height: 24)
             .accessibilityHidden(true)
@@ -95,20 +95,40 @@ private struct VolumeApplicationRow: View {
         .padding(.horizontal, 12)
         .padding(.vertical, 7)
         .accessibilityElement(children: .contain)
-        .task(id: application.bundleID) { icon = resolveIcon() }
+        .task(id: application.bundleID) {
+            let loaded = await ApplicationIcon.load(id: application.id, bundleID: application.bundleID)
+            if !Task.isCancelled { icon = loaded }
+        }
     }
 
     private var percentText: String { BatteryReading.formatPercent(Double(application.volume) * 100) }
+}
+
+/// Loads icons away from the main thread: macOS renders them in a separate
+/// service, and waiting for it would freeze the panel.
+private enum ApplicationIcon {
+    private static let queue = DispatchQueue(label: "MacGiver.application-icons", qos: .userInitiated)
+
+    static func load(id: pid_t, bundleID: String?) async -> CGImage? {
+        await withCheckedContinuation { continuation in
+            queue.async { continuation.resume(returning: render(id: id, bundleID: bundleID)) }
+        }
+    }
 
     /// Prefers the running copy, which may live outside the Applications folder.
-    private func resolveIcon() -> NSImage? {
-        if let running = NSRunningApplication(processIdentifier: application.id),
-           application.bundleID == nil || running.bundleIdentifier == application.bundleID,
-           let icon = running.icon {
-            return icon
+    private static func render(id: pid_t, bundleID: String?) -> CGImage? {
+        let icon: NSImage?
+        if let running = NSRunningApplication(processIdentifier: id),
+           bundleID == nil || running.bundleIdentifier == bundleID,
+           let runningIcon = running.icon {
+            icon = runningIcon
+        } else {
+            icon = bundleID
+                .flatMap { NSWorkspace.shared.urlForApplication(withBundleIdentifier: $0) }
+                .map { NSWorkspace.shared.icon(forFile: $0.path) }
         }
-        return application.bundleID
-            .flatMap { NSWorkspace.shared.urlForApplication(withBundleIdentifier: $0) }
-            .map { NSWorkspace.shared.icon(forFile: $0.path) }
+        // Drawing at twice the displayed 24 points keeps Retina displays sharp.
+        var rect = NSRect(x: 0, y: 0, width: 48, height: 48)
+        return icon?.cgImage(forProposedRect: &rect, context: nil, hints: nil)
     }
 }

@@ -20,6 +20,7 @@ jobs:
 
     # Same Xcode as macos-latest, without the queue for Apple silicon runners.
     runs-on: macos-26-intel
+    timeout-minutes: 20
 
     steps:
     - uses: actions/checkout@v4

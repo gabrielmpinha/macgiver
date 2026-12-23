@@ -2,6 +2,12 @@
 
 This file records documented changes from its introduction onward; it does not reconstruct earlier release history.
 
+## 2026-12-23 — Load app icons in the background
+
+- App volume loads application icons away from the main thread, so a slow macOS icon service no longer freezes the panel. On the GitHub runners this made one test take up to 80 minutes.
+- CI jobs stop after 20 minutes and releases after 30.
+- Verification: all tests passed locally in the three languages, and the rendered App volume panel shows its icons.
+
 ## 2026-12-23 — Run CI on Intel runners
 
 - CI and releases use `macos-26-intel`, because jobs on `macos-latest` were cancelled after 15 minutes without a machine. Both have Xcode 26.6.
