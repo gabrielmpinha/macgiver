@@ -2,17 +2,17 @@
   "color-space-for-untagged-svg-colors": "display-p3",
   "fill": {
     "linear-gradient": [
-      "extended-srgb:0.02745,0.04706,0.12157,1.00000",
-      "extended-srgb:0.09020,0.27059,0.60392,1.00000"
+      "display-p3:1.00000,0.71000,0.24000,1.00000",
+      "display-p3:0.95000,0.39000,0.13000,1.00000"
     ],
     "orientation": {
       "start": {
-        "x": 0.08,
-        "y": 0.08
+        "x": 0.5,
+        "y": 0
       },
       "stop": {
-        "x": 0.92,
-        "y": 0.92
+        "x": 0.5,
+        "y": 1
       }
     }
   },
@@ -22,30 +22,8 @@
       "hidden": false,
       "layers": [
         {
-          "image-name": "03-command-tool.svg",
-          "name": "command tool",
-          "position": {
-            "scale": 1,
-            "translation-in-points": [
-              0,
-              0
-            ]
-          }
-        },
-        {
-          "image-name": "02-battery-charge-bars.svg",
-          "name": "battery charge bars",
-          "position": {
-            "scale": 1,
-            "translation-in-points": [
-              0,
-              0
-            ]
-          }
-        },
-        {
-          "image-name": "01-battery-backplate.svg",
-          "name": "battery backplate",
+          "image-name": "paperclip-m.svg",
+          "name": "paperclip",
           "position": {
             "scale": 1,
             "translation-in-points": [
@@ -56,21 +34,22 @@
         }
       ],
       "lighting": "individual",
-      "name": "macgiver",
+      "name": "paperclip",
       "position": {
-        "scale": 1,
+        "scale": 1.0,
         "translation-in-points": [
           0,
           0
         ]
       },
       "shadow": {
-        "kind": "neutral",
-        "opacity": 0.45
+        "kind": "layer-color",
+        "opacity": 0.5
       },
+      "specular": true,
       "translucency": {
         "enabled": true,
-        "value": 0.24
+        "value": 0.2
       }
     }
   ],

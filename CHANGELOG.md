@@ -2,6 +2,11 @@
 
 This file records documented changes from its introduction onward; it does not reconstruct earlier release history.
 
+## 2026-12-23 — New app icon
+
+- Replaced the battery-and-pliers icon with a single paperclip bent into an "M", layered for Icon Composer so the default, dark, and tinted appearances all render from one shape.
+- Verification: rendered with Icon Composer's `ictool` in default, dark, and tinted appearances, and at 16 points.
+
 ## Unreleased — Notch mode
 
 - Added an optional capsule at the MacBook camera notch with battery charge, utility status, and an expandable dashboard.
