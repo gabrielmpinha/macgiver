@@ -6,8 +6,20 @@ import IOKit.pwr_mgt
 @MainActor
 final class AppState: ObservableObject {
     @Published private(set) var keepAwakeEnabled = false
+    /// Nil while Keep Awake has no time limit.
+    @Published private(set) var keepAwakeEndDate: Date?
+    @Published private(set) var keepAwakeMessage: String?
+    @Published var keepsDisplayAwake: Bool {
+        didSet {
+            guard keepsDisplayAwake != oldValue else { return }
+            shortcutDefaults.set(keepsDisplayAwake, forKey: Self.keepsDisplayAwakeKey)
+            if keepAwakeEnabled { startKeepAwake(until: keepAwakeEndDate) }
+        }
+    }
     @Published private(set) var keyboardLockEnabled = false
     @Published private(set) var keyboardLockMessage: String?
+    @Published private(set) var keyboardLockNeedsPermission = false
+    @Published private(set) var keyboardLightSupported = true
     @Published private(set) var keyboardLightEnabled: Bool?
     @Published private(set) var keyboardLightChanging = false
     @Published private(set) var keyboardLightMessage: String?
@@ -21,6 +33,8 @@ final class AppState: ObservableObject {
     private let textExtractor = TextExtractorController()
     private let keyboardBacklightController: KeyboardBacklightController
     private let shortcutDefaults: UserDefaults
+    private var keepAwakeTimer: Task<Void, Never>?
+    private static let keepsDisplayAwakeKey = "keepAwake.includesDisplay"
     private var globalShortcut: GlobalShortcutRegistrar?
     private static let keyboardLightReadError = String(localized: "Could not read the built-in keyboard backlight. Try again.")
 
@@ -32,7 +46,9 @@ final class AppState: ObservableObject {
         self.keyboardBacklightController = keyboardBacklightController
         self.shortcutDefaults = shortcutDefaults
         self.textExtractorShortcut = TextExtractorShortcut.load(from: shortcutDefaults)
+        keepsDisplayAwake = shortcutDefaults.bool(forKey: Self.keepsDisplayAwakeKey)
         refreshKeyboardLight()
+        keyboardBlocker.onStop = { [weak self] reason in self?.keyboardBlockerStopped(reason) }
 
         guard registerGlobalShortcut else { return }
 
@@ -45,24 +61,44 @@ final class AppState: ObservableObject {
         }
     }
 
-    var menuBarSymbolName: String {
-        if keyboardLockEnabled {
-            return "keyboard.badge.ellipsis"
-        }
+    enum Status { case idle, awake, locked }
 
-        if keepAwakeEnabled {
-            return "bolt.fill"
-        }
-
-        return "bolt"
+    var status: Status {
+        keyboardLockEnabled ? .locked : keepAwakeEnabled ? .awake : .idle
     }
 
     func toggleKeepAwake() {
-        if keepAwakeEnabled {
-            sleepPreventer.stop()
-            keepAwakeEnabled = false
-        } else if sleepPreventer.start() {
-            keepAwakeEnabled = true
+        if keepAwakeEnabled { stopKeepAwake() } else { startKeepAwake(until: nil) }
+    }
+
+    func keepAwake(for duration: TimeInterval?) {
+        startKeepAwake(until: duration.map { Date().addingTimeInterval($0) })
+    }
+
+    func stopKeepAwake() {
+        keepAwakeTimer?.cancel()
+        keepAwakeTimer = nil
+        sleepPreventer.stop()
+        keepAwakeEnabled = false
+        keepAwakeEndDate = nil
+        keepAwakeMessage = nil
+    }
+
+    private func startKeepAwake(until endDate: Date?) {
+        guard sleepPreventer.start(includingDisplay: keepsDisplayAwake) else {
+            stopKeepAwake()
+            keepAwakeMessage = String(localized: "macOS did not allow MacGiver to keep the Mac awake. Try again.")
+            return
+        }
+        keepAwakeMessage = nil
+        keepAwakeEnabled = true
+        keepAwakeEndDate = endDate
+        keepAwakeTimer?.cancel()
+        keepAwakeTimer = endDate.map { endDate in
+            Task { [weak self] in
+                do { try await Task.sleep(for: .seconds(max(0, endDate.timeIntervalSinceNow))) } catch { return }
+                self?.stopKeepAwake()
+            }
         }
     }
 
@@ -70,19 +106,46 @@ final class AppState: ObservableObject {
         if keyboardLockEnabled {
             keyboardBlocker.stop()
             keyboardLockEnabled = false
-            keyboardLockMessage = nil
+            clearKeyboardLockMessage()
             return
         }
 
         switch keyboardBlocker.start() {
         case .started:
             keyboardLockEnabled = true
-            keyboardLockMessage = nil
+            clearKeyboardLockMessage()
         case .accessibilityRequired:
-            keyboardLockMessage = String(localized: "Allow access in System Settings > Privacy & Security > Accessibility, then try again.")
+            keyboardLockNeedsPermission = true
+            keyboardLockMessage = String(localized: "Lock Keyboard needs Accessibility access.")
         case .failed:
+            keyboardLockNeedsPermission = false
             keyboardLockMessage = String(localized: "Could not lock the keyboard. Please try again.")
         }
+    }
+
+    private func clearKeyboardLockMessage() {
+        keyboardLockNeedsPermission = false
+        keyboardLockMessage = nil
+    }
+
+    private func keyboardBlockerStopped(_ reason: KeyboardBlocker.StopReason) {
+        keyboardLockEnabled = false
+        clearKeyboardLockMessage()
+        if reason == .accessLost {
+            keyboardLockNeedsPermission = true
+            keyboardLockMessage = String(localized: "The keyboard was unlocked because MacGiver lost Accessibility access.")
+        }
+    }
+
+    /// Leaves neither a sleep assertion nor a keyboard lock behind.
+    func shutDown() {
+        stopKeepAwake()
+        if keyboardLockEnabled { toggleKeyboardLock() }
+    }
+
+    /// Drops a permission message once the user has granted access.
+    func refreshPermissionMessages() {
+        if keyboardLockNeedsPermission, AXIsProcessTrusted() { clearKeyboardLockMessage() }
     }
 
     func beginTextExtraction() {
@@ -114,9 +177,17 @@ final class AppState: ObservableObject {
 
     func refreshKeyboardLight() {
         guard !keyboardLightChanging else { return }
-        keyboardLightEnabled = keyboardBacklightController.brightness().map { $0 > 0 }
-        if keyboardLightEnabled == nil {
-            keyboardLightMessage = Self.keyboardLightReadError
+        let enabled = keyboardBacklightController.brightness().map { $0 > 0 }
+        // Polled while a panel is open, so publish only real changes.
+        if keyboardLightEnabled != enabled { keyboardLightEnabled = enabled }
+        let supported = enabled != nil || keyboardBacklightController.isSupported
+        if keyboardLightSupported != supported { keyboardLightSupported = supported }
+        guard supported else {
+            if keyboardLightMessage != nil { keyboardLightMessage = nil }
+            return
+        }
+        if enabled == nil {
+            if keyboardLightMessage != Self.keyboardLightReadError { keyboardLightMessage = Self.keyboardLightReadError }
         } else if keyboardLightMessage == Self.keyboardLightReadError {
             keyboardLightMessage = nil
         }
@@ -151,23 +222,18 @@ final class AppState: ObservableObject {
 private final class SleepPreventer {
     private var assertionID: IOPMAssertionID = 0
 
-    @discardableResult
-    func start() -> Bool {
-        guard assertionID == 0 else { return true }
-
-        let reason = "MacGiver: keep the Mac awake" as CFString
-        let result = IOPMAssertionCreateWithName(
-            kIOPMAssertionTypePreventUserIdleSystemSleep as CFString,
+    func start(includingDisplay: Bool) -> Bool {
+        let type = includingDisplay ? kIOPMAssertionTypePreventUserIdleDisplaySleep : kIOPMAssertionTypePreventUserIdleSystemSleep
+        var newAssertion: IOPMAssertionID = 0
+        guard IOPMAssertionCreateWithName(
+            type as CFString,
             IOPMAssertionLevel(kIOPMAssertionLevelOn),
-            reason,
-            &assertionID
-        )
-
-        if result != kIOReturnSuccess {
-            assertionID = 0
-            return false
-        }
-
+            "MacGiver: keep the Mac awake" as CFString,
+            &newAssertion
+        ) == kIOReturnSuccess else { return false }
+        // Replace the previous assertion only after the new one is active.
+        stop()
+        assertionID = newAssertion
         return true
     }
 
@@ -182,15 +248,34 @@ private final class SleepPreventer {
     }
 }
 
-private final class KeyboardBlocker {
+/// Recognizes the emergency exit: both Command keys held together.
+struct KeyboardUnlockGesture {
+    static let holdDuration: Duration = .seconds(3)
+    // Device-dependent flags from IOLLEvent.h distinguish the two keys.
+    private static let bothCommands: UInt64 = 0x08 | 0x10
+
+    static func isHeld(_ flags: CGEventFlags) -> Bool {
+        flags.rawValue & bothCommands == bothCommands
+    }
+}
+
+@MainActor
+final class KeyboardBlocker {
     enum StartResult {
         case started
         case accessibilityRequired
         case failed
     }
 
+    enum StopReason { case gesture, accessLost }
+
+    /// Marks media keys sent by MacGiver's own playback buttons.
+    static let ownEventMarker: Int64 = 0x4D47_4B52
+
+    var onStop: ((StopReason) -> Void)?
     private var eventTap: CFMachPort?
     private var runLoopSource: CFRunLoopSource?
+    private var unlockTask: Task<Void, Never>?
 
     func start() -> StartResult {
         guard eventTap == nil else { return .started }
@@ -200,23 +285,17 @@ private final class KeyboardBlocker {
             return .accessibilityRequired
         }
 
-        let keyboardEvents = (1 << CGEventType.keyDown.rawValue)
-            | (1 << CGEventType.keyUp.rawValue)
-            | (1 << CGEventType.flagsChanged.rawValue)
-
-        let refcon = Unmanaged.passUnretained(self).toOpaque()
+        // System-defined events carry the volume, brightness, and media keys.
+        let events: [UInt32] = [CGEventType.keyDown.rawValue, CGEventType.keyUp.rawValue,
+                                CGEventType.flagsChanged.rawValue, UInt32(NSEvent.EventType.systemDefined.rawValue)]
         guard let tap = CGEvent.tapCreate(
             tap: .cgSessionEventTap,
             place: .headInsertEventTap,
             options: .defaultTap,
-            eventsOfInterest: CGEventMask(keyboardEvents),
+            eventsOfInterest: events.reduce(0) { $0 | (CGEventMask(1) << CGEventMask($1)) },
             callback: keyboardEventCallback,
-            userInfo: refcon
-        ) else {
-            return .failed
-        }
-
-        guard let source = CFMachPortCreateRunLoopSource(kCFAllocatorDefault, tap, 0) else {
+            userInfo: Unmanaged.passUnretained(self).toOpaque()
+        ), let source = CFMachPortCreateRunLoopSource(kCFAllocatorDefault, tap, 0) else {
             return .failed
         }
 
@@ -228,35 +307,55 @@ private final class KeyboardBlocker {
     }
 
     func stop() {
-        if let source = runLoopSource {
-            CFRunLoopRemoveSource(CFRunLoopGetMain(), source, .commonModes)
+        unlockTask?.cancel()
+        unlockTask = nil
+        if let runLoopSource { CFRunLoopRemoveSource(CFRunLoopGetMain(), runLoopSource, .commonModes) }
+        if let eventTap {
+            CGEvent.tapEnable(tap: eventTap, enable: false)
+            CFMachPortInvalidate(eventTap)
         }
-
-        if let tap = eventTap {
-            CGEvent.tapEnable(tap: tap, enable: false)
-        }
-
         runLoopSource = nil
         eventTap = nil
     }
 
-    fileprivate func handle(eventType: CGEventType) -> Unmanaged<CGEvent>? {
-        if eventType == .tapDisabledByTimeout || eventType == .tapDisabledByUserInput {
-            if let eventTap {
+    /// Returns whether the event should be discarded.
+    func blocks(_ type: CGEventType, _ event: CGEvent) -> Bool {
+        switch type {
+        case .tapDisabledByTimeout, .tapDisabledByUserInput:
+            if let eventTap, AXIsProcessTrusted() {
                 CGEvent.tapEnable(tap: eventTap, enable: true)
+            } else {
+                stop()
+                onStop?(.accessLost)
             }
-            return nil
-        }
-
-        switch eventType {
-        case .keyDown, .keyUp, .flagsChanged:
-            return nil
+            return false
+        case .flagsChanged:
+            updateUnlockGesture(isHeld: KeyboardUnlockGesture.isHeld(event.flags))
+            return true
+        case .keyDown, .keyUp:
+            return true
         default:
-            return nil
+            // Subtype 8 is a media key. Others include mouse button state.
+            return NSEvent(cgEvent: event)?.subtype.rawValue == 8
+                && event.getIntegerValueField(.eventSourceUserData) != Self.ownEventMarker
         }
     }
 
-    deinit {
+    private func updateUnlockGesture(isHeld: Bool) {
+        guard isHeld else {
+            unlockTask?.cancel()
+            unlockTask = nil
+            return
+        }
+        guard unlockTask == nil else { return }
+        unlockTask = Task { [weak self] in
+            do { try await Task.sleep(for: KeyboardUnlockGesture.holdDuration) } catch { return }
+            self?.stop()
+            self?.onStop?(.gesture)
+        }
+    }
+
+    isolated deinit {
         stop()
     }
 }
@@ -269,5 +368,8 @@ private func keyboardEventCallback(
 ) -> Unmanaged<CGEvent>? {
     guard let userInfo else { return Unmanaged.passUnretained(event) }
     let blocker = Unmanaged<KeyboardBlocker>.fromOpaque(userInfo).takeUnretainedValue()
-    return blocker.handle(eventType: type)
+    // The tap's run-loop source is installed on the main run loop.
+    nonisolated(unsafe) let received = event
+    let isBlocked = MainActor.assumeIsolated { blocker.blocks(type, received) }
+    return isBlocked ? nil : Unmanaged.passUnretained(event)
 }

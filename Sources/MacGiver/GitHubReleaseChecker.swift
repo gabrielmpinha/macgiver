@@ -4,10 +4,10 @@ import Foundation
 
 struct GitHubRelease: Decodable, Identifiable {
     let tagName: String
-    let name: String
+    let name: String?
     let htmlURL: URL
     let publishedAt: Date
-    let body: String
+    let body: String?
     let assets: [Asset]
 
     var id: String { tagName }
@@ -38,24 +38,62 @@ struct GitHubRelease: Decodable, Identifiable {
 
 @MainActor
 final class GitHubReleaseChecker: ObservableObject {
+    static let automaticChecksKey = "updates.checkAutomatically"
+    private static let checkInterval: Duration = .seconds(24 * 60 * 60)
+
     @Published private(set) var latestRelease: GitHubRelease?
     @Published private(set) var isChecking = false
     @Published private(set) var errorMessage: String?
+    @Published var checksAutomatically: Bool {
+        didSet {
+            defaults.set(checksAutomatically, forKey: Self.automaticChecksKey)
+            scheduleAutomaticChecks()
+        }
+    }
+
+    private let defaults: UserDefaults
+    private var automaticChecks: Task<Void, Never>?
+    private var lastCheck: Date?
+    /// Opening the page during an automatic check makes its failure worth showing.
+    private var isQuiet = false
+
+    init(defaults: UserDefaults = .standard) {
+        self.defaults = defaults
+        checksAutomatically = defaults.object(forKey: Self.automaticChecksKey) as? Bool ?? true
+    }
+
+    deinit { automaticChecks?.cancel() }
 
     var updateAvailable: Bool {
         guard let latestRelease else { return false }
         return Self.isVersion(latestRelease.version, newerThan: AppMetadata.version)
     }
 
+    func scheduleAutomaticChecks() {
+        automaticChecks?.cancel()
+        guard checksAutomatically else { return }
+        automaticChecks = Task { [weak self] in
+            while !Task.isCancelled {
+                await self?.check(isAutomatic: true)
+                do { try await Task.sleep(for: Self.checkInterval) } catch { return }
+            }
+        }
+    }
+
     func checkIfNeeded() async {
-        guard latestRelease == nil, errorMessage == nil else { return }
+        if latestRelease != nil, let lastCheck, abs(lastCheck.timeIntervalSinceNow) < 5 * 60 { return }
         await check()
     }
 
-    func check() async {
-        guard !isChecking else { return }
+    /// A failed automatic check stays quiet; the next one may succeed.
+    func check(isAutomatic: Bool = false) async {
+        guard !isChecking else {
+            if !isAutomatic { isQuiet = false }
+            return
+        }
         isChecking = true
-        errorMessage = nil
+        isQuiet = isAutomatic
+        if !isAutomatic { errorMessage = nil }
         defer { isChecking = false }
 
         do {
@@ -63,18 +101,29 @@ final class GitHubReleaseChecker: ObservableObject {
             request.setValue("application/vnd.github+json", forHTTPHeaderField: "Accept")
             request.setValue("MacGiver", forHTTPHeaderField: "User-Agent")
             request.timeoutInterval = 20
-
             let (data, response) = try await URLSession.shared.data(for: request)
-            guard let response = response as? HTTPURLResponse, (200..<300).contains(response.statusCode) else {
-                throw ReleaseCheckError.invalidResponse
-            }
-
-            let decoder = JSONDecoder()
-            decoder.dateDecodingStrategy = .iso8601
-            latestRelease = try decoder.decode(GitHubRelease.self, from: data)
+            latestRelease = try Self.decode(data, status: (response as? HTTPURLResponse)?.statusCode ?? 0)
+            lastCheck = Date()
+            errorMessage = nil
         } catch {
-            errorMessage = String(localized: "Could not check GitHub for updates. Check your internet connection and try again.")
+            guard !isQuiet, !Task.isCancelled else { return }
+            errorMessage = (error as? ReleaseCheckError)?.errorDescription
+                ?? String(localized: "Could not check GitHub for updates. Check your internet connection and try again.")
         }
+    }
+
+    static func decode(_ data: Data, status: Int) throws -> GitHubRelease {
+        switch status {
+        case 200..<300: break
+        case 403, 429: throw ReleaseCheckError.rateLimited
+        default: throw ReleaseCheckError.unexpectedResponse
+        }
+        let decoder = JSONDecoder()
+        decoder.dateDecodingStrategy = .iso8601
+        guard let release = try? decoder.decode(GitHubRelease.self, from: data) else {
+            throw ReleaseCheckError.unexpectedResponse
+        }
+        return release
     }
 
     func downloadLatestRelease() {
@@ -87,7 +136,7 @@ final class GitHubReleaseChecker: ObservableObject {
         NSWorkspace.shared.open(latestRelease.htmlURL)
     }
 
-    private static func isVersion(_ candidate: String, newerThan installed: String) -> Bool {
+    static func isVersion(_ candidate: String, newerThan installed: String) -> Bool {
         func components(_ version: String) -> [Int]? {
             let values = version.split(separator: ".").map { part -> Int? in
                 Int(part.prefix(while: \.isNumber))
@@ -105,7 +154,15 @@ final class GitHubReleaseChecker: ObservableObject {
         return false
     }
 
-    private enum ReleaseCheckError: Error {
-        case invalidResponse
+    enum ReleaseCheckError: LocalizedError {
+        case rateLimited
+        case unexpectedResponse
+
+        var errorDescription: String? {
+            switch self {
+            case .rateLimited: String(localized: "GitHub is limiting requests from this network. Try again later.")
+            case .unexpectedResponse: String(localized: "GitHub returned an unexpected response. Try again later.")
+            }
+        }
     }
 }

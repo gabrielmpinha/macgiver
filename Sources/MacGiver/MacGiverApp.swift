@@ -19,20 +19,24 @@ private struct MacGiverMenu: Scene {
             get: { presentation.menuBarInserted },
             set: presentation.menuBarInsertionChanged
         )) {
-            presentation.withUtilities(MenuBarView(onOpenSettings: presentation.openSettings))
+            presentation.withUtilities(MenuBarView(
+                router: presentation.menuBarRouter, onOpenSettings: presentation.openSettings
+            ))
                 .background(MenuBarWindowReader { presentation.menuBarWindow = $0 })
         } label: {
-            Image(systemName: appState.menuBarSymbolName)
-                .symbolRenderingMode(.hierarchical)
-                .help("MacGiver")
+            Group {
+                switch appState.status {
+                case .idle: Image(nsImage: PaperclipM.menuBarImage)
+                case .awake: Image(systemName: "cup.and.saucer.fill")
+                case .locked: Image(systemName: "lock.fill")
+                }
+            }
+            .accessibilityLabel("MacGiver")
+            .help("MacGiver")
         }
         .menuBarExtraStyle(.window)
         .commands {
-            MacGiverCommands(
-                appState: appState,
-                audioMixer: presentation.audioMixer,
-                openSettings: presentation.openSettings
-            )
+            MacGiverCommands(appState: appState, openSettings: presentation.openSettings)
         }
     }
 }
@@ -65,50 +69,25 @@ private struct MenuBarWindowReader: NSViewRepresentable {
 
 private struct MacGiverCommands: Commands {
     let appState: AppState
-    let audioMixer: AudioMixer
     let openSettings: () -> Void
 
     var body: some Commands {
         // Replace the system item so About is represented exactly once.
         CommandGroup(replacing: .appInfo) {
-            Button("About MacGiver") {
-                NSApplication.shared.orderFrontStandardAboutPanel(options: [
-                    .applicationName: "MacGiver",
-                    .applicationVersion: AppMetadata.version,
-                    .credits: NSAttributedString(string: "Native macOS utilities by Gabriel Pinheiro")
-                ])
-            }
+            Button("About MacGiver", action: AppMetadata.showAbout)
         }
-
         CommandGroup(replacing: .appSettings) {
-            Button("Settings…") {
-                openSettings()
-            }
-            .keyboardShortcut(",", modifiers: .command)
+            Button("Settings…", action: openSettings)
+                .keyboardShortcut(",", modifiers: .command)
         }
-
         CommandMenu("MacGiver") {
-            Button("Text Extractor") {
-                appState.beginTextExtraction()
-            }
-            .keyboardShortcut("7", modifiers: [.command, .shift])
-
-            Button("Refresh") {
-                appState.refreshKeyboardLight()
-                if audioMixer.isActive {
-                    audioMixer.refresh()
-                }
-            }
-            .keyboardShortcut("r", modifiers: .command)
+            // Its keyboard shortcut is global and configurable, so none is declared here.
+            Button("Extract Text", action: appState.beginTextExtraction)
         }
-
         // Keep the system Help menu and add app-specific documentation without
         // claiming a shortcut that belongs to macOS Help search.
         CommandGroup(after: .help) {
-            Button("MacGiver Help") {
-                guard let url = URL(string: "https://github.com/gabrielmpinha/macgiver#usage") else { return }
-                NSWorkspace.shared.open(url)
-            }
+            Button("MacGiver Help", action: AppMetadata.openHelp)
         }
     }
 }

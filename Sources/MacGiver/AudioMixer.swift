@@ -22,6 +22,8 @@ struct AudioApplication: Identifiable, Equatable {
     var volumePercent: Int {
         Int((volume * 100).rounded())
     }
+
+    var isAdjusted: Bool { isMuted || volume != 1 }
 }
 
 @MainActor
@@ -30,15 +32,50 @@ protocol AudioApplicationProviding {
 }
 
 @MainActor
-protocol AudioProcessMixingProviding {
-    var isRunning: Bool { get }
+protocol AudioProcessMixingProviding: AnyObject {
     var message: String? { get }
 
-    func start() throws
-    func stop()
+    /// Reconciles the running taps with the applications' levels.
     func updateApplications(_ applications: [AudioApplication])
     func setVolume(_ volume: Float, for applicationID: pid_t)
     func setMuted(_ muted: Bool, for applicationID: pid_t)
+    /// Lets the next update repeat a setup that failed.
+    func allowRetry()
+    func stop()
+}
+
+/// Reports output-device and process changes so adjusted applications keep
+/// their level while no MacGiver window is open.
+@MainActor
+protocol AudioTopologyObserving: AnyObject {
+    var onChange: (() -> Void)? { get set }
+    func start()
+    func stop()
+}
+
+/// Remembers levels by bundle identifier, so they survive an application relaunch.
+struct AudioLevelStore {
+    struct Level: Equatable {
+        var volume: Float
+        var isMuted: Bool
+        var isDefault: Bool { volume == 1 && !isMuted }
+    }
+
+    static let defaultsKey = "appVolume.levels"
+    let defaults: UserDefaults
+
+    func load() -> [String: Level] {
+        (defaults.dictionary(forKey: Self.defaultsKey) ?? [:]).compactMapValues { value in
+            guard let entry = value as? [String: Any],
+                  let volume = (entry["volume"] as? NSNumber)?.floatValue, (0...1).contains(volume) else { return nil }
+            return Level(volume: volume, isMuted: entry["muted"] as? Bool ?? false)
+        }
+    }
+
+    func save(_ levels: [String: Level]) {
+        defaults.set(levels.mapValues { ["volume": $0.volume, "muted": $0.isMuted] as [String: Any] },
+                     forKey: Self.defaultsKey)
+    }
 }
 
 @MainActor
@@ -48,26 +85,25 @@ final class AudioMixer: ObservableObject {
 
     private let applicationProvider: any AudioApplicationProviding
     private let engine: any AudioProcessMixingProviding
+    private let observer: (any AudioTopologyObserving)?
+    private let store: AudioLevelStore?
+    private var savedLevels: [String: AudioLevelStore.Level]
+    private var isObserving = false
+    private var pendingRelease: Task<Void, Never>?
 
     init(
         applicationProvider: any AudioApplicationProviding = SystemAudioApplicationProvider(),
         engine: any AudioProcessMixingProviding = CoreAudioProcessMixer(),
-        startsAutomatically: Bool = false
+        observer: (any AudioTopologyObserving)? = nil,
+        store: AudioLevelStore? = nil
     ) {
         self.applicationProvider = applicationProvider
         self.engine = engine
-
-        if startsAutomatically {
-            activate()
-        } else {
-            // Keep the lightweight application list available to the UI, but
-            // do not start CoreAudio until the mixer is explicitly activated.
-            refreshApplications()
-        }
-    }
-
-    var isActive: Bool {
-        engine.isRunning
+        self.observer = observer
+        self.store = store
+        savedLevels = store?.load() ?? [:]
+        observer?.onChange = { [weak self] in self?.refresh() }
+        refresh()
     }
 
     var activeApplicationCount: Int {
@@ -75,131 +111,268 @@ final class AudioMixer: ObservableObject {
     }
 
     var applicationSummary: String {
-        applications.isEmpty ? String(localized: "No audio applications") : String(localized: "Adjust each app independently")
+        let playing = applications.filter(\.isAudioActive).map(\.name)
+        return playing.isEmpty ? String(localized: "Nothing playing") : playing.formatted(.list(type: .and))
     }
 
-    /// Starts the audio engine once, leaving discovery and tap creation to the
-    /// caller's explicit activation or refresh action.
-    @discardableResult
-    func startIfNeeded() -> Bool {
-        guard !engine.isRunning else { return true }
-
-        do {
-            try engine.start()
-            if message == String(localized: "No audio output is available.") {
-                message = nil
-            }
-            return true
-        } catch {
-            message = String(localized: "No audio output is available.")
-            return false
-        }
-    }
-
-    /// Activates the mixer and performs the first explicit application refresh.
-    /// Repeated calls are safe: the underlying engine is started at most once.
-    func activate() {
-        _ = startIfNeeded()
-        refreshApplications()
-    }
-
-    func refresh() {
-        activate()
-    }
-
-    private func refreshApplications() {
-        let discovered = applicationProvider.applications()
-        let previous = Dictionary(uniqueKeysWithValues: applications.map { ($0.id, $0) })
-        applications = discovered
+    /// Updates the application list. Audio is captured only for applications
+    /// that are muted or below full volume.
+    func refresh(retryingFailures: Bool = false) {
+        if retryingFailures { engine.allowRetry() }
+        let previous = Dictionary(applications.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+        let updated = applicationProvider.applications()
             .map { info in
-                let existing = previous[info.id]
+                let saved = info.bundleID.flatMap { savedLevels[$0] }
                 return AudioApplication(
                     id: info.id,
                     name: info.name,
                     bundleID: info.bundleID,
-                    volume: existing?.volume ?? 1,
-                    isMuted: existing?.isMuted ?? false,
+                    volume: previous[info.id]?.volume ?? saved?.volume ?? 1,
+                    isMuted: previous[info.id]?.isMuted ?? saved?.isMuted ?? false,
                     isAudioActive: info.isAudioActive
                 )
             }
             .sorted { $0.name.localizedCaseInsensitiveCompare($1.name) == .orderedAscending }
+        if applications != updated { applications = updated }
 
         engine.updateApplications(applications)
-
-        if let engineMessage = engine.message {
-            message = engineMessage
-        } else if applications.isEmpty {
-            message = String(localized: "No audio applications found.")
-        } else if message == String(localized: "No audio applications found.") {
-            message = nil
-        }
+        updateObservation()
+        publishMessage()
     }
 
     func setVolume(_ volume: Double, for applicationID: pid_t) {
-        guard volume.isFinite else { return }
+        guard volume.isFinite, let index = applications.firstIndex(where: { $0.id == applicationID }) else { return }
         let clamped = Float(min(max(volume, 0), 1))
-        guard let index = applications.firstIndex(where: { $0.id == applicationID }) else { return }
         applications[index].volume = clamped
         engine.setVolume(clamped, for: applicationID)
+        levelChanged(applications[index])
     }
 
     func toggleMute(for applicationID: pid_t) {
         guard let index = applications.firstIndex(where: { $0.id == applicationID }) else { return }
-        let muted = !applications[index].isMuted
-        applications[index].isMuted = muted
-        engine.setMuted(muted, for: applicationID)
+        applications[index].isMuted.toggle()
+        engine.setMuted(applications[index].isMuted, for: applicationID)
+        levelChanged(applications[index])
     }
 
+    /// Removes the private audio device before the process exits.
+    func shutDown() {
+        pendingRelease?.cancel()
+        observer?.stop()
+        isObserving = false
+        engine.stop()
+    }
+
+    private func levelChanged(_ application: AudioApplication) {
+        if let bundleID = application.bundleID {
+            let level = AudioLevelStore.Level(volume: application.volume, isMuted: application.isMuted)
+            savedLevels[bundleID] = level.isDefault ? nil : level
+            store?.save(savedLevels)
+        }
+        pendingRelease?.cancel()
+        if application.isAdjusted {
+            updateObservation()
+        } else {
+            // The engine keeps the tap while a slider crosses 100%. Release it
+            // even if the panel closes, and keep observing devices until then.
+            pendingRelease = Task { [weak self] in
+                do { try await Task.sleep(for: .milliseconds(500)) } catch { return }
+                self?.refresh()
+            }
+        }
+        publishMessage()
+    }
+
+    private func updateObservation() {
+        let needsObservation = !savedLevels.isEmpty || applications.contains { $0.isAdjusted }
+        guard needsObservation != isObserving else { return }
+        isObserving = needsObservation
+        if needsObservation { observer?.start() } else { observer?.stop() }
+    }
+
+    private func publishMessage() {
+        if message != engine.message { message = engine.message }
+    }
+}
+
+/// Matches an audio process with the application a user would recognize.
+/// Browsers render audio in helper processes that do not share a bundle prefix.
+enum AudioProcessOwnership {
+    struct Candidate {
+        let id: pid_t
+        let bundleID: String?
+    }
+
+    static func owner(pid: pid_t, bundleID: String?, responsiblePID: pid_t?, candidates: [Candidate]) -> pid_t? {
+        if candidates.contains(where: { $0.id == pid }) { return pid }
+        if let responsiblePID, candidates.contains(where: { $0.id == responsiblePID }) { return responsiblePID }
+        guard let bundleID, !bundleID.isEmpty else { return nil }
+        if let exact = candidates.first(where: { $0.bundleID == bundleID }) { return exact.id }
+        return candidates
+            .filter { candidate in candidate.bundleID.map { bundleID.hasPrefix($0 + ".") } == true }
+            .max { ($0.bundleID?.count ?? 0) < ($1.bundleID?.count ?? 0) }?
+            .id
+    }
+
+    /// WebKit's audio process belongs to whichever application hosts the page.
+    /// The symbol is private, so a missing one falls back to bundle matching.
+    static func responsiblePID(for pid: pid_t) -> pid_t? {
+        typealias Lookup = @convention(c) (pid_t) -> pid_t
+        guard let symbol = dlsym(UnsafeMutableRawPointer(bitPattern: -2), "responsibility_get_pid_responsible_for_pid") else {
+            return nil
+        }
+        let result = unsafeBitCast(symbol, to: Lookup.self)(pid)
+        return result > 0 ? result : nil
+    }
+
+    fileprivate static func owner(of process: CoreAudioProcessInfo, candidates: [Candidate]) -> pid_t? {
+        owner(pid: process.pid, bundleID: process.bundleID,
+              responsiblePID: responsiblePID(for: process.pid), candidates: candidates)
+    }
 }
 
 @MainActor
 final class SystemAudioApplicationProvider: AudioApplicationProviding {
-    private let workspace: NSWorkspace
-    private let excludedBundleID: String
-
-    init(
-        workspace: NSWorkspace = .shared,
-        excludedBundleID: String = Bundle.main.bundleIdentifier ?? "com.macgiver.app"
-    ) {
-        self.workspace = workspace
-        self.excludedBundleID = excludedBundleID
-    }
-
     func applications() -> [AudioApplicationInfo] {
-        let processes = CoreAudioProcessInspector.processes()
-
-        return workspace.runningApplications.compactMap { application in
-            guard application.activationPolicy == .regular,
-                  application.processIdentifier > 0,
-                  application.bundleIdentifier != excludedBundleID else {
-                return nil
-            }
-
-            let isAudioActive = processes.contains { process in
-                process.isRunningOutput && belongs(process, to: application)
-            }
-
-            return AudioApplicationInfo(
+        let running = NSWorkspace.shared.runningApplications.filter {
+            $0.activationPolicy == .regular && $0.processIdentifier > 0
+                && $0.bundleIdentifier != Bundle.main.bundleIdentifier
+        }
+        let candidates = running.map { AudioProcessOwnership.Candidate(id: $0.processIdentifier, bundleID: $0.bundleIdentifier) }
+        let playing = Set(CoreAudioProcessInspector.processes().filter(\.isRunningOutput).compactMap {
+            AudioProcessOwnership.owner(of: $0, candidates: candidates)
+        })
+        return running.map { application in
+            AudioApplicationInfo(
                 id: application.processIdentifier,
-                name: application.localizedName
-                    ?? application.bundleIdentifier
-                    ?? String(localized: "Unknown application"),
+                name: application.localizedName ?? application.bundleIdentifier ?? String(localized: "Unknown application"),
                 bundleID: application.bundleIdentifier,
-                isAudioActive: isAudioActive
+                isAudioActive: playing.contains(application.processIdentifier)
             )
         }
     }
+}
 
-    private func belongs(_ process: CoreAudioProcessInfo, to application: NSRunningApplication) -> Bool {
-        if process.pid == application.processIdentifier {
-            return true
+@MainActor
+final class CoreAudioTopologyObserver: AudioTopologyObserving {
+    var onChange: (() -> Void)?
+
+    private struct Registration {
+        let object: AudioObjectID
+        let selector: AudioObjectPropertySelector
+        // Core Audio removes a listener by block identity, so keep the block itself.
+        let block: AudioObjectPropertyListenerBlock
+    }
+
+    private var systemListeners: [Registration] = []
+    private var processListeners: [AudioObjectID: Registration] = [:]
+    private var pendingChange: Task<Void, Never>?
+
+    func start() {
+        guard systemListeners.isEmpty else { return }
+        let system = AudioObjectID(kAudioObjectSystemObject)
+        systemListeners = [kAudioHardwarePropertyDefaultOutputDevice, kAudioHardwarePropertyProcessObjectList]
+            .compactMap { listen(to: system, selector: $0) }
+        observeProcesses()
+    }
+
+    func stop() {
+        pendingChange?.cancel()
+        pendingChange = nil
+        for registration in systemListeners + Array(processListeners.values) { remove(registration) }
+        systemListeners = []
+        processListeners = [:]
+    }
+
+    isolated deinit { stop() }
+
+    private func observeProcesses() {
+        let current = Set(CoreAudioProcessInspector.processes().map(\.objectID))
+        for (id, registration) in processListeners where !current.contains(id) {
+            remove(registration)
+            processListeners[id] = nil
         }
-        guard let processBundleID = process.bundleID,
-              let applicationBundleID = application.bundleIdentifier else {
-            return false
+        for id in current where processListeners[id] == nil {
+            processListeners[id] = listen(to: id, selector: kAudioProcessPropertyIsRunningOutput)
         }
-        return processBundleID == applicationBundleID
-            || processBundleID.hasPrefix(applicationBundleID + ".")
+    }
+
+    private func listen(to object: AudioObjectID, selector: AudioObjectPropertySelector) -> Registration? {
+        let block: AudioObjectPropertyListenerBlock = { [weak self] _, _ in
+            MainActor.assumeIsolated { self?.scheduleChange() }
+        }
+        var address = CoreAudioProcessInspector.propertyAddress(selector: selector)
+        guard AudioObjectAddPropertyListenerBlock(object, &address, .main, block) == noErr else { return nil }
+        return Registration(object: object, selector: selector, block: block)
+    }
+
+    private func remove(_ registration: Registration) {
+        var address = CoreAudioProcessInspector.propertyAddress(selector: registration.selector)
+        AudioObjectRemovePropertyListenerBlock(registration.object, &address, .main, registration.block)
+    }
+
+    /// Switching devices posts several notifications; handle them once.
+    private func scheduleChange() {
+        pendingChange?.cancel()
+        pendingChange = Task { [weak self] in
+            do { try await Task.sleep(for: .milliseconds(150)) } catch { return }
+            guard let self else { return }
+            self.observeProcesses()
+            self.onChange?()
+        }
+    }
+}
+
+/// Mixing runs on the realtime audio thread: no allocation, locks, or actor hops.
+enum AudioMixdown {
+    /// Adds interleaved samples to the first two output channels, or averages
+    /// them for a mono output, whatever buffer layout the device uses.
+    static func add(_ input: AudioBuffer, gain: Float, to outputs: UnsafeMutableAudioBufferListPointer) {
+        let inputChannels = Int(input.mNumberChannels)
+        guard gain != 0, inputChannels > 0, let source = input.mData?.assumingMemoryBound(to: Float.self) else { return }
+        let inputFrames = Int(input.mDataByteSize) / MemoryLayout<Float>.size / inputChannels
+        let right = inputChannels > 1 ? 1 : 0
+
+        var channelCount = 0
+        for buffer in outputs { channelCount += Int(buffer.mNumberChannels) }
+
+        var firstChannel = 0
+        for buffer in outputs {
+            let channels = Int(buffer.mNumberChannels)
+            defer { firstChannel += channels }
+            guard firstChannel < 2, channels > 0,
+                  let target = buffer.mData?.assumingMemoryBound(to: Float.self) else { continue }
+            let frames = min(inputFrames, Int(buffer.mDataByteSize) / MemoryLayout<Float>.size / channels)
+            if channelCount == 1 {
+                for frame in 0..<frames {
+                    let start = frame * inputChannels
+                    target[frame] += (source[start] + source[start + right]) * 0.5 * gain
+                }
+                continue
+            }
+            for channel in 0..<min(channels, 2 - firstChannel) {
+                let offset = firstChannel + channel == 0 ? 0 : right
+                for frame in 0..<frames {
+                    target[frame * channels + channel] += source[frame * inputChannels + offset] * gain
+                }
+            }
+        }
+    }
+
+    static func clear(_ outputs: UnsafeMutableAudioBufferListPointer) {
+        for buffer in outputs {
+            if let data = buffer.mData { memset(data, 0, Int(buffer.mDataByteSize)) }
+        }
+    }
+
+    /// Several full-scale applications can add up beyond the valid range.
+    static func limit(_ outputs: UnsafeMutableAudioBufferListPointer) {
+        for buffer in outputs {
+            guard let samples = buffer.mData?.assumingMemoryBound(to: Float.self) else { continue }
+            for index in 0..<Int(buffer.mDataByteSize) / MemoryLayout<Float>.size {
+                samples[index] = max(-1, min(1, samples[index]))
+            }
+        }
     }
 }
 
@@ -210,184 +383,163 @@ final class CoreAudioProcessMixer: AudioProcessMixingProviding {
 
     // These buffers are the only state accessed by the realtime IO callback.
     // Main-thread mutations are single Float/Int32 writes and do not allocate.
-    private let gains = UnsafeMutablePointer<Float>.allocate(capacity: 96)
+    private let gains = UnsafeMutablePointer<Float>.allocate(capacity: CoreAudioProcessMixer.maxTaps)
     private let tapCount = UnsafeMutablePointer<Int32>.allocate(capacity: 1)
     private let inputOffset = UnsafeMutablePointer<Int32>.allocate(capacity: 1)
 
-    private var trackedApplications: [AudioApplication] = []
-    private var gainsByApplication: [pid_t: Float] = [:]
-    private var mutedApplications: Set<pid_t> = []
+    private var applications: [AudioApplication] = []
     private var slotOwners: [pid_t] = []
-    private var tappedProcessObjects: [AudioObjectID] = []
+    // Includes targets that failed, so one failure is not retried on every refresh.
+    private var attemptedObjects: Set<AudioObjectID> = []
     private var tapIDs: [AudioObjectID] = []
     private var aggregateID = AudioObjectID(kAudioObjectUnknown)
     private var ioProcID: AudioDeviceIOProcID?
     private var outputDeviceID = AudioObjectID(kAudioObjectUnknown)
 
-    private(set) var isRunning = false
+    // A device that has just been connected may need a moment to accept a mixer.
+    private static let retryDelays: [Duration] = [.seconds(1), .seconds(3)]
+    private var setupFailed = false
+    private var retryCount = 0
+    private var retryTask: Task<Void, Never>?
+
     private(set) var message: String?
 
     init() {
         gains.initialize(repeating: 1, count: Self.maxTaps)
-        tapCount.pointee = 0
-        inputOffset.pointee = 0
+        tapCount.initialize(to: 0)
+        inputOffset.initialize(to: 0)
     }
 
     isolated deinit {
+        retryTask?.cancel()
         teardownAggregate()
         gains.deallocate()
         tapCount.deallocate()
         inputOffset.deallocate()
     }
 
-    func start() throws {
-        guard !isRunning else { return }
-        let output = CoreAudioProcessInspector.defaultOutputDevice()
-        guard output != AudioObjectID(kAudioObjectUnknown) else {
-            throw EngineError.noOutputDevice
-        }
-        outputDeviceID = output
-        isRunning = true
+    func stop() {
+        retryTask?.cancel()
+        setupFailed = false
+        retryCount = 0
+        teardownAggregate()
+        attemptedObjects = []
+        outputDeviceID = AudioObjectID(kAudioObjectUnknown)
         message = nil
     }
 
-    func stop() {
-        isRunning = false
-        teardownAggregate()
-        outputDeviceID = AudioObjectID(kAudioObjectUnknown)
+    func updateApplications(_ applications: [AudioApplication]) {
+        self.applications = applications
+        reconcile()
     }
 
-    func updateApplications(_ applications: [AudioApplication]) {
-        trackedApplications = applications
-        for application in applications {
-            gainsByApplication[application.id] = application.volume
-            if application.isMuted {
-                mutedApplications.insert(application.id)
-            } else {
-                mutedApplications.remove(application.id)
-            }
-        }
-
-        guard isRunning else { return }
-        refreshOutputAndTargets()
+    func allowRetry() {
+        guard setupFailed else { return }
+        attemptedObjects = []
+        retryCount = 0
     }
 
     func setVolume(_ volume: Float, for applicationID: pid_t) {
-        gainsByApplication[applicationID] = min(max(volume, 0), 1)
-        updateRealtimeGain(for: applicationID)
+        change(applicationID) { $0.volume = volume }
     }
 
     func setMuted(_ muted: Bool, for applicationID: pid_t) {
-        if muted {
-            mutedApplications.insert(applicationID)
-        } else {
-            mutedApplications.remove(applicationID)
-        }
-        updateRealtimeGain(for: applicationID)
+        change(applicationID) { $0.isMuted = muted }
     }
 
-    private func refreshOutputAndTargets() {
-        let currentOutput = CoreAudioProcessInspector.defaultOutputDevice()
-        guard currentOutput != AudioObjectID(kAudioObjectUnknown) else {
+    private func change(_ applicationID: pid_t, _ update: (inout AudioApplication) -> Void) {
+        guard let index = applications.firstIndex(where: { $0.id == applicationID }) else { return }
+        update(&applications[index])
+        if slotOwners.contains(applicationID) {
+            // Keep the tap while a slider crosses 100%; the next refresh releases it.
+            updateRealtimeGains()
+        } else if applications[index].isAdjusted {
+            reconcile()
+        }
+    }
+
+    private func reconcile() {
+        let adjusted = Set(applications.filter(\.isAdjusted).map(\.id))
+        guard !adjusted.isEmpty else {
+            if !attemptedObjects.isEmpty || aggregateID != kAudioObjectUnknown { stop() }
+            message = nil
+            return
+        }
+
+        let output = CoreAudioProcessInspector.defaultOutputDevice()
+        guard output != kAudioObjectUnknown else {
+            stop()
             message = String(localized: "No audio output is available.")
             return
         }
 
-        let outputChanged = outputDeviceID != currentOutput
-        if outputChanged {
-            outputDeviceID = currentOutput
-        }
-
-        let targets = computeTapTargets()
-        let targetIDs = targets.map(\.processObject)
-        guard outputChanged || Set(targetIDs) != Set(tappedProcessObjects) else {
-            updateAllRealtimeGains()
-            return
-        }
-
-        rebuildAggregate(targets: targets)
-    }
-
-    private func computeTapTargets() -> [TapTarget] {
-        let processes = CoreAudioProcessInspector.processes()
-        return processes.compactMap { process in
+        let candidates = applications.map { AudioProcessOwnership.Candidate(id: $0.id, bundleID: $0.bundleID) }
+        let targets = CoreAudioProcessInspector.processes().compactMap { process -> TapTarget? in
             guard process.isRunningOutput,
-                  let owner = ownerApplicationID(for: process) else {
-                return nil
-            }
+                  let owner = AudioProcessOwnership.owner(of: process, candidates: candidates),
+                  adjusted.contains(owner) else { return nil }
             return TapTarget(processObject: process.objectID, owner: owner)
         }
+        let objects = Set(targets.map(\.processObject))
+        guard outputDeviceID != output || objects != attemptedObjects else {
+            updateRealtimeGains()
+            return
+        }
+        outputDeviceID = output
+        attemptedObjects = objects
+        retryCount = 0
+        rebuild(targets)
     }
 
-    private func ownerApplicationID(for process: CoreAudioProcessInfo) -> pid_t? {
-        if let application = trackedApplications.first(where: { $0.id == process.pid }) {
-            return application.id
+    private func rebuild(_ targets: [TapTarget]) {
+        retryTask?.cancel()
+        setupFailed = false
+        rebuildAggregate(targets: targets)
+        guard setupFailed, retryCount < Self.retryDelays.count else { return }
+        let delay = Self.retryDelays[retryCount]
+        retryCount += 1
+        retryTask = Task { [weak self] in
+            do { try await Task.sleep(for: delay) } catch { return }
+            self?.rebuild(targets)
         }
-        guard let processBundleID = process.bundleID, !processBundleID.isEmpty else {
-            return nil
-        }
-        if let application = trackedApplications.first(where: { $0.bundleID == processBundleID }) {
-            return application.id
-        }
-        return trackedApplications
-            .filter { application in
-                guard let bundleID = application.bundleID else { return false }
-                return processBundleID.hasPrefix(bundleID + ".")
-            }
-            .max(by: { ($0.bundleID?.count ?? 0) < ($1.bundleID?.count ?? 0) })?
-            .id
     }
 
     private func rebuildAggregate(targets: [TapTarget]) {
         teardownAggregate()
-        tappedProcessObjects = []
-        guard isRunning,
-              outputDeviceID != AudioObjectID(kAudioObjectUnknown),
-              let outputUID = CoreAudioProcessInspector.deviceUID(outputDeviceID) else {
+        message = nil
+        guard !targets.isEmpty else { return }
+        guard let outputUID = CoreAudioProcessInspector.deviceUID(outputDeviceID) else {
+            setupFailed = true
+            message = String(localized: "No audio output is available.")
             return
         }
 
-        var newTapIDs: [AudioObjectID] = []
         var tapUIDs: [String] = []
-        var owners: [pid_t] = []
-        var tappedObjects: [AudioObjectID] = []
-
         for target in targets.prefix(Self.maxTaps) {
-            let description = CATapDescription()
+            let description = CATapDescription(stereoMixdownOfProcesses: [target.processObject])
             description.name = "MacGiver-\(target.owner)-\(target.processObject)"
             description.isPrivate = true
             description.muteBehavior = .mutedWhenTapped
-            description.isMono = false
-            description.isMixdown = true
-            description.isExclusive = false
-            description.setValue([NSNumber(value: target.processObject)], forKey: "processes")
 
             var tapID = AudioObjectID(kAudioObjectUnknown)
             let status = AudioHardwareCreateProcessTap(description, &tapID)
-            guard status == noErr,
-                  tapID != AudioObjectID(kAudioObjectUnknown),
-                  let tapUID = CoreAudioProcessInspector.tapUID(tapID) else {
+            guard status == noErr, tapID != kAudioObjectUnknown else {
+                setupFailed = true
                 message = String(localized: "Allow System Audio Recording for MacGiver, then refresh the mixer.")
                 NSLog("[MacGiver] Could not create audio process tap: %d", status)
                 continue
             }
-
-            newTapIDs.append(tapID)
+            tapIDs.append(tapID)
+            guard let tapUID = CoreAudioProcessInspector.tapUID(tapID) else {
+                AudioHardwareDestroyProcessTap(tapIDs.removeLast())
+                continue
+            }
             tapUIDs.append(tapUID)
-            owners.append(target.owner)
-            tappedObjects.append(target.processObject)
+            slotOwners.append(target.owner)
         }
-
-        tapIDs = newTapIDs
-        slotOwners = owners
-        tapCount.pointee = Int32(newTapIDs.count)
-        updateAllRealtimeGains()
-
-        guard !newTapIDs.isEmpty else {
-            tappedProcessObjects = tappedObjects
-            message = nil
-            return
-        }
+        guard !tapIDs.isEmpty else { return }
+        tapCount.pointee = Int32(tapIDs.count)
+        updateRealtimeGains()
 
         let aggregateDescription: [String: Any] = [
             kAudioAggregateDeviceNameKey: "MacGiver App Mixer",
@@ -402,90 +554,48 @@ final class CoreAudioProcessMixer: AudioProcessMixingProviding {
             }
         ]
 
-        var newAggregateID = AudioObjectID(kAudioObjectUnknown)
-        let aggregateStatus = AudioHardwareCreateAggregateDevice(
-            aggregateDescription as CFDictionary,
-            &newAggregateID
-        )
-        guard aggregateStatus == noErr,
-              newAggregateID != AudioObjectID(kAudioObjectUnknown) else {
-            message = String(localized: "Could not start the app volume mixer. Check System Audio Recording permission.")
-            NSLog("[MacGiver] Could not create app mixer aggregate: %d", aggregateStatus)
-            teardownTaps()
-            return
-        }
-        aggregateID = newAggregateID
+        guard succeeded("create the aggregate", AudioHardwareCreateAggregateDevice(aggregateDescription as CFDictionary, &aggregateID)) else { return }
 
         let inputAddress = CoreAudioProcessInspector.propertyAddress(
             selector: kAudioDevicePropertyStreamConfiguration,
             scope: kAudioObjectPropertyScopeInput
         )
-        let inputBufferCount = CoreAudioProcessInspector.bufferCount(aggregateID, address: inputAddress)
-        inputOffset.pointee = Int32(max(0, inputBufferCount - newTapIDs.count))
+        // A device with microphones lists its own input buffers before the taps.
+        inputOffset.pointee = Int32(max(0, CoreAudioProcessInspector.bufferCount(aggregateID, address: inputAddress) - tapIDs.count))
 
-        var processID: AudioDeviceIOProcID?
-        let createStatus = AudioDeviceCreateIOProcIDWithBlock(
-            &processID,
-            aggregateID,
-            nil,
-            makeIOBlock()
-        )
-        guard createStatus == noErr, let processID else {
-            message = String(localized: "Could not start the app volume mixer. Check System Audio Recording permission.")
-            NSLog("[MacGiver] Could not create app mixer IO proc: %d", createStatus)
-            teardownAggregate()
-            return
-        }
-        ioProcID = processID
+        guard succeeded("create the IO proc", AudioDeviceCreateIOProcIDWithBlock(&ioProcID, aggregateID, nil, makeIOBlock())) else { return }
+        _ = succeeded("start IO", AudioDeviceStart(aggregateID, ioProcID))
+    }
 
-        let startStatus = AudioDeviceStart(aggregateID, processID)
-        guard startStatus == noErr else {
-            message = String(localized: "Could not start the app volume mixer. Check System Audio Recording permission.")
-            NSLog("[MacGiver] Could not start app mixer IO: %d", startStatus)
-            teardownAggregate()
-            return
-        }
-
-        tappedProcessObjects = tappedObjects
-        message = nil
+    /// A partial setup would leave tapped applications silent, so undo it.
+    private func succeeded(_ step: String, _ status: OSStatus) -> Bool {
+        guard status != noErr else { return true }
+        NSLog("[MacGiver] App mixer could not %@: %d", step, status)
+        teardownAggregate()
+        setupFailed = true
+        message = String(localized: "Could not start the app volume mixer. Check System Audio Recording permission.")
+        return false
     }
 
     private func teardownAggregate() {
-        if aggregateID != AudioObjectID(kAudioObjectUnknown) {
-            if let processID = ioProcID {
-                AudioDeviceStop(aggregateID, processID)
-                AudioDeviceDestroyIOProcID(aggregateID, processID)
+        if aggregateID != kAudioObjectUnknown {
+            if let ioProcID {
+                AudioDeviceStop(aggregateID, ioProcID)
+                AudioDeviceDestroyIOProcID(aggregateID, ioProcID)
             }
             AudioHardwareDestroyAggregateDevice(aggregateID)
         }
         ioProcID = nil
         aggregateID = AudioObjectID(kAudioObjectUnknown)
-        teardownTaps()
+        for tapID in tapIDs { AudioHardwareDestroyProcessTap(tapID) }
+        tapIDs = []
         tapCount.pointee = 0
         slotOwners = []
     }
 
-    private func teardownTaps() {
-        for tapID in tapIDs {
-            AudioHardwareDestroyProcessTap(tapID)
-        }
-        tapIDs = []
-    }
-
-    private func updateAllRealtimeGains() {
-        for applicationID in Set(slotOwners) {
-            updateRealtimeGain(for: applicationID)
-        }
-    }
-
-    private func updateRealtimeGain(for applicationID: pid_t) {
-        let gain = mutedApplications.contains(applicationID)
-            ? 0
-            : gainsByApplication[applicationID, default: 1]
-        for (slot, owner) in slotOwners.enumerated() where owner == applicationID {
-            guard slot < Self.maxTaps else { continue }
-            gains[slot] = gain
-        }
+    private func updateRealtimeGains() {
+        let levels = Dictionary(applications.map { ($0.id, $0.isMuted ? 0 : $0.volume) }, uniquingKeysWith: { first, _ in first })
+        for (slot, owner) in slotOwners.enumerated() { gains[slot] = levels[owner] ?? 1 }
     }
 
     private func makeIOBlock() -> AudioDeviceIOBlock {
@@ -494,50 +604,14 @@ final class CoreAudioProcessMixer: AudioProcessMixingProviding {
         let inputOffset = self.inputOffset
 
         return { _, inputData, _, outputData, _ in
-            let outputBuffers = UnsafeMutableAudioBufferListPointer(outputData)
-            guard !outputBuffers.isEmpty else { return }
-
-            for buffer in outputBuffers {
-                if let data = buffer.mData {
-                    memset(data, 0, Int(buffer.mDataByteSize))
-                }
-            }
-
-            let inputBuffers = UnsafeMutableAudioBufferListPointer(
-                UnsafeMutablePointer(mutating: inputData)
-            )
-            let count = Int(tapCount.pointee)
+            let outputs = UnsafeMutableAudioBufferListPointer(outputData)
+            let inputs = UnsafeMutableAudioBufferListPointer(UnsafeMutablePointer(mutating: inputData))
+            AudioMixdown.clear(outputs)
             let offset = Int(inputOffset.pointee)
-            guard count > 0, let outputData = outputBuffers[0].mData else { return }
-
-            let outputSamples = outputData.assumingMemoryBound(to: Float.self)
-            let outputSampleCount = Int(outputBuffers[0].mDataByteSize) / MemoryLayout<Float>.size
-
-            for tapIndex in 0..<count {
-                let inputIndex = offset + tapIndex
-                guard inputIndex < inputBuffers.count,
-                      let inputData = inputBuffers[inputIndex].mData else {
-                    continue
-                }
-
-                let gain = gains[tapIndex]
-                guard gain != 0 else { continue }
-                let inputSamples = inputData.assumingMemoryBound(to: Float.self)
-                let sampleCount = min(
-                    outputSampleCount,
-                    Int(inputBuffers[inputIndex].mDataByteSize) / MemoryLayout<Float>.size
-                )
-
-                if gain == 1 {
-                    for sample in 0..<sampleCount {
-                        outputSamples[sample] += inputSamples[sample]
-                    }
-                } else {
-                    for sample in 0..<sampleCount {
-                        outputSamples[sample] += inputSamples[sample] * gain
-                    }
-                }
+            for slot in 0..<Int(tapCount.pointee) where offset + slot < inputs.count {
+                AudioMixdown.add(inputs[offset + slot], gain: gains[slot], to: outputs)
             }
+            AudioMixdown.limit(outputs)
         }
     }
 
@@ -545,17 +619,9 @@ final class CoreAudioProcessMixer: AudioProcessMixingProviding {
         let processObject: AudioObjectID
         let owner: pid_t
     }
-
-    private enum EngineError: LocalizedError {
-        case noOutputDevice
-
-        var errorDescription: String? {
-            String(localized: "No audio output is available.")
-        }
-    }
 }
 
-private struct CoreAudioProcessInfo {
+fileprivate struct CoreAudioProcessInfo {
     let objectID: AudioObjectID
     let pid: pid_t
     let bundleID: String?
@@ -685,7 +751,8 @@ private enum CoreAudioProcessInspector {
             AudioObjectGetPropertyData(objectID, &address, 0, nil, &size, pointer)
         }
         guard status == noErr, let value else { return nil }
-        return value.takeUnretainedValue() as String
+        // These properties follow the Core Audio copy rule: the caller releases them.
+        return value.takeRetainedValue() as String
     }
 }
 

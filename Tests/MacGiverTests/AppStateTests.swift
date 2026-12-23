@@ -3,9 +3,51 @@ import XCTest
 
 @MainActor
 final class AppStateTests: XCTestCase {
-    func testMenuBarSymbolStartsInactive() {
+    func testStatusFollowsKeepAwakeSessions() throws {
         let state = BacklightStub().makeState()
-        XCTAssertEqual(state.menuBarSymbolName, "bolt")
+        XCTAssertEqual(state.status, .idle)
+        state.toggleKeepAwake()
+        XCTAssertEqual(state.status, .awake)
+        XCTAssertNil(state.keepAwakeEndDate)
+        state.keepAwake(for: 1_800)
+        XCTAssertEqual(try XCTUnwrap(state.keepAwakeEndDate).timeIntervalSinceNow, 1_800, accuracy: 5)
+        state.toggleKeepAwake()
+        XCTAssertEqual(state.status, .idle)
+        XCTAssertNil(state.keepAwakeEndDate)
+    }
+
+    func testTimedKeepAwakeEndsByItself() async throws {
+        let state = BacklightStub().makeState()
+        state.keepAwake(for: 0.05)
+        XCTAssertTrue(state.keepAwakeEnabled)
+        for _ in 0..<100 where state.keepAwakeEnabled { try await Task.sleep(for: .milliseconds(20)) }
+        XCTAssertFalse(state.keepAwakeEnabled)
+    }
+
+    func testMacWithoutBacklitKeyboardIsNotAnError() {
+        let state = AppState(keyboardBacklightController: KeyboardBacklightController(
+            readBrightness: { nil }, writeBrightness: { _ in false }, isSupported: { false }
+        ))
+        XCTAssertFalse(state.keyboardLightSupported)
+        XCTAssertNil(state.keyboardLightMessage)
+    }
+
+    func testKeyboardLockLetsOwnMediaButtonsThrough() throws {
+        let blocker = KeyboardBlocker()
+        let key = try XCTUnwrap(NSEvent.otherEvent(
+            with: .systemDefined, location: .zero, modifierFlags: [], timestamp: 0, windowNumber: 0,
+            context: nil, subtype: 8, data1: 0, data2: -1
+        )?.cgEvent)
+        XCTAssertTrue(blocker.blocks(key.type, key))
+        key.setIntegerValueField(.eventSourceUserData, value: KeyboardBlocker.ownEventMarker)
+        XCTAssertFalse(blocker.blocks(key.type, key))
+    }
+
+    func testUnlockGestureNeedsBothCommandKeys() {
+        let command = CGEventFlags.maskCommand.rawValue
+        XCTAssertFalse(KeyboardUnlockGesture.isHeld(CGEventFlags(rawValue: command | 0x08)))
+        XCTAssertFalse(KeyboardUnlockGesture.isHeld(CGEventFlags(rawValue: command | 0x10)))
+        XCTAssertTrue(KeyboardUnlockGesture.isHeld(CGEventFlags(rawValue: command | 0x18)))
     }
 
     func testKeyboardLightInitialStateUsesHardwareBrightness() {

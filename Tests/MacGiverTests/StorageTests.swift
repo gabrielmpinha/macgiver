@@ -31,7 +31,7 @@ final class StorageReadingTests: XCTestCase {
     func testHistoryBreaksAcrossMissingMeasurementsAndKeepsRetentionBound() {
         var history = StorageHistory()
         let base = Date(timeIntervalSince1970: 100_000)
-        for (offset, freeBytes) in [(0.0, 250), (5, 240), (10, nil), (15, 230), (100, 220)] as [(TimeInterval, Int64?)] {
+        for (offset, freeBytes) in [(0.0, 250), (5, 240), (10, nil), (15, 230), (200, 220)] as [(TimeInterval, Int64?)] {
             history.append(StorageReading.decode(totalBytes: 1_000, freeBytes: freeBytes,
                                                  date: base.addingTimeInterval(offset)))
         }
@@ -41,7 +41,7 @@ final class StorageReadingTests: XCTestCase {
         XCTAssertEqual(points.map(\.segment), [0, 0, 1, 2])
 
         history.append(StorageReading.decode(totalBytes: 1_000, freeBytes: 250,
-                                             date: base.addingTimeInterval(StorageHistory.retention + 101)))
+                                             date: base.addingTimeInterval(StorageHistory.retention + 201)))
         XCTAssertEqual(history.samples.count, 1)
     }
 

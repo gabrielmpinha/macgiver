@@ -19,21 +19,35 @@ enum AppPlacement: String {
 @MainActor
 final class AppPresentation: NSObject, NSApplicationDelegate, NSWindowDelegate, ObservableObject {
     let appState = AppState(registerGlobalShortcut: true)
-    let audioMixer = AudioMixer()
+    let menuBarRouter = PanelRouter()
+    private let audioMixer = AudioMixer(observer: CoreAudioTopologyObserver(), store: AudioLevelStore(defaults: .standard))
     private let batteryMonitor = BatteryMonitor()
     private let storageMonitor = StorageMonitor()
     private let homebrewManager = HomebrewManager()
+    private let releaseChecker = GitHubReleaseChecker()
+    private let loginItem = LoginItem()
+    private lazy var alerts = SystemAlerts(batteryMonitor: batteryMonitor, storageMonitor: storageMonitor,
+                                           delivery: UserNotificationAlerts())
     private let defaults = UserDefaults.standard
 
     @Published private(set) var menuBarInserted = true
     @Published private(set) var placement = AppPlacement.preferred(in: .standard)
     @Published private(set) var hasNotch = NotchLayout.current != nil
 
+    /// Lets Shortcuts reach the running app's models.
+    private(set) static weak var shared: AppPresentation?
+
     weak var menuBarWindow: NSWindow?
     private var settingsWindow: NSWindow?
     private var notchPanel: NotchPanel?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
+        Self.shared = self
+        // XCTest hosts the app; keep it from contacting GitHub or the notification center.
+        if ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] == nil {
+            _ = alerts
+            releaseChecker.scheduleAutomaticChecks()
+        }
         NotificationCenter.default.addObserver(
             self, selector: #selector(updatePlacement),
             name: NSApplication.didChangeScreenParametersNotification, object: nil
@@ -42,8 +56,34 @@ final class AppPresentation: NSObject, NSApplicationDelegate, NSWindowDelegate, 
             self, selector: #selector(collapseNotch),
             name: NSWorkspace.activeSpaceDidChangeNotification, object: nil
         )
-        appState.onWillBeginTextExtraction = { [weak self] in self?.collapseNotch() }
+        appState.onWillBeginTextExtraction = { [weak self] in
+            self?.collapseNotch()
+            self?.closeMenuBarWindow()
+        }
         updatePlacement()
+    }
+
+    func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
+        guard homebrewManager.isModifyingPackages else { return .terminateNow }
+        let alert = NSAlert()
+        alert.messageText = String(localized: "Homebrew is still working")
+        alert.informativeText = String(localized: "Quitting now can leave a package half installed.")
+        alert.addButton(withTitle: String(localized: "Keep Working"))
+        alert.addButton(withTitle: String(localized: "Stop and Quit"))
+        NSApp.activate()
+        guard alert.runModal() == .alertSecondButtonReturn else { return .terminateCancel }
+        homebrewManager.cancelCurrentOperation()
+        Task {
+            // Homebrew cleans up after an interrupt; do not wait forever for it.
+            for _ in 0..<50 where homebrewManager.isModifyingPackages { try? await Task.sleep(for: .milliseconds(200)) }
+            sender.reply(toApplicationShouldTerminate: true)
+        }
+        return .terminateLater
+    }
+
+    func applicationWillTerminate(_ notification: Notification) {
+        appState.shutDown()
+        audioMixer.shutDown()
     }
 
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { false }
@@ -66,6 +106,7 @@ final class AppPresentation: NSObject, NSApplicationDelegate, NSWindowDelegate, 
             .environmentObject(storageMonitor)
             .environmentObject(audioMixer)
             .environmentObject(homebrewManager)
+            .environmentObject(releaseChecker)
     }
 
     func menuBarInsertionChanged(_ isInserted: Bool) {
@@ -117,12 +158,17 @@ final class AppPresentation: NSObject, NSApplicationDelegate, NSWindowDelegate, 
                 layout: layout, controls: panel.controls, playback: panel.playback,
                 onToggle: { [weak panel] in panel?.toggleDashboard() }
             )
-                .environmentObject(batteryMonitor))
+                .environmentObject(batteryMonitor)
+                .environmentObject(appState))
         }
+        let router = PanelRouter()
+        panel.handleEscape = { router.goBack() }
         panel.makeDashboard = { [weak self, weak panel] layout in
             guard let self else { return AnyView(EmptyView()) }
             return AnyView(withUtilities(MenuBarView(
+                router: router,
                 notchLayout: layout,
+                playback: panel?.playback,
                 onOpenSettings: { [weak self] in self?.openSettings() },
                 onClose: { [weak panel] in panel?.collapse() }
             )))
@@ -147,18 +193,27 @@ final class AppPresentation: NSObject, NSApplicationDelegate, NSWindowDelegate, 
     }
 
     private func makeSettingsWindow() -> NSWindow {
-        let window = NSWindow(
-            contentRect: .zero,
-            styleMask: [.titled, .closable],
-            backing: .buffered,
-            defer: true
-        )
-        window.title = String(localized: "Settings")
+        let tabs = NSTabViewController()
+        tabs.tabStyle = .toolbar
+        for pane in SettingsPane.allCases {
+            let content = SettingsContent(presentation: self, pane: pane)
+                .environmentObject(appState)
+                .environmentObject(loginItem)
+                .environmentObject(alerts)
+                .environmentObject(releaseChecker)
+            let controller = NSHostingController(rootView: content)
+            controller.sizingOptions = .preferredContentSize
+            controller.title = pane.title
+            let item = NSTabViewItem(viewController: controller)
+            item.label = pane.title
+            item.image = NSImage(systemSymbolName: pane.symbol, accessibilityDescription: nil)
+            tabs.addTabViewItem(item)
+        }
+        let window = NSWindow(contentViewController: tabs)
+        window.styleMask = [.titled, .closable]
+        window.toolbarStyle = .preference
         window.isReleasedWhenClosed = false
         window.delegate = self
-        let hosting = NSHostingView(rootView: PlacementSettingsContent(presentation: self).environmentObject(appState))
-        window.contentView = hosting
-        window.setContentSize(hosting.fittingSize)
         window.center()
         return window
     }
@@ -168,13 +223,19 @@ final class AppPresentation: NSObject, NSApplicationDelegate, NSWindowDelegate, 
     }
 }
 
-private struct PlacementSettingsContent: View {
+private struct SettingsContent: View {
     @ObservedObject var presentation: AppPresentation
+    let pane: SettingsPane
 
     var body: some View {
-        SettingsView(
-            placement: Binding(get: { presentation.placement }, set: presentation.setPlacement),
-            hasNotch: presentation.hasNotch
-        )
+        switch pane {
+        case .general:
+            GeneralSettings(
+                placement: Binding(get: { presentation.placement }, set: presentation.setPlacement),
+                hasNotch: presentation.hasNotch
+            )
+        case .shortcuts: ShortcutSettings()
+        case .permissions: PermissionSettings()
+        }
     }
 }

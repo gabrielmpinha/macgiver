@@ -16,9 +16,13 @@ struct HomebrewPackage: Identifiable, Hashable {
     let installedVersion: String
     let latestVersion: String?
     let kind: HomebrewPackageKind
+    /// Includes the tap when Homebrew needs it to identify the package.
+    var fullName: String
+    /// Homebrew refuses to upgrade a pinned formula.
+    var isPinned = false
 
     var id: String { "\(kind.rawValue):\(name)" }
-    var isOutdated: Bool { latestVersion != nil }
+    var isOutdated: Bool { latestVersion != nil && !isPinned }
 }
 
 @MainActor
@@ -38,19 +42,26 @@ final class HomebrewManager: ObservableObject {
 
     private let executable: URL?
     private var cancellationRequested = false
-    private var activeCommandCancellation: HomebrewCommandCancellation?
+    private var activeCommand: HomebrewCommand?
 
     var isOperationRunning: Bool {
-        isRefreshing || isBatchRunning || runningPackageID != nil
+        isRefreshing || isModifyingPackages
     }
+
+    /// Interrupting these operations can leave a package half installed.
+    var isModifyingPackages: Bool { isBatchRunning || runningPackageID != nil }
+
+    var outdatedCount: Int { packages.filter(\.isOutdated).count }
 
     init(executable: URL? = HomebrewManager.findBrew()) {
         self.executable = executable
         isAvailable = executable != nil
     }
 
-    func refresh() async {
-        guard let executable else {
+    /// Opening the page lists what Homebrew already knows. An explicit refresh
+    /// also downloads the current package index, which takes longer.
+    func refresh(updatingIndex: Bool = false) async {
+        guard executable != nil else {
             isAvailable = false
             return
         }
@@ -59,24 +70,31 @@ final class HomebrewManager: ObservableObject {
         beginOperation()
         isRefreshing = true
         errorMessage = nil
+        statusMessage = nil
         defer {
             isRefreshing = false
             endOperation()
         }
 
         do {
-            let formulaOutput = try await runCommand(executable: executable, arguments: ["list", "--formula", "--versions"])
-            let caskOutput = try await runCommand(executable: executable, arguments: ["list", "--cask", "--versions"])
-            let outdatedOutput = try await runCommand(executable: executable, arguments: ["outdated", "--json=v2"])
-            let outdated = try Self.decodeOutdated(outdatedOutput)
-            let formulae = Self.decodeInstalled(formulaOutput, kind: .formula, outdated: outdated.formulaeByName)
-            let casks = Self.decodeInstalled(caskOutput, kind: .cask, outdated: outdated.casksByName)
-            packages = (formulae + casks).sorted { $0.name.localizedCaseInsensitiveCompare($1.name) == .orderedAscending }
-            isAvailable = true
-            isLoaded = true
-            statusMessage = String(localized: "Packages refreshed")
+            var indexUpdated = true
+            if updatingIndex {
+                do {
+                    _ = try await runCommand(arguments: ["update", "--quiet"])
+                } catch is CancellationError {
+                    throw CancellationError()
+                } catch {
+                    indexUpdated = false
+                }
+            }
+            try await loadPackages()
+            if !indexUpdated {
+                errorMessage = String(localized: "Could not download the latest package index. Showing known updates.")
+            } else if updatingIndex {
+                statusMessage = String(localized: "Packages refreshed")
+            }
         } catch is CancellationError {
-            statusMessage = String(localized: "Homebrew operation cancelled")
+            // Leaving the page cancels a refresh; there is nothing to report.
         } catch {
             errorMessage = error.localizedDescription
         }
@@ -111,7 +129,7 @@ final class HomebrewManager: ObservableObject {
                 try checkForCancellation()
                 runningPackageID = package.id
                 batchProgressMessage = String(localized: "Updating \(index + 1) of \(outdatedPackages.count): \(package.name)")
-                appendLog("\n$ brew upgrade \(package.kind.commandFlag) --no-ask \(package.name)\n")
+                appendLog("\n$ brew upgrade \(package.kind.commandFlag) --no-ask \(package.fullName)\n")
                 _ = try await run(package, action: .upgrade)
                 appendLog("\n✓ \(String(localized: "Updated \(package.name)"))\n")
             } catch is CancellationError {
@@ -128,7 +146,7 @@ final class HomebrewManager: ObservableObject {
 
         if !wasCancelled {
             do {
-                try await refreshAfterOperation()
+                try await loadPackages()
             } catch is CancellationError {
                 wasCancelled = true
                 appendLog("\n\(String(localized: "Homebrew operation cancelled."))\n")
@@ -169,7 +187,7 @@ final class HomebrewManager: ObservableObject {
             statusMessage = String(localized: "Uninstalled \(package.name)")
             appendLog("\n✓ \(statusMessage ?? "")\n")
             do {
-                try await refreshAfterOperation()
+                try await loadPackages()
             } catch is CancellationError {
                 statusMessage = String(localized: "Homebrew operation cancelled")
                 appendLog("\n\(String(localized: "Homebrew operation cancelled."))\n")
@@ -189,12 +207,12 @@ final class HomebrewManager: ObservableObject {
         guard isOperationRunning, !isCancelling else { return }
         cancellationRequested = true
         isCancelling = true
-        activeCommandCancellation?.cancel()
+        activeCommand?.cancel()
     }
 
     func retryUpdateInTerminal(_ package: HomebrewPackage) {
         guard let executable else { return }
-        let arguments = [package.kind.commandFlag, "--no-ask", package.name]
+        let arguments = [package.kind.commandFlag, "--no-ask", package.fullName]
         let command = ([executable.path, "upgrade"] + arguments).map(Self.shellQuoted).joined(separator: " ")
         let commandURL = FileManager.default.temporaryDirectory
             .appendingPathComponent("MacGiver-Homebrew-\(UUID().uuidString).command")
@@ -226,57 +244,42 @@ final class HomebrewManager: ObservableObject {
     }
 
     private func run(_ package: HomebrewPackage, action: PackageAction) async throws -> String {
-        guard let executable else { throw HomebrewCommandError.failed(String(localized: "Homebrew was not found.")) }
         var arguments = [action.command, package.kind.commandFlag]
         if action == .upgrade { arguments.append("--no-ask") }
-        arguments.append(package.name)
+        arguments.append(package.fullName)
         return try await runCommand(
-            executable: executable,
             arguments: arguments,
             allowAutoUpdate: action == .upgrade,
+            mergesErrorOutput: true,
             onOutput: { [weak self] chunk in await self?.appendLog(chunk) }
         )
     }
 
-    private func refreshAfterOperation() async throws {
-        guard let executable else { return }
-        do {
-            let formulaOutput = try await runCommand(executable: executable, arguments: ["list", "--formula", "--versions"])
-            let caskOutput = try await runCommand(executable: executable, arguments: ["list", "--cask", "--versions"])
-            let outdatedOutput = try await runCommand(executable: executable, arguments: ["outdated", "--json=v2"])
-            let outdated = try Self.decodeOutdated(outdatedOutput)
-            packages = (Self.decodeInstalled(formulaOutput, kind: .formula, outdated: outdated.formulaeByName)
-                + Self.decodeInstalled(caskOutput, kind: .cask, outdated: outdated.casksByName))
-                .sorted { $0.name.localizedCaseInsensitiveCompare($1.name) == .orderedAscending }
-            isLoaded = true
-        } catch is CancellationError {
-            throw CancellationError()
-        } catch {
-            errorMessage = error.localizedDescription
-        }
+    private func loadPackages() async throws {
+        let formulaOutput = try await runCommand(arguments: ["list", "--formula", "--versions"])
+        let caskOutput = try await runCommand(arguments: ["list", "--cask", "--versions"])
+        let outdatedOutput = try await runCommand(arguments: ["outdated", "--json=v2"])
+        packages = try Self.decodePackages(formulae: formulaOutput, casks: caskOutput, outdated: outdatedOutput)
+        isAvailable = true
+        isLoaded = true
     }
 
     private func runCommand(
-        executable: URL,
         arguments: [String],
         allowAutoUpdate: Bool = false,
+        mergesErrorOutput: Bool = false,
         onOutput: @escaping @Sendable (String) async -> Void = { _ in }
     ) async throws -> String {
+        guard let executable else { throw HomebrewCommandError.failed(String(localized: "Homebrew was not found.")) }
         try checkForCancellation()
-        let cancellation = HomebrewCommandCancellation()
-        activeCommandCancellation = cancellation
-        defer {
-            if activeCommandCancellation === cancellation {
-                activeCommandCancellation = nil
-            }
-        }
-        return try await HomebrewCommand.run(
-            executable: executable,
-            arguments: arguments,
-            allowAutoUpdate: allowAutoUpdate,
-            cancellation: cancellation,
-            onOutput: onOutput
-        )
+        var environment = ProcessInfo.processInfo.environment
+        environment["HOMEBREW_NO_ENV_HINTS"] = "1"
+        if !allowAutoUpdate { environment["HOMEBREW_NO_AUTO_UPDATE"] = "1" }
+        let command = HomebrewCommand(executable: executable, arguments: arguments, environment: environment,
+                                      mergesErrorOutput: mergesErrorOutput)
+        activeCommand = command
+        defer { if activeCommand === command { activeCommand = nil } }
+        return try await command.run(onOutput: onOutput)
     }
 
     private func beginOperation() {
@@ -285,7 +288,7 @@ final class HomebrewManager: ObservableObject {
     }
 
     private func endOperation() {
-        activeCommandCancellation = nil
+        activeCommand = nil
         cancellationRequested = false
         isCancelling = false
     }
@@ -308,26 +311,34 @@ final class HomebrewManager: ObservableObject {
         "'" + value.replacingOccurrences(of: "'", with: "'\\''") + "'"
     }
 
+    static func decodePackages(formulae: String, casks: String, outdated: String) throws -> [HomebrewPackage] {
+        let outdated = try JSONDecoder().decode(OutdatedPackages.self, from: Data(outdated.utf8))
+        return (decodeInstalled(formulae, kind: .formula, outdated: outdated.formulae ?? [])
+            + decodeInstalled(casks, kind: .cask, outdated: outdated.casks ?? []))
+            .sorted { $0.name.localizedCaseInsensitiveCompare($1.name) == .orderedAscending }
+    }
+
     private static func decodeInstalled(
         _ output: String,
         kind: HomebrewPackageKind,
-        outdated: [String: String]
+        outdated: [OutdatedPackage]
     ) -> [HomebrewPackage] {
-        output.split(whereSeparator: \.isNewline).compactMap { line in
+        // The outdated list includes the tap ("user/tap/tool"); the installed list does not.
+        let outdatedByName = Dictionary(outdated.map { ($0.shortName, $0) }, uniquingKeysWith: { first, _ in first })
+        return output.split(whereSeparator: \.isNewline).compactMap { line in
             let parts = line.split(whereSeparator: \.isWhitespace)
             guard let name = parts.first.map(String.init) else { return nil }
             let installedVersion = parts.dropFirst().map(String.init).joined(separator: ", ")
+            let update = outdatedByName[name]
             return HomebrewPackage(
                 name: name,
                 installedVersion: installedVersion.isEmpty ? String(localized: "Version unavailable") : installedVersion,
-                latestVersion: outdated[name],
-                kind: kind
+                latestVersion: update?.currentVersion,
+                kind: kind,
+                fullName: update?.name ?? name,
+                isPinned: update?.pinned ?? false
             )
         }
-    }
-
-    private static func decodeOutdated(_ output: String) throws -> OutdatedPackages {
-        try JSONDecoder().decode(OutdatedPackages.self, from: Data(output.utf8))
     }
 
     private static func findBrew() -> URL? {
@@ -340,31 +351,21 @@ final class HomebrewManager: ObservableObject {
     }
 
     private struct OutdatedPackages: Decodable {
-        let formulae: [OutdatedPackage]
-        let casks: [OutdatedPackage]
-
-        var formulaeByName: [String: String] { Dictionary(uniqueKeysWithValues: formulae.map { ($0.name, $0.currentVersion) }) }
-        var casksByName: [String: String] { Dictionary(uniqueKeysWithValues: casks.map { ($0.name, $0.currentVersion) }) }
-
-        enum CodingKeys: String, CodingKey {
-            case formulae
-            case casks
-        }
-
-        init(from decoder: Decoder) throws {
-            let container = try decoder.container(keyedBy: CodingKeys.self)
-            formulae = try container.decodeIfPresent([OutdatedPackage].self, forKey: .formulae) ?? []
-            casks = try container.decodeIfPresent([OutdatedPackage].self, forKey: .casks) ?? []
-        }
+        let formulae: [OutdatedPackage]?
+        let casks: [OutdatedPackage]?
     }
 
     private struct OutdatedPackage: Decodable {
         let name: String
         let currentVersion: String
+        let pinned: Bool?
+
+        var shortName: String { name.split(separator: "/").last.map(String.init) ?? name }
 
         enum CodingKeys: String, CodingKey {
             case name
             case currentVersion = "current_version"
+            case pinned
         }
     }
 
@@ -376,146 +377,134 @@ final class HomebrewManager: ObservableObject {
     }
 }
 
-private enum HomebrewCommand {
-    static func run(
-        executable: URL,
-        arguments: [String],
-        allowAutoUpdate: Bool = false,
-        cancellation: HomebrewCommandCancellation,
-        onOutput: @escaping @Sendable (String) async -> Void = { _ in }
-    ) async throws -> String {
-        try await withTaskCancellationHandler(operation: {
-            try await Task.detached(priority: .utility) {
-                try await execute(
-                    executable: executable,
-                    arguments: arguments,
-                    allowAutoUpdate: allowAutoUpdate,
-                    cancellation: cancellation,
-                    onOutput: onOutput
-                )
-            }.value
-        }, onCancel: {
-            cancellation.cancel()
-        })
-    }
+/// Runs one command. Output is drained without blocking a thread, and
+/// cancellation is safe before, during, and after launch.
+final class HomebrewCommand: @unchecked Sendable {
+    private let lock = NSLock()
+    private let process = Process()
+    private let output = Pipe()
+    private let errorOutput: Pipe?
+    private let lines = AsyncStream<String>.makeStream()
+    private var outputData = Data()
+    private var errorData = Data()
+    private var pendingLine = Data()
+    private var hasLaunched = false
+    private var isCancelled = false
 
-    private static func execute(
-        executable: URL,
-        arguments: [String],
-        allowAutoUpdate: Bool,
-        cancellation: HomebrewCommandCancellation,
-        onOutput: @escaping @Sendable (String) async -> Void
-    ) async throws -> String {
-        let process = Process()
-        let outputPipe = Pipe()
-        let outputHandle = outputPipe.fileHandleForReading
+    init(executable: URL, arguments: [String], environment: [String: String], mergesErrorOutput: Bool) {
+        // Warnings on stderr must not end up in output that gets parsed.
+        errorOutput = mergesErrorOutput ? nil : Pipe()
         process.executableURL = executable
         process.arguments = arguments
-        var environment = ProcessInfo.processInfo.environment
-        environment["HOMEBREW_NO_ENV_HINTS"] = "1"
-        if !allowAutoUpdate { environment["HOMEBREW_NO_AUTO_UPDATE"] = "1" }
         process.environment = environment
-        process.standardOutput = outputPipe
-        process.standardError = outputPipe
-        cancellation.register(process)
-        var processStarted = false
+        process.standardInput = FileHandle.nullDevice
+        process.standardOutput = output
+        process.standardError = errorOutput ?? output
+    }
 
-        defer {
-            if processStarted {
-                if process.isRunning {
-                    process.terminate()
-                }
-                process.waitUntilExit()
-            }
-            try? outputHandle.close()
-            try? outputPipe.fileHandleForWriting.close()
-            cancellation.clear(process)
-        }
-
-        do {
-            try checkForCancellation(cancellation)
-            try process.run()
-            processStarted = true
-            var outputData = Data()
-            var pendingLineData = Data()
-            while true {
-                try checkForCancellation(cancellation)
-                let chunk = outputHandle.availableData
-                guard !chunk.isEmpty else { break }
-                outputData.append(chunk)
-                pendingLineData.append(chunk)
-                while let newlineIndex = pendingLineData.firstIndex(of: 0x0A) {
-                    let line = pendingLineData[..<newlineIndex]
-                    await onOutput(String(decoding: line, as: UTF8.self) + "\n")
-                    pendingLineData.removeSubrange(...newlineIndex)
-                }
-            }
-            if !pendingLineData.isEmpty {
-                await onOutput(String(decoding: pendingLineData, as: UTF8.self))
-            }
-            process.waitUntilExit()
-            try checkForCancellation(cancellation)
-            let output = String(decoding: outputData, as: UTF8.self).trimmingCharacters(in: .whitespacesAndNewlines)
-            guard process.terminationStatus == 0 else {
-                throw HomebrewCommandError.failed(output.isEmpty ? "brew \(arguments.joined(separator: " "))" : output)
-            }
-            return output
-        } catch let error as HomebrewCommandError {
-            throw error
-        } catch is CancellationError {
-            throw CancellationError()
-        } catch {
-            throw HomebrewCommandError.failed(error.localizedDescription)
+    func run(onOutput: @escaping @Sendable (String) async -> Void = { _ in }) async throws -> String {
+        try await withTaskCancellationHandler {
+            try launch()
+            for await line in lines.stream { await onOutput(line) }
+            return try result()
+        } onCancel: {
+            cancel()
         }
     }
 
-    private static func checkForCancellation(_ cancellation: HomebrewCommandCancellation) throws {
-        try Task.checkCancellation()
-        if cancellation.isCancelled {
-            throw CancellationError()
-        }
-    }
-}
-
-private final class HomebrewCommandCancellation: @unchecked Sendable {
-    private let lock = NSLock()
-    private var process: Process?
-    private var cancelled = false
-
-    var isCancelled: Bool {
-        lock.lock()
-        defer { lock.unlock() }
-        return cancelled
-    }
-
-    func register(_ process: Process) {
-        lock.lock()
-        let shouldTerminate = cancelled
-        if !shouldTerminate {
-            self.process = process
-        }
-        lock.unlock()
-
-        if shouldTerminate {
-            process.terminate()
-        }
-    }
-
+    /// Asks the command to stop, then insists if it does not.
     func cancel() {
-        lock.lock()
-        cancelled = true
-        let process = self.process
-        lock.unlock()
-
-        process?.terminate()
+        let shouldInterrupt = lock.withLock {
+            isCancelled = true
+            return hasLaunched && process.isRunning
+        }
+        guard shouldInterrupt else { return }
+        process.interrupt()
+        DispatchQueue.global(qos: .utility).asyncAfter(deadline: .now() + 4) { [self] in
+            if process.isRunning { process.terminate() }
+        }
     }
 
-    func clear(_ process: Process) {
-        lock.lock()
-        if self.process === process {
-            self.process = nil
+    private func launch() throws {
+        try lock.withLock {
+            // Process raises an Objective-C exception when signalled before launch.
+            guard !isCancelled else { throw CancellationError() }
+            for pipe in [output, errorOutput].compactMap({ $0 }) {
+                let descriptor = pipe.fileHandleForReading.fileDescriptor
+                _ = fcntl(descriptor, F_SETFL, fcntl(descriptor, F_GETFL) | O_NONBLOCK)
+                pipe.fileHandleForReading.readabilityHandler = { [weak self] _ in self?.drain() }
+            }
+            // A child can keep the pipe open after brew exits, so finish on exit rather than EOF.
+            process.terminationHandler = { [self] _ in finish() }
+            do {
+                try process.run()
+                hasLaunched = true
+            } catch {
+                stopReading()
+                process.terminationHandler = nil
+                throw HomebrewCommandError.failed(error.localizedDescription)
+            }
         }
-        lock.unlock()
+    }
+
+    private func drain() {
+        lock.withLock { readAvailable() }
+    }
+
+    private func finish() {
+        lock.withLock {
+            readAvailable()
+            stopReading()
+            if !pendingLine.isEmpty { lines.continuation.yield(String(decoding: pendingLine, as: UTF8.self)) }
+            pendingLine.removeAll()
+        }
+        process.terminationHandler = nil
+        lines.continuation.finish()
+    }
+
+    private func readAvailable() {
+        let received = read(output)
+        outputData.append(received)
+        pendingLine.append(received)
+        while let newline = pendingLine.firstIndex(of: 0x0A) {
+            lines.continuation.yield(String(decoding: pendingLine[...newline], as: UTF8.self))
+            pendingLine = Data(pendingLine[pendingLine.index(after: newline)...])
+        }
+        if let errorOutput { errorData.append(read(errorOutput)) }
+    }
+
+    private func read(_ pipe: Pipe) -> Data {
+        var data = Data()
+        var buffer = [UInt8](repeating: 0, count: 16_384)
+        while true {
+            let count = Darwin.read(pipe.fileHandleForReading.fileDescriptor, &buffer, buffer.count)
+            if count > 0 {
+                data.append(contentsOf: buffer[..<count])
+            } else {
+                // At EOF the handler would otherwise fire continuously.
+                if count == 0 { pipe.fileHandleForReading.readabilityHandler = nil }
+                return data
+            }
+        }
+    }
+
+    private func stopReading() {
+        output.fileHandleForReading.readabilityHandler = nil
+        errorOutput?.fileHandleForReading.readabilityHandler = nil
+    }
+
+    private func result() throws -> String {
+        try lock.withLock {
+            // Reading the status of a running process raises an exception.
+            guard !isCancelled, !Task.isCancelled, !process.isRunning else { throw CancellationError() }
+            let text = String(decoding: outputData, as: UTF8.self).trimmingCharacters(in: .whitespacesAndNewlines)
+            guard process.terminationStatus == 0 else {
+                let detail = String(decoding: errorData, as: UTF8.self).trimmingCharacters(in: .whitespacesAndNewlines)
+                throw HomebrewCommandError.failed([detail, text].first { !$0.isEmpty }
+                    ?? "brew \((process.arguments ?? []).joined(separator: " "))")
+            }
+            return text
+        }
     }
 }
 

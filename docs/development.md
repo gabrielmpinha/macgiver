@@ -58,7 +58,7 @@ git tag vX.Y.Z
 git push origin vX.Y.Z
 ```
 
-The workflow publishes the DMG to a GitHub Release with a description containing only the lines added to `CHANGELOG.md` since the previous version tag. It fails if no changelog entries were added, so a release cannot silently receive an unrelated or empty description. Developer ID signing and notarization are intentionally outside this simple release path.
+The workflow publishes the DMG to a GitHub Release with a description containing only the lines added to `CHANGELOG.md` since the previous version tag. It first checks that the tag matches `APP_VERSION` in `Config/Version.xcconfig` and runs the tests in every language. It fails if no changelog entries were added, so a release cannot silently receive an unrelated or empty description. Developer ID signing and notarization are intentionally outside this simple release path.
 
 ## Automated tests
 
@@ -76,9 +76,24 @@ Use a separate test DerivedData directory so the unsigned XCTest host does not r
 
 | Test file | Coverage |
 | --- | --- |
-| [AppStateTests.swift](../Tests/MacGiverTests/AppStateTests.swift) | Initial menu state, brightness restoration, initially dark keyboards, external changes, failed writes, readback confirmation, invalid readings, and retries. |
+| [AppStateTests.swift](../Tests/MacGiverTests/AppStateTests.swift) | Keep Awake sessions, the unlock gesture, brightness restoration, failed writes, unsupported keyboards, and retries. |
 | [BatteryTests.swift](../Tests/MacGiverTests/BatteryTests.swift) | Apple Silicon/Intel decoding fixtures, charge states, unavailable values, bounded history, and sleep gaps. |
 | [StorageTests.swift](../Tests/MacGiverTests/StorageTests.swift) | Capacity decoding, invalid values, byte formatting, bounded history, and sleep gaps. |
+| [VolumeTests.swift](../Tests/MacGiverTests/VolumeTests.swift) | Levels, persistence, tapping only adjusted apps, process ownership, and the audio mixdown. |
+| [HomebrewTests.swift](../Tests/MacGiverTests/HomebrewTests.swift) | Package decoding, warnings, failures, and cancellation against a fake `brew`. |
+| [ServiceTests.swift](../Tests/MacGiverTests/ServiceTests.swift) | Releases, alerts, shortcuts, recognition languages, navigation, and permission links. |
+| [NotchTests.swift](../Tests/MacGiverTests/NotchTests.swift) | Notch geometry, transitions, placement, and media sources. |
+| [TextExtractorTests.swift](../Tests/MacGiverTests/TextExtractorTests.swift) | Selection geometry, text normalization, and shortcut storage. |
+| [LocalizationTests.swift](../Tests/MacGiverTests/LocalizationTests.swift) | Translations, plurals, number formats, and rendered images of every panel. |
+
+Test every language the way CI does, with one build:
+
+```bash
+xcodebuild -project MacGiver.xcodeproj -scheme MacGiver -configuration Debug \
+  -destination 'platform=macOS' -derivedDataPath /tmp/MacGiverTestsDerivedData \
+  build-for-testing CODE_SIGNING_ALLOWED=NO
+bash scripts/test-languages.sh /tmp/MacGiverTestsDerivedData
+```
 
 Backlight tests inject simulated reads and writes; they do not establish hardware compatibility. Device parser fixtures also do not prove that a particular accessory or OS release publishes the expected values.
 
@@ -88,17 +103,20 @@ Use the signed application on real hardware for changes to system integrations o
 
 | Area | Verification |
 | --- | --- |
-| Menu bar | Launch, open and close the panel, expand battery and storage details, collapse them, then reopen. Confirm the compact state returns and expanded content scrolls. |
-| Keep Awake | Enable and disable the switch; use `pmset -g assertions` to check that the MacGiver idle-sleep assertion appears and is released. |
-| Keyboard lock | Grant Accessibility access, enable the lock, verify keyboard input is blocked, and use the mouse/trackpad to disable it. |
+| Menu bar | Open the panel, visit each page, and go back with the chevron, **Esc**, and **Command-[**. Reopen it and confirm it starts at the overview. Check that long pages scroll and the icon follows Keep Awake and Lock Keyboard. |
+| Keep Awake | Enable it with and without a time limit and with **Keep the display on too**; use `pmset -g assertions` to check that the assertion appears and is released. |
+| Keyboard lock | Grant Accessibility access and enable the lock. Verify that letters, volume, brightness, and media keys are blocked. Unlock once with the pointer and once by holding both Command keys for 3 seconds. Revoke access while locked and confirm the keyboard works. |
 | Backlight | Start with visible light, turn it off, and turn it on again. Check the actual keys and restored brightness; also test an initially dark keyboard and external brightness changes while the panel is open. |
 | Mac battery | Compare state and available estimates with `pmset -g batt`. Test charging, discharge, unavailable fields, and sleep/wake history gaps. |
 | Energy history | Open battery details, confirm the current point appears, wait for another sample, switch between 15m/1h/6h, and verify the chart remains readable across gaps. |
 | Mac storage | Compare used and free values with Finder's startup-disk information. Confirm unavailable values render as a clear state if the file-system attributes cannot be read. |
 | Storage history | Open storage details, confirm the current usage point appears, wait for another sample, switch between 15m/1h/6h, and verify the chart remains readable across gaps. |
-| App volume mixer | Launch the signed app on macOS 14.2+, open the panel, allow System Audio Recording when prompted, open the app mixer, move one app slider, mute/unmute it, and verify a second app is unaffected. |
-| Application refresh | Start and stop an audio-producing app or its helper process while the panel is open, then use **Refresh applications** and confirm the app row and PLAYING/AVAILABLE state update. |
-| Text extractor | Launch the signed app, allow Screen Recording when prompted, click the text-viewfinder icon, drag over readable text, confirm the popup contains selectable OCR text, and verify **Copy All** updates the clipboard. Press **Esc** to cancel a second selection. |
+| App volume mixer | Lower one app and verify a second is unaffected. Close the panel, switch output devices, and relaunch the app: its level must hold. Repeat after denying System Audio Recording and confirm the app is still audible. |
+| Application refresh | Start and stop audio in an app while the page is open and confirm it moves between **Playing** and **Not playing**. |
+| Text extractor | Start from the tile and from the shortcut, select text, and verify **Copy All** and **Capture Again**. Cancel with **Esc**, a right-click, and by closing the window. |
+| Homebrew | Update a package, cancel another update, and quit during a third. Confirm the prompt and that `brew` is not left running. |
+| Notch | Hover, open the dashboard, visit a page, and press **Esc** twice. Confirm the state light and that text is readable over a bright wallpaper. |
+| Settings | Toggle launch at login and alerts, then confirm both in System Settings. |
 
 Record the Mac model, macOS version, device models, and observed results when reporting hardware validation. A successful build, deployment target, or passing fixture test is not evidence of broad hardware compatibility.
 

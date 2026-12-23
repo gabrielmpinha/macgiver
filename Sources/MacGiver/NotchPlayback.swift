@@ -196,8 +196,10 @@ final class NotchPlayback {
             let event = NSEvent.otherEvent(with: .systemDefined, location: .zero,
                                           modifierFlags: NSEvent.ModifierFlags(rawValue: UInt(state << 8)),
                                           timestamp: 0, windowNumber: 0, context: nil, subtype: 8,
-                                          data1: (Int(key) << 16) | (state << 8), data2: -1)
-            event?.cgEvent?.post(tap: .cghidEventTap)
+                                          data1: (Int(key) << 16) | (state << 8), data2: -1)?.cgEvent
+            // Lock Keyboard blocks media keys, but not MacGiver's own buttons.
+            event?.setIntegerValueField(.eventSourceUserData, value: KeyboardBlocker.ownEventMarker)
+            event?.post(tap: .cghidEventTap)
         }
     }
 

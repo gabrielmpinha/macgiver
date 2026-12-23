@@ -2,6 +2,33 @@
 
 This file records documented changes from its introduction onward; it does not reconstruct earlier release history.
 
+## 2026-12-23 — Redesigned app
+
+### Interface
+
+- Rebuilt the panel as one overview shared by the menu bar and the notch, with control tiles, battery and storage tiles, and tools. Details open as animated pages that honor Reduce Motion, with keyboard shortcuts for back, refresh, search, Settings, and Quit.
+- Replaced the menu bar bolt with the paperclip "M"; it becomes a cup or a lock while Keep Awake or Lock Keyboard is on.
+- Made the notch panel opaque so text stays readable over any background, added media controls to the dashboard, and added a state light.
+- Split Settings into General, Shortcuts, and Permissions.
+
+### Added
+
+- Keep Awake time limits and an option to keep the display on.
+- Launch at login, optional battery and storage alerts, a permissions page, a daily update check that can be turned off, and actions for Shortcuts and Spotlight.
+- App volume levels are remembered for each app.
+- Lock Keyboard can be released by holding both Command keys for 3 seconds.
+
+### Changed and fixed
+
+- App volume processes audio only from apps that are muted or below 100%, instead of every app, and follows output device changes with the panel closed. Audio from browser helper processes is matched to its browser.
+- Lock Keyboard also blocks media keys, and unlocks if Accessibility access is lost.
+- Homebrew warnings no longer break the package list, cancelling is safe at any moment, pinned formulae are respected, the refresh button downloads the latest index, and quitting during a change asks first.
+- Text Extractor recognizes text in the user's languages, leaves MacGiver out of the capture, and can be cancelled with a right-click.
+- Free space includes what macOS can purge. Readings are taken once a minute instead of every five seconds while no panel is open.
+- A Mac without a backlit keyboard no longer shows an error.
+
+Verification: 90 XCTest cases passed in each of English, Portuguese, and Spanish; the signed Debug build passed strict signature verification and launched. Panels were inspected as rendered images. Audio routing, the keyboard lock, Homebrew changes, and the notch were not exercised on hardware.
+
 ## 2026-12-23 — New app icon
 
 - Replaced the battery-and-pliers icon with a single paperclip bent into an "M", layered for Icon Composer so the default, dark, and tinted appearances all render from one shape.

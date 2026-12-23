@@ -13,7 +13,7 @@ struct NotchLayout: Equatable {
     let expandedMaxHeight: CGFloat
 
     static let launcherLip: CGFloat = 6
-    static let playbackHeight: CGFloat = 122
+    static let playbackHeight: CGFloat = 110
 
     @MainActor
     static var current: Self? {
@@ -84,6 +84,8 @@ struct NotchLayout: Equatable {
 final class NotchPanel: NSPanel {
     var makeLauncher: ((NotchLayout) -> AnyView)?
     var makeDashboard: ((NotchLayout) -> AnyView)?
+    /// Returns true when Escape went back a page instead of closing.
+    var handleEscape: (() -> Bool)?
 
     private var layout: NotchLayout?
     let controls = NotchSystemControls()
@@ -223,7 +225,7 @@ final class NotchPanel: NSPanel {
     override func sendEvent(_ event: NSEvent) {
         if isExpanded, event.type == .keyDown, event.charactersIgnoringModifiers == "\u{1b}",
            event.modifierFlags.intersection([.command, .control, .option, .shift]).isEmpty {
-            collapse()
+            if handleEscape?() != true { collapse() }
             return
         }
 

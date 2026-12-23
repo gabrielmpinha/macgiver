@@ -3,46 +3,24 @@ import SwiftUI
 enum NotchPalette {
     static let surface = Color(red: 0.065, green: 0.067, blue: 0.085)
     static let accent = Color(red: 0.72, green: 0.73, blue: 1)
-    static let battery = Color(red: 0.48, green: 0.88, blue: 0.73)
-    static let storage = Color(red: 0.59, green: 0.77, blue: 1)
-    static let fadeHeight: CGFloat = 26
+    static let bottomInset: CGFloat = 14
 }
 
+/// An opaque extension of the camera cutout, so text never sits on the
+/// wallpaper or the windows behind it.
 struct NotchPanelMaterial<S: Shape>: View {
-    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
+    @Environment(\.colorSchemeContrast) private var contrast
     let shape: S
-    var hasDarkTop = false
 
     var body: some View {
-        GeometryReader { geometry in
-            if reduceTransparency {
-                shape.fill(NotchPalette.surface)
-            } else {
-                let fadeStart = max(0.45, 1 - NotchPalette.fadeHeight / max(1, geometry.size.height))
-                ZStack {
-                    shape.fill(.regularMaterial)
-                        .mask(LinearGradient(
-                            stops: [
-                                .init(color: .black.opacity(0.30), location: 0),
-                                .init(color: .black.opacity(0.52), location: fadeStart),
-                                .init(color: .clear, location: 1)
-                            ],
-                            startPoint: .top, endPoint: .bottom
-                        ))
-                    shape.fill(LinearGradient(
-                        stops: [
-                            .init(color: .black.opacity(hasDarkTop ? 0.97 : 0.86), location: 0),
-                            .init(color: .black.opacity(0.77), location: fadeStart * 0.44),
-                            .init(color: .black.opacity(0.61), location: fadeStart),
-                            .init(color: .clear, location: 1)
-                        ],
-                        startPoint: .top, endPoint: .bottom
-                    ))
-                }
+        shape.fill(LinearGradient(colors: [.black, NotchPalette.surface], startPoint: .top, endPoint: .bottom))
+            .overlay {
+                // Fades in from the top, where the panel meets the physical cutout.
+                shape.stroke(LinearGradient(colors: [.clear, .white.opacity(contrast == .increased ? 0.6 : 0.16)],
+                                            startPoint: .top, endPoint: .bottom), lineWidth: 1)
             }
-        }
-        .allowsHitTesting(false)
-        .accessibilityHidden(true)
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
     }
 }
 
@@ -66,6 +44,7 @@ struct NotchControlGlass: View {
 
 struct NotchLauncher: View {
     @EnvironmentObject private var battery: BatteryMonitor
+    @EnvironmentObject private var appState: AppState
     let layout: NotchLayout
     let controls: NotchSystemControls
     let playback: NotchPlayback
@@ -86,7 +65,10 @@ struct NotchLauncher: View {
                     .frame(height: stripHeight)
 
                 if showPlayback {
-                    NotchPlaybackStrip(playback: playback, onOpenDashboard: onToggle)
+                    NowPlayingView(playback: playback, onOpenDashboard: onToggle)
+                        .padding(.horizontal, 15)
+                        .padding(.top, 7)
+                        .padding(.bottom, NotchPalette.bottomInset)
                         .frame(height: NotchLayout.playbackHeight)
                         .frame(height: visiblePlayback, alignment: .top)
                         .clipped()
@@ -97,15 +79,14 @@ struct NotchLauncher: View {
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
             .background {
-                NotchPanelMaterial(shape: RoundedRectangle(cornerRadius: 26, style: .continuous),
-                                   hasDarkTop: true)
+                NotchPanelMaterial(shape: RoundedRectangle(cornerRadius: 26, style: .continuous))
                     .opacity(progress)
             }
             .task(id: progress >= 0.8) {
                 guard progress >= 0.8 else { return }
                 while !Task.isCancelled {
                     controls.refresh(displayID: layout.displayID)
-                    if !controls.isDashboardOpen { playback.refresh() }
+                    playback.refresh()
                     do { try await Task.sleep(for: .milliseconds(400)) } catch { return }
                 }
             }
@@ -126,11 +107,12 @@ struct NotchLauncher: View {
                 Color.clear
                     .frame(width: layout.notchWidth)
                     .frame(maxHeight: .infinity)
+                    .overlay(alignment: .bottom) { statusLight }
                     .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
             .accessibilityLabel(controls.isDashboardOpen ? Text("Collapse MacGiver") : Text("Open MacGiver"))
-            .accessibilityValue(battery.reading.percent == nil ? Text("") : Text("Battery: \(battery.reading.percentText)"))
+            .accessibilityValue(Text(verbatim: accessibilityStatus))
 
             wingControl(width: wing, fullWidth: fullWing, isLeft: false) {
                 levelSlider("Screen Brightness", symbol: "sun.max", value: controls.brightness, tint: .white) {
@@ -141,8 +123,27 @@ struct NotchLauncher: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 
+    /// The cutout hides everything but the lip below it, so the state is one small light.
+    @ViewBuilder
+    private var statusLight: some View {
+        if appState.status != .idle {
+            Capsule()
+                .fill(appState.status == .locked ? .red : .orange)
+                .frame(width: 26, height: 3)
+                .padding(.bottom, 1.5)
+        }
+    }
+
+    private var accessibilityStatus: String {
+        var parts: [String] = []
+        if battery.reading.percent != nil { parts.append(String(localized: "Battery: \(battery.reading.percentText)")) }
+        if appState.keyboardLockEnabled { parts.append(String(localized: "Keyboard locked")) }
+        if appState.keepAwakeEnabled { parts.append(String(localized: "Keep Awake is on")) }
+        return parts.joined(separator: ", ")
+    }
+
     private func levelSlider(_ title: LocalizedStringKey, symbol: String, value: Double?, tint: Color,
-                             set: @escaping (Double) -> Void) -> some View {
+                             set: @escaping @MainActor @Sendable (Double) -> Void) -> some View {
         HStack(spacing: 6) {
             Image(systemName: symbol)
                 .font(.system(size: 12, weight: .medium))
@@ -178,9 +179,11 @@ struct NotchLauncher: View {
     }
 }
 
-private struct NotchPlaybackStrip: View {
+/// Shared by the hover preview and the dashboard, which keyboard and
+/// VoiceOver users can reach without a pointer.
+struct NowPlayingView: View {
     let playback: NotchPlayback
-    let onOpenDashboard: () -> Void
+    var onOpenDashboard: (() -> Void)?
     @State private var dragPosition: Double?
     @State private var dragIdentity: String?
     @State private var showsSources = false
@@ -222,15 +225,14 @@ private struct NotchPlaybackStrip: View {
                 .padding(3)
                 .background { NotchControlGlass() }
                 .disabled(playback.isSending)
-                NotchIconButton(title: "Open MacGiver", symbol: "square.grid.2x2", action: onOpenDashboard)
-                    .background { NotchControlGlass() }
+                if let onOpenDashboard {
+                    NotchIconButton(title: "Open MacGiver", symbol: "square.grid.2x2", action: onOpenDashboard)
+                        .background { NotchControlGlass() }
+                }
             }
             if showsSources { sourcePicker }
             else { timeline }
         }
-        .padding(.horizontal, 15)
-        .padding(.top, 7)
-        .padding(.bottom, NotchPalette.fadeHeight)
         .onChange(of: playback.details?.identity) {
             dragIdentity = nil
             dragPosition = nil
@@ -434,92 +436,6 @@ struct NotchDashboardShape: Shape {
     }
 }
 
-struct NotchMetrics: View {
-    @EnvironmentObject private var battery: BatteryMonitor
-    @EnvironmentObject private var storage: StorageMonitor
-    let onBattery: () -> Void
-    let onStorage: () -> Void
-
-    var body: some View {
-        HStack(spacing: 4) {
-            metric("Battery", value: battery.reading.percentText, detail: battery.reading.state.localizedTitle,
-                   symbol: "battery.75percent", tint: NotchPalette.battery, action: onBattery)
-            Divider().frame(height: 44).accessibilityHidden(true)
-            metric("Free space", value: storage.reading.freeText,
-                   detail: storage.reading.usedPercent == nil
-                       ? String(localized: "Storage unavailable")
-                       : String(localized: "\(storage.reading.usedPercentText) used",
-                                comment: "Used disk percentage in the compact storage tile."),
-                   symbol: "internaldrive.fill", tint: NotchPalette.storage, action: onStorage)
-        }
-        .padding(4)
-        .background(.white.opacity(0.045), in: RoundedRectangle(cornerRadius: 14))
-    }
-
-    private func metric(_ title: LocalizedStringKey, value: String, detail: String, symbol: String,
-                        tint: Color, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            VStack(alignment: .leading, spacing: 4) {
-                HStack(spacing: 7) {
-                    Image(systemName: symbol)
-                        .foregroundStyle(tint)
-                        .accessibilityHidden(true)
-                    Text(title)
-                        .font(.subheadline.weight(.medium))
-                        .foregroundStyle(.secondary)
-                    Spacer(minLength: 4)
-                    Image(systemName: "chevron.right")
-                        .font(.system(size: 9, weight: .semibold))
-                        .foregroundStyle(.secondary)
-                        .accessibilityHidden(true)
-                }
-                Text(value)
-                    .font(.system(size: 23, weight: .semibold))
-                    .monospacedDigit()
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.7)
-                Text(detail)
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-                    .lineLimit(1)
-            }
-            .padding(12)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(NotchButtonStyle(tint: tint))
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text(title))
-        .accessibilityValue(Text(verbatim: "\(value), \(detail)"))
-    }
-}
-
-struct NotchToolButton: View {
-    let title: LocalizedStringKey
-    let symbol: String
-    let action: () -> Void
-
-    var body: some View {
-        Button(action: action) {
-            VStack(spacing: 6) {
-                Image(systemName: symbol)
-                    .font(.system(size: 15, weight: .medium))
-                    .foregroundStyle(NotchPalette.accent)
-                    .accessibilityHidden(true)
-                Text(title)
-                    .font(.caption.weight(.medium))
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.8)
-                    .multilineTextAlignment(.center)
-            }
-            .padding(6)
-            .frame(maxWidth: .infinity, minHeight: 47)
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(NotchButtonStyle(tint: NotchPalette.accent))
-    }
-}
-
 private struct NotchButtonStyle: ButtonStyle {
     let tint: Color
 
@@ -541,7 +457,7 @@ private struct NotchButtonStyle: ButtonStyle {
     }
 }
 
-struct NotchIconButton: View {
+private struct NotchIconButton: View {
     let title: LocalizedStringKey
     let symbol: String
     let action: () -> Void
