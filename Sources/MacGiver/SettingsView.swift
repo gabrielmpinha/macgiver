@@ -40,7 +40,7 @@ struct GeneralSettings: View {
     var body: some View {
         Form {
             Section {
-                Toggle("Open MacGiver at login", isOn: Binding(get: { loginItem.isEnabled }, set: loginItem.setEnabled))
+                Toggle("Open MacGiver at login", isOn: Binding(get: { loginItem.isEnabled }, set: { loginItem.setEnabled($0) }))
                 if loginItem.needsApproval {
                     LabeledContent("Allow MacGiver in Login Items to finish.") {
                         Button("Open System Settings", action: loginItem.openSettings)

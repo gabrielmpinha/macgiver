@@ -231,7 +231,7 @@ private struct SettingsContent: View {
         switch pane {
         case .general:
             GeneralSettings(
-                placement: Binding(get: { presentation.placement }, set: presentation.setPlacement),
+                placement: Binding(get: { presentation.placement }, set: { presentation.setPlacement($0) }),
                 hasNotch: presentation.hasNotch
             )
         case .shortcuts: ShortcutSettings()

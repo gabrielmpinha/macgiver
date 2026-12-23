@@ -2,6 +2,11 @@
 
 This file records documented changes from its introduction onward; it does not reconstruct earlier release history.
 
+## 2026-12-23 — Build with Xcode 26.6
+
+- Fixed a build failure with Xcode 26.6, which the GitHub runners use: its Swift compiler crashes when a binding receives a function directly, so those bindings now use closures.
+- Verification: all tests passed locally in the three languages with Xcode 27.3.
+
 ## 2026-12-23 — Version 0.2.0
 
 - Set the app version to 0.2.0 for the release with notch mode and the redesigned app.

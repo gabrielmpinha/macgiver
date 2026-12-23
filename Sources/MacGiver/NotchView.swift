@@ -149,7 +149,7 @@ struct NotchLauncher: View {
                 .font(.system(size: 12, weight: .medium))
                 .foregroundStyle(value == nil ? .secondary : .primary)
                 .accessibilityHidden(true)
-            Slider(value: Binding(get: { value ?? 0 }, set: set), in: 0...1) {
+            Slider(value: Binding(get: { value ?? 0 }, set: { set($0) }), in: 0...1) {
                 Text(title)
             }
             .labelsHidden()

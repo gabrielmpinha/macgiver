@@ -17,7 +17,7 @@ private struct MacGiverMenu: Scene {
     var body: some Scene {
         MenuBarExtra(isInserted: Binding(
             get: { presentation.menuBarInserted },
-            set: presentation.menuBarInsertionChanged
+            set: { presentation.menuBarInsertionChanged($0) }
         )) {
             presentation.withUtilities(MenuBarView(
                 router: presentation.menuBarRouter, onOpenSettings: presentation.openSettings

@@ -274,7 +274,7 @@ struct MenuBarView: View {
 
     private func tile(_ title: LocalizedStringKey, hint: LocalizedStringKey, symbol: String, isOn: Bool,
                       state: String? = nil, set: @escaping @MainActor @Sendable (Bool) -> Void) -> some View {
-        Toggle(title, isOn: Binding(get: { isOn }, set: set))
+        Toggle(title, isOn: Binding(get: { isOn }, set: { set($0) }))
             .toggleStyle(ControlTileToggleStyle(
                 title: title, state: state ?? (isOn ? String(localized: "On") : String(localized: "Off")), symbol: symbol
             ))
