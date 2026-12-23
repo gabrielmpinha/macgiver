@@ -2,6 +2,12 @@
 
 This file records documented changes from its introduction onward; it does not reconstruct earlier release history.
 
+## 2026-12-23 — Run CI on Intel runners
+
+- CI and releases use `macos-26-intel`, because jobs on `macos-latest` were cancelled after 15 minutes without a machine. Both have Xcode 26.6.
+- Releases check that the app contains both Apple silicon and Intel code.
+- Verification: the architecture check passed on a local Release build.
+
 ## 2026-12-23 — Build with Xcode 26.6
 
 - Fixed a build failure with Xcode 26.6, which the GitHub runners use: its Swift compiler crashes when a binding receives a function directly, so those bindings now use closures. Also declared a closure result type that it could not infer.

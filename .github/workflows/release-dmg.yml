@@ -10,7 +10,8 @@ permissions:
 
 jobs:
   release:
-    runs-on: macos-latest
+    # Same Xcode as macos-latest, without the queue for Apple silicon runners.
+    runs-on: macos-26-intel
 
     steps:
       - name: Check out source
@@ -66,6 +67,11 @@ jobs:
             CODE_SIGNING_ALLOWED=NO \
             CODE_SIGNING_REQUIRED=NO \
             CODE_SIGN_IDENTITY=""
+
+      - name: Check that the app runs on Apple silicon and Intel
+        run: |
+          lipo "$RUNNER_TEMP/MacGiverReleaseDerivedData/Build/Products/Release/MacGiver.app/Contents/MacOS/MacGiver" \
+            -verify_arch arm64 x86_64
 
       - name: Create DMG
         run: |
