@@ -50,7 +50,12 @@ enum StorageHardware {
     static func read() -> StorageReading {
         let attributes = try? FileManager.default.attributesOfFileSystem(forPath: "/")
         let totalBytes = (attributes?[.systemSize] as? NSNumber)?.int64Value
-        let freeBytes = (attributes?[.systemFreeSize] as? NSNumber)?.int64Value
+        // Finder counts purgeable files as available; the raw free size does not.
+        let available = try? URL(fileURLWithPath: "/")
+            .resourceValues(forKeys: [.volumeAvailableCapacityForImportantUsageKey])
+            .volumeAvailableCapacityForImportantUsage
+        let freeBytes = available.flatMap { $0 > 0 ? $0 : nil }
+            ?? (attributes?[.systemFreeSize] as? NSNumber)?.int64Value
         return .decode(totalBytes: totalBytes, freeBytes: freeBytes)
     }
 }
@@ -66,6 +71,8 @@ struct StorageHistory {
     private(set) var samples: [StorageSample] = []
     private var breakBeforeNextSample = false
     static let retention: TimeInterval = 6 * 60 * 60
+    /// Twice the background sampling interval, so a late sample is not a gap.
+    static let maximumGap: TimeInterval = 130
 
     mutating func startNewSegment() { breakBeforeNextSample = true }
 
@@ -78,22 +85,15 @@ struct StorageHistory {
         if samples.count > 4_321 { samples.removeFirst(samples.count - 4_321) }
     }
 
-    struct Point: Identifiable {
-        var id: Date { date }
-        let date: Date
-        let value: Double
-        let segment: Int
-    }
-
-    func points(since: Date) -> [Point] {
+    func points(since: Date) -> [HistoryPoint] {
         var segment = 0
         var previous: StorageSample?
         return samples.filter { $0.date >= since }.compactMap { sample in
             defer { previous = sample }
             if sample.startsSegment { segment += 1 }
-            if let previous, sample.date.timeIntervalSince(previous.date) > 20 { segment += 1 }
+            if let previous, sample.date.timeIntervalSince(previous.date) > Self.maximumGap { segment += 1 }
             guard let value = sample.usedPercent else { segment += 1; return nil }
-            return Point(date: sample.date, value: value, segment: segment)
+            return HistoryPoint(date: sample.date, value: value, segment: segment)
         }
     }
 }

@@ -5,7 +5,7 @@ import SwiftUI
 import Vision
 
 @MainActor
-final class TextExtractorController {
+final class TextExtractorController: NSObject, NSWindowDelegate {
     private var selectionPanel: TextSelectionPanel?
     private var resultPanel: NSPanel?
     private var extractionTask: Task<Void, Never>?
@@ -32,7 +32,8 @@ final class TextExtractorController {
             case .success(let image):
                 self?.beginSelection(image: image, screen: screen)
             case .failure(let error):
-                self?.showMessage(ScreenCapture.failure(for: error).localizedDescription)
+                let failure = ScreenCapture.failure(for: error)
+                self?.showMessage(failure.localizedDescription, needsPermission: failure == .permissionDenied)
             }
         })
     }
@@ -109,21 +110,25 @@ final class TextExtractorController {
         )
     }
 
-    private func showMessage(_ message: String) {
+    private func showMessage(_ message: String, needsPermission: Bool = false) {
         presentResult(
             title: String(localized: "Text Extractor"),
             text: nil,
             message: message,
-            isProcessing: false
+            isProcessing: false,
+            needsPermission: needsPermission
         )
     }
 
-    private func presentResult(title: String, text: String?, message: String?, isProcessing: Bool) {
+    private func presentResult(title: String, text: String?, message: String?, isProcessing: Bool,
+                               needsPermission: Bool = false) {
         let content = TextExtractorResultView(
             text: text,
             message: message,
             isProcessing: isProcessing,
-            onCopy: { [weak self] in self?.copy(text) }
+            needsPermission: needsPermission,
+            onCopy: { [weak self] in self?.copy(text) },
+            onCaptureAgain: { [weak self] in self?.begin() }
         )
         let host = NSHostingView(rootView: content)
         let panel = resultPanel ?? makeResultPanel()
@@ -147,6 +152,7 @@ final class TextExtractorController {
             backing: .buffered,
             defer: false
         )
+        panel.delegate = self
         panel.isFloatingPanel = true
         panel.level = .floating
         panel.hidesOnDeactivate = false
@@ -154,6 +160,12 @@ final class TextExtractorController {
         panel.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary]
         panel.minSize = TextExtractorResultView.contentSize(hasText: false)
         return panel
+    }
+
+    /// Closing the window while it says "Extracting" means the text is no longer wanted.
+    func windowWillClose(_ notification: Notification) {
+        extractionTask?.cancel()
+        extractionTask = nil
     }
 
     private func copy(_ text: String?) {
@@ -171,7 +183,9 @@ struct TextExtractorResultView: View {
     let text: String?
     let message: String?
     let isProcessing: Bool
+    var needsPermission = false
     let onCopy: () -> Void
+    var onCaptureAgain: () -> Void = {}
 
     @State private var didCopy = false
 
@@ -180,67 +194,69 @@ struct TextExtractorResultView: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 14) {
-            HStack(spacing: 9) {
-                Image(systemName: isProcessing ? "text.viewfinder" : text == nil ? "exclamationmark.triangle" : "doc.text.magnifyingglass")
-                    .font(.system(size: 17, weight: .semibold))
-                    .foregroundStyle(isProcessing ? MacGiverPalette.accent : text == nil ? MacGiverPalette.warm : MacGiverPalette.accent)
-                Text(text == nil ? "Text Extractor" : "Extracted Text")
-                    .font(.headline)
-                Spacer()
-            }
-
-            if let text {
-                ScrollView {
-                    Text(text)
-                        .font(.system(.body, design: .monospaced))
-                        .textSelection(.enabled)
-                        .frame(maxWidth: .infinity, alignment: .topLeading)
-                        .padding(12)
-                }
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
-                .background(.quaternary, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
-                .overlay {
-                    RoundedRectangle(cornerRadius: 10, style: .continuous)
-                        .strokeBorder(.primary.opacity(0.08))
-                }
-
-                HStack {
-                    Text("Select text or copy everything below.")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                    Spacer()
-                    Button(didCopy ? "Copied" : "Copy All", action: copyAll)
-                        .buttonStyle(.borderedProminent)
-                        .keyboardShortcut("c", modifiers: [.command, .shift])
-                }
-            } else if isProcessing {
-                Spacer(minLength: 0)
-                HStack(spacing: 10) {
-                    ProgressView()
-                        .controlSize(.small)
-                    Text(message ?? "Extracting text…")
-                        .foregroundStyle(.secondary)
-                }
-                Spacer(minLength: 0)
-            } else {
-                Text(message ?? "Could not extract text.")
-                    .foregroundStyle(.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
-                Spacer(minLength: 0)
-            }
+        Group {
+            if let text { result(text) } else { status }
         }
-        .padding(20)
-        .frame(
-            width: Self.contentSize(hasText: text != nil).width,
-            height: Self.contentSize(hasText: text != nil).height,
-            alignment: .topLeading
-        )
+        .padding(16)
+        .frame(minWidth: Self.contentSize(hasText: text != nil).width, maxWidth: .infinity,
+               minHeight: Self.contentSize(hasText: text != nil).height, maxHeight: .infinity)
+        .task(id: didCopy) {
+            guard didCopy else { return }
+            do { try await Task.sleep(for: .seconds(1.5)) } catch { return }
+            didCopy = false
+        }
     }
 
-    private func copyAll() {
-        onCopy()
-        didCopy = true
+    private func result(_ text: String) -> some View {
+        VStack(spacing: 12) {
+            ScrollView {
+                Text(text)
+                    .font(.body)
+                    .textSelection(.enabled)
+                    .frame(maxWidth: .infinity, alignment: .topLeading)
+                    .padding(12)
+            }
+            .background(.quaternary.opacity(0.5), in: RoundedRectangle(cornerRadius: Metrics.tileRadius, style: .continuous))
+
+            HStack {
+                Button("Capture Again", action: onCaptureAgain)
+                Spacer()
+                Button {
+                    onCopy()
+                    didCopy = true
+                } label: {
+                    Label(didCopy ? "Copied" : "Copy All", systemImage: didCopy ? "checkmark" : "doc.on.doc")
+                }
+                .buttonStyle(.borderedProminent)
+                .keyboardShortcut("c", modifiers: [.command, .shift])
+            }
+        }
+    }
+
+    private var status: some View {
+        VStack(spacing: 14) {
+            if isProcessing {
+                ProgressView()
+            } else {
+                Image(systemName: needsPermission ? "lock.shield" : "text.viewfinder")
+                    .font(.largeTitle)
+                    .foregroundStyle(.secondary)
+                    .accessibilityHidden(true)
+            }
+            Text(message ?? String(localized: "Could not extract text."))
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+            if !isProcessing {
+                HStack {
+                    if needsPermission {
+                        Button("Open System Settings") { MacPermission.screenRecording.openSettings() }
+                    }
+                    Button("Capture Again", action: onCaptureAgain)
+                        .buttonStyle(.borderedProminent)
+                }
+            }
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 }
 
@@ -258,6 +274,9 @@ private final class TextSelectionPanel: NSPanel {
 
         let view = TextSelectionView(frame: NSRect(origin: .zero, size: frame.size))
         view.autoresizingMask = [.width, .height]
+        view.setAccessibilityElement(true)
+        view.setAccessibilityRole(.group)
+        view.setAccessibilityLabel(String(localized: "Drag to select text · Esc or right-click to cancel"))
         view.onSelection = { [weak self] selection in
             self?.onSelection?(selection)
         }
@@ -291,13 +310,14 @@ private final class TextSelectionView: NSView {
     override func draw(_ dirtyRect: NSRect) {
         super.draw(dirtyRect)
 
+        // Leave the selection at full brightness so its text stays readable.
+        let dimming = NSBezierPath(rect: bounds)
+        if let selectionRect { dimming.appendRect(selectionRect) }
+        dimming.windingRule = .evenOdd
         NSColor.black.withAlphaComponent(0.42).setFill()
-        bounds.fill()
+        dimming.fill()
 
         if let selection = selectionRect {
-            NSColor.systemBlue.withAlphaComponent(0.18).setFill()
-            selection.fill()
-
             NSColor.white.withAlphaComponent(0.94).setStroke()
             let border = NSBezierPath(roundedRect: selection, xRadius: 4, yRadius: 4)
             border.lineWidth = 2
@@ -312,6 +332,15 @@ private final class TextSelectionView: NSView {
         startPoint = point
         currentPoint = point
         needsDisplay = true
+    }
+
+    /// Works even while Lock Keyboard discards the Escape key.
+    override func rightMouseDown(with event: NSEvent) {
+        onCancel?()
+    }
+
+    override func resetCursorRects() {
+        addCursorRect(bounds, cursor: .crosshair)
     }
 
     override func mouseDragged(with event: NSEvent) {
@@ -350,7 +379,7 @@ private final class TextSelectionView: NSView {
     }
 
     private func drawInstruction() {
-        let message = String(localized: "Drag to highlight an area · Esc to cancel")
+        let message = String(localized: "Drag to select text · Esc or right-click to cancel")
         let attributes: [NSAttributedString.Key: Any] = [
             .font: NSFont.systemFont(ofSize: 13, weight: .medium),
             .foregroundColor: NSColor.white
@@ -358,7 +387,7 @@ private final class TextSelectionView: NSView {
         let textSize = (message as NSString).size(withAttributes: attributes)
         let pillRect = CGRect(
             x: bounds.midX - textSize.width / 2 - 16,
-            y: bounds.midY - textSize.height / 2 - 9,
+            y: bounds.maxY - textSize.height - 98,
             width: textSize.width + 32,
             height: textSize.height + 18
         )
@@ -442,7 +471,9 @@ enum ScreenCapture {
         guard let display = content.displays.first(where: { $0.displayID == displayID }) else {
             throw Failure.unavailable
         }
-        let filter = SCContentFilter(display: display, excludingWindows: [])
+        // The panel that started the capture may still be closing.
+        let ownApplication = content.applications.filter { $0.processID == ProcessInfo.processInfo.processIdentifier }
+        let filter = SCContentFilter(display: display, excludingApplications: ownApplication, exceptingWindows: [])
         let configuration = SCStreamConfiguration()
         configuration.width = Int((filter.contentRect.width * CGFloat(filter.pointPixelScale)).rounded())
         configuration.height = Int((filter.contentRect.height * CGFloat(filter.pointPixelScale)).rounded())
@@ -500,6 +531,10 @@ enum TextRecognitionService {
                     let request = VNRecognizeTextRequest()
                     request.recognitionLevel = .accurate
                     request.usesLanguageCorrection = true
+                    request.automaticallyDetectsLanguage = true
+                    request.recognitionLanguages = preferredLanguages(
+                        supported: (try? request.supportedRecognitionLanguages()) ?? []
+                    )
 
                     let handler = VNImageRequestHandler(cgImage: image, options: [:])
                     try handler.perform([request])
@@ -519,6 +554,18 @@ enum TextRecognitionService {
                 }
             }
         }
+    }
+
+    /// Vision reads only English by default, which drops accents.
+    static func preferredLanguages(_ preferences: [String] = Locale.preferredLanguages, supported: [String]) -> [String] {
+        var languages: [String] = []
+        for preference in preferences + ["en-US"] {
+            let code = Locale(identifier: preference).language.languageCode?.identifier
+            let match = supported.first { $0 == preference }
+                ?? supported.first { Locale(identifier: $0).language.languageCode?.identifier == code }
+            if let match, !languages.contains(match) { languages.append(match) }
+        }
+        return languages
     }
 
     static func normalizedText(_ lines: [String]) -> String? {

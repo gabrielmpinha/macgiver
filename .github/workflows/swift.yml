@@ -8,34 +8,31 @@ on:
   pull_request:
     branches: [ "main" ]
 
+permissions:
+  contents: read
+
+concurrency:
+  group: swift-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   build:
 
-    runs-on: macos-latest
+    # Same Xcode as macos-latest, without the queue for Apple silicon runners.
+    runs-on: macos-26-intel
+    timeout-minutes: 20
 
     steps:
     - uses: actions/checkout@v4
-    - name: Build
+    - name: Build for testing
       run: |
         xcodebuild \
           -project MacGiver.xcodeproj \
           -scheme MacGiver \
           -configuration Debug \
           -destination 'platform=macOS' \
-          -derivedDataPath "$RUNNER_TEMP/MacGiverBuildDerivedData" \
-          build \
-          CODE_SIGNING_ALLOWED=NO \
-          CODE_SIGNING_REQUIRED=NO \
-          CODE_SIGN_IDENTITY=""
-    - name: Run tests
-      run: |
-        xcodebuild \
-          -project MacGiver.xcodeproj \
-          -scheme MacGiver \
-          -configuration Debug \
-          -destination 'platform=macOS' \
-          -derivedDataPath "$RUNNER_TEMP/MacGiverTestsDerivedData" \
-          test \
-          CODE_SIGNING_ALLOWED=NO \
-          CODE_SIGNING_REQUIRED=NO \
-          CODE_SIGN_IDENTITY=""
+          -derivedDataPath "$RUNNER_TEMP/DerivedData" \
+          build-for-testing \
+          CODE_SIGNING_ALLOWED=NO
+    - name: Test in English, Portuguese, and Spanish
+      run: bash scripts/test-languages.sh "$RUNNER_TEMP/DerivedData"

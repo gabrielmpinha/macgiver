@@ -1,6 +1,181 @@
 {
   "sourceLanguage": "en",
   "strings": {
+    "Load packages": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Load packages" } },
+        "pt": { "stringUnit": { "state": "translated", "value": "Carregar pacotes" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Cargar paquetes" } }
+      }
+    },
+    "Show MacGiver in": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Show MacGiver in" } },
+        "pt": { "stringUnit": { "state": "translated", "value": "Mostrar MacGiver em" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Mostrar MacGiver en" } }
+      }
+    },
+    "Menu Bar": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Menu Bar" } },
+        "pt": { "stringUnit": { "state": "translated", "value": "Barra de menus" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Barra de menús" } }
+      }
+    },
+    "Notch": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Notch" } },
+        "pt": { "stringUnit": { "state": "translated", "value": "Notch" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Notch" } }
+      }
+    },
+    "Notch mode uses the menu bar when a display with a camera notch is unavailable.": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Notch mode uses the menu bar when a display with a camera notch is unavailable." } },
+        "pt": { "stringUnit": { "state": "translated", "value": "O modo Notch usa a barra de menus quando não há uma tela com recorte para a câmera." } },
+        "es": { "stringUnit": { "state": "translated", "value": "El modo Notch usa la barra de menús cuando no hay una pantalla con recorte para la cámara." } }
+      }
+    },
+    "Open MacGiver": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Open MacGiver" } },
+        "pt": { "stringUnit": { "state": "translated", "value": "Abrir MacGiver" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Abrir MacGiver" } }
+      }
+    },
+    "Collapse MacGiver": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Collapse MacGiver" } },
+        "pt": { "stringUnit": { "state": "translated", "value": "Recolher MacGiver" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Contraer MacGiver" } }
+      }
+    },
+    "Battery: %@": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Battery: %@" } },
+        "pt": { "stringUnit": { "state": "translated", "value": "Bateria: %@" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Batería: %@" } }
+      }
+    },
+    "Now Playing": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Now Playing" } },
+        "pt": { "stringUnit": { "state": "translated", "value": "Reproduzindo agora" } },
+        "es": { "stringUnit": { "state": "translated", "value": "En reproducción" } }
+      }
+    },
+    "Automatic": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Automatic" } },
+        "pt": { "stringUnit": { "state": "translated", "value": "Automático" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Automático" } }
+      }
+    },
+    "System Media": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "System Media" } },
+        "pt": { "stringUnit": { "state": "translated", "value": "Mídia do sistema" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Contenido del sistema" } }
+      }
+    },
+    "Media source": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Media source" } },
+        "pt": { "stringUnit": { "state": "translated", "value": "Fonte de mídia" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Fuente multimedia" } }
+      }
+    },
+    "Playback position": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Playback position" } },
+        "pt": { "stringUnit": { "state": "translated", "value": "Posição da reprodução" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Posición de reproducción" } }
+      }
+    },
+    "Connect for artwork and progress": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Connect for artwork and progress" } },
+        "pt": { "stringUnit": { "state": "translated", "value": "Conectar para mostrar capa e progresso" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Conectar para mostrar portada y progreso" } }
+      }
+    },
+    "In Safari, enable Allow JavaScript from Apple Events.": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "In Safari, enable Allow JavaScript from Apple Events." } },
+        "pt": { "stringUnit": { "state": "translated", "value": "No Safari, permita JavaScript de Eventos da Apple." } },
+        "es": { "stringUnit": { "state": "translated", "value": "En Safari, permite JavaScript de eventos de Apple." } }
+      }
+    },
+    "Choose a media source for artwork and progress.": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Choose a media source for artwork and progress." } },
+        "pt": { "stringUnit": { "state": "translated", "value": "Escolha a fonte de mídia para ver capa e progresso." } },
+        "es": { "stringUnit": { "state": "translated", "value": "Elige la fuente multimedia para ver la portada y el progreso." } }
+      }
+    },
+    "No playback timeline is available.": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "No playback timeline is available." } },
+        "pt": { "stringUnit": { "state": "translated", "value": "A linha do tempo não está disponível." } },
+        "es": { "stringUnit": { "state": "translated", "value": "La línea de tiempo no está disponible." } }
+      }
+    },
+    "Allow media control in Privacy & Security → Automation.": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Allow media control in Privacy & Security → Automation." } },
+        "pt": { "stringUnit": { "state": "translated", "value": "Permita o controle de mídia em Privacidade e Segurança → Automação." } },
+        "es": { "stringUnit": { "state": "translated", "value": "Permite el control multimedia en Privacidad y seguridad → Automatización." } }
+      }
+    },
+    "Allow media keys in Privacy & Security → Accessibility.": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Allow media keys in Privacy & Security → Accessibility." } },
+        "pt": { "stringUnit": { "state": "translated", "value": "Permita as teclas de mídia em Privacidade e Segurança → Acessibilidade." } },
+        "es": { "stringUnit": { "state": "translated", "value": "Permite las teclas multimedia en Privacidad y seguridad → Accesibilidad." } }
+      }
+    },
+    "System Volume": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "System Volume" } },
+        "pt": { "stringUnit": { "state": "translated", "value": "Volume do sistema" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Volumen del sistema" } }
+      }
+    },
+    "Screen Brightness": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Screen Brightness" } },
+        "pt": { "stringUnit": { "state": "translated", "value": "Brilho da tela" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Brillo de la pantalla" } }
+      }
+    },
+    "Previous Track": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Previous Track" } },
+        "pt": { "stringUnit": { "state": "translated", "value": "Faixa anterior" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Pista anterior" } }
+      }
+    },
+    "Play or Pause": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Play or Pause" } },
+        "pt": { "stringUnit": { "state": "translated", "value": "Reproduzir ou pausar" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Reproducir o pausar" } }
+      }
+    },
+    "Next Track": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Next Track" } },
+        "pt": { "stringUnit": { "state": "translated", "value": "Próxima faixa" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Pista siguiente" } }
+      }
+    },
+    "Playback command failed.": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Playback command failed." } },
+        "pt": { "stringUnit": { "state": "translated", "value": "Não foi possível controlar a reprodução." } },
+        "es": { "stringUnit": { "state": "translated", "value": "No se pudo controlar la reproducción." } }
+      }
+    },
     "Battery": {
       "localizations": {
         "en": { "stringUnit": { "state": "translated", "value": "Battery" } },
@@ -13,135 +188,6 @@
         "en": { "stringUnit": { "state": "translated", "value": "Storage" } },
         "pt": { "stringUnit": { "state": "translated", "value": "Armazenamento" } },
         "es": { "stringUnit": { "state": "translated", "value": "Almacenamiento" } }
-      }
-    },
-    "%@ used": {
-      "comment": "Used disk percentage in the compact storage tile.",
-      "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "%@ used" } },
-        "pt": { "stringUnit": { "state": "translated", "value": "%@ usado" } },
-        "es": { "stringUnit": { "state": "translated", "value": "%@ usado" } }
-      }
-    },
-    "—": {
-      "shouldTranslate": false
-    },
-    "%lld ON": {
-      "comment": "Compact count of enabled utilities.",
-      "localizations": {
-        "en": {
-          "variations": {
-            "plural": {
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%lld ON"
-                }
-              },
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%lld ON"
-                }
-              }
-            }
-          }
-        },
-        "pt": {
-          "variations": {
-            "plural": {
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%lld ATIVO"
-                }
-              },
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%lld ATIVOS"
-                }
-              }
-            }
-          }
-        },
-        "es": {
-          "variations": {
-            "plural": {
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%lld ACTIVA"
-                }
-              },
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%lld ACTIVAS"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "%lld utilities active": {
-      "comment": "VoiceOver count of enabled utilities.",
-      "localizations": {
-        "en": {
-          "variations": {
-            "plural": {
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%lld utility active"
-                }
-              },
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%lld utilities active"
-                }
-              }
-            }
-          }
-        },
-        "pt": {
-          "variations": {
-            "plural": {
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%lld utilitário ativo"
-                }
-              },
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%lld utilitários ativos"
-                }
-              }
-            }
-          }
-        },
-        "es": {
-          "variations": {
-            "plural": {
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%lld utilidad activa"
-                }
-              },
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%lld utilidades activas"
-                }
-              }
-            }
-          }
-        }
       }
     },
     "%lldh %lldm": {
@@ -256,116 +302,6 @@
         }
       }
     },
-    "Allow access in System Settings > Privacy & Security > Accessibility, then try again.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Allow access in System Settings > Privacy & Security > Accessibility, then try again."
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Permita o acesso em Ajustes do Sistema > Privacidade e Segurança > Acessibilidade e tente novamente."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Permite el acceso en Ajustes del Sistema > Privacidad y seguridad > Accesibilidad y vuelve a intentarlo."
-          }
-        }
-      }
-    },
-    "Back to quick controls": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Back to quick controls"
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Voltar aos controles rápidos"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Volver a los controles rápidos"
-          }
-        }
-      }
-    },
-    "Battery %@, %@, %@, %@": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Battery %@, %@, %@, %@"
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Bateria %1$@, %2$@, %3$@, %4$@"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Batería %1$@, %2$@, %3$@, %4$@"
-          }
-        }
-      }
-    },
-    "Battery %@, %@, %@. Show battery details": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Battery %@, %@, %@. Show battery details"
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Bateria %1$@, %2$@, %3$@. Mostrar detalhes da bateria"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Batería %1$@, %2$@, %3$@. Mostrar detalles de la batería"
-          }
-        }
-      }
-    },
-    "Battery details": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Battery details"
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Detalhes da bateria"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Detalles de la batería"
-          }
-        }
-      }
-    },
     "Battery power": {
       "localizations": {
         "en": {
@@ -454,50 +390,6 @@
         }
       }
     },
-    "Clean the keys without input": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Clean the keys without input"
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Limpar as teclas sem digitar"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Limpiar las teclas sin escribir"
-          }
-        }
-      }
-    },
-    "Click a row to change": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Click a row to change"
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Clique para alterar"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Haz clic para cambiar"
-          }
-        }
-      }
-    },
     "Could not confirm the keyboard brightness change. Try again.": {
       "localizations": {
         "en": {
@@ -582,28 +474,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ciclos"
-          }
-        }
-      }
-    },
-    "DETAILS": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "DETAILS"
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "DETALHES"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "DETALLES"
           }
         }
       }
@@ -828,50 +698,6 @@
         }
       }
     },
-    "LIVE": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "LIVE"
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "AO VIVO"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "EN VIVO"
-          }
-        }
-      }
-    },
-    "Live readings from this Mac": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Live readings from this Mac"
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Leituras deste Mac em tempo real"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Lecturas de este Mac en tiempo real"
-          }
-        }
-      }
-    },
     "Lock Keyboard": {
       "localizations": {
         "en": {
@@ -890,28 +716,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Bloquear teclado"
-          }
-        }
-      }
-    },
-    "Mac battery": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mac battery"
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Bateria do Mac"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Batería del Mac"
           }
         }
       }
@@ -939,7 +743,11 @@
       }
     },
     "MacGiver": {
-      "shouldTranslate": false
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "MacGiver" } },
+        "pt": { "stringUnit": { "state": "translated", "value": "MacGiver" } },
+        "es": { "stringUnit": { "state": "translated", "value": "MacGiver" } }
+      }
     },
     "No battery power flow": {
       "localizations": {
@@ -981,28 +789,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sin batería integrada"
-          }
-        }
-      }
-    },
-    "No utilities active": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "No utilities active"
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nenhum utilitário ativo"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ninguna utilidad activa"
           }
         }
       }
@@ -1073,28 +859,6 @@
         }
       }
     },
-    "Original capacity": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Original capacity"
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Capacidade original"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Capacidad original"
-          }
-        }
-      }
-    },
     "Plugged in · not charging": {
       "localizations": {
         "en": {
@@ -1135,72 +899,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Potencia positiva = descarga · negativa = carga"
-          }
-        }
-      }
-    },
-    "Prevent idle system sleep": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Prevent idle system sleep"
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Impedir repouso por inatividade"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Evitar el reposo por inactividad"
-          }
-        }
-      }
-    },
-    "QUICK CONTROLS": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "QUICK CONTROLS"
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "CONTROLES RÁPIDOS"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "CONTROLES RÁPIDOS"
-          }
-        }
-      }
-    },
-    "Quit": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Quit"
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sair"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Salir"
           }
         }
       }
@@ -1249,50 +947,6 @@
         }
       }
     },
-    "READY": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "READY"
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "PRONTO"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "LISTO"
-          }
-        }
-      }
-    },
-    "Refresh battery and history": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Refresh battery and history"
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Atualizar bateria e histórico"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Actualizar batería e historial"
-          }
-        }
-      }
-    },
     "Retry Keyboard Light": {
       "localizations": {
         "en": {
@@ -1337,72 +991,6 @@
         }
       }
     },
-    "Selected time": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Selected time"
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Horário selecionado"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Hora seleccionada"
-          }
-        }
-      }
-    },
-    "Show battery details": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Show battery details"
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mostrar detalhes da bateria"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mostrar detalles de la batería"
-          }
-        }
-      }
-    },
-    "Small utilities. Less friction.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Small utilities. Less friction."
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pequenos utilitários. Menos atrito."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pequeñas utilidades. Menos esfuerzo."
-          }
-        }
-      }
-    },
     "Status unavailable": {
       "localizations": {
         "en": {
@@ -1421,94 +1009,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Estado no disponible"
-          }
-        }
-      }
-    },
-    "Available": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Available"
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Disponível"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Disponible"
-          }
-        }
-      }
-    },
-    "Free space": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Free space"
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Espaço livre"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Espacio libre"
-          }
-        }
-      }
-    },
-    "Live storage usage on this Mac": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Live storage usage on this Mac"
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Uso do armazenamento neste Mac"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Uso del almacenamiento en este Mac"
-          }
-        }
-      }
-    },
-    "Mac storage": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mac storage"
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Armazenamento do Mac"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Almacenamiento del Mac"
           }
         }
       }
@@ -1535,138 +1035,6 @@
         }
       }
     },
-    "Refresh storage and history": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Refresh storage and history"
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Atualizar armazenamento e histórico"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Actualizar almacenamiento e historial"
-          }
-        }
-      }
-    },
-    "Show storage details": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Show storage details"
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mostrar detalhes do armazenamento"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mostrar detalles del almacenamiento"
-          }
-        }
-      }
-    },
-    "Startup disk": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Startup disk"
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Disco de inicialização"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Disco de arranque"
-          }
-        }
-      }
-    },
-    "Storage %@ used, %@ available": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Storage %@ used, %@ available"
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Armazenamento: %1$@ usado, %2$@ disponível"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Almacenamiento: %1$@ usado, %2$@ disponible"
-          }
-        }
-      }
-    },
-    "Storage %@ used, %@ available. Show storage details": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Storage %@ used, %@ available. Show storage details"
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Armazenamento: %1$@ usado, %2$@ disponível. Mostrar detalhes do armazenamento"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Almacenamiento: %1$@ usado, %2$@ disponible. Mostrar detalles del almacenamiento"
-          }
-        }
-      }
-    },
-    "Storage details": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Storage details"
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Detalhes do armazenamento"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Detalles del almacenamiento"
-          }
-        }
-      }
-    },
     "Storage history": {
       "localizations": {
         "en": {
@@ -1685,28 +1053,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Historial del almacenamiento"
-          }
-        }
-      }
-    },
-    "Storage range": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Storage range"
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Intervalo do armazenamento"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Rango del almacenamiento"
           }
         }
       }
@@ -1755,28 +1101,6 @@
         }
       }
     },
-    "Total": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Total"
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Total"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Total"
-          }
-        }
-      }
-    },
     "Total capacity": {
       "localizations": {
         "en": {
@@ -1795,28 +1119,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Capacidad total"
-          }
-        }
-      }
-    },
-    "Usage": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Usage"
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Uso"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Uso"
           }
         }
       }
@@ -1865,28 +1167,6 @@
         }
       }
     },
-    "Waiting for storage readings…": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Waiting for storage readings…"
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Aguardando leituras do armazenamento…"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Esperando lecturas del almacenamiento…"
-          }
-        }
-      }
-    },
     "Time": {
       "localizations": {
         "en": {
@@ -1927,50 +1207,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Tiempo restante"
-          }
-        }
-      }
-    },
-    "Toggle the built-in backlight": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Toggle the built-in backlight"
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ligar ou desligar a iluminação"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Activar o desactivar la iluminación"
-          }
-        }
-      }
-    },
-    "Total battery cycles": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Total battery cycles"
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Total de ciclos da bateria"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ciclos totales de la batería"
           }
         }
       }
@@ -2063,99 +1299,6 @@
         }
       }
     },
-    "Waiting for battery readings…": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Waiting for battery readings…"
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Aguardando leituras da bateria…"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Esperando lecturas de la batería…"
-          }
-        }
-      }
-    },
-    "Waiting for power readings…": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Waiting for power readings…"
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Aguardando leituras de potência…"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Esperando lecturas de potencia…"
-          }
-        }
-      }
-    },
-    "Adjust independently": {
-      "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Adjust independently" } },
-        "pt": { "stringUnit": { "state": "translated", "value": "Ajuste individual" } },
-        "es": { "stringUnit": { "state": "translated", "value": "Ajuste individual" } }
-      }
-    },
-    "Changes the selected output device.": {
-      "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Changes the selected output device." } },
-        "pt": { "stringUnit": { "state": "translated", "value": "Altera o dispositivo de saída selecionado." } },
-        "es": { "stringUnit": { "state": "translated", "value": "Cambia el dispositivo de salida seleccionado." } }
-      }
-    },
-    "Connect an audio output and refresh the mixer.": {
-      "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Connect an audio output and refresh the mixer." } },
-        "pt": { "stringUnit": { "state": "translated", "value": "Conecte uma saída de áudio e atualize o mixer." } },
-        "es": { "stringUnit": { "state": "translated", "value": "Conecta una salida de audio y actualiza el mezclador." } }
-      }
-    },
-    "Controls the output volume exposed by macOS. App-by-app volume requires a third-party audio driver.": {
-      "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Controls the output volume exposed by macOS. App-by-app volume requires a third-party audio driver." } },
-        "pt": { "stringUnit": { "state": "translated", "value": "Controla o volume de saída exposto pelo macOS. O volume por app exige um driver de áudio de terceiros." } },
-        "es": { "stringUnit": { "state": "translated", "value": "Controla el volumen de salida expuesto por macOS. El volumen por app requiere un controlador de audio de terceros." } }
-      }
-    },
-    "Could not change output mute. Try again.": {
-      "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Could not change output mute. Try again." } },
-        "pt": { "stringUnit": { "state": "translated", "value": "Não foi possível alterar o mudo da saída. Tente novamente." } },
-        "es": { "stringUnit": { "state": "translated", "value": "No se pudo cambiar el silencio de la salida. Vuelve a intentarlo." } }
-      }
-    },
-    "Could not change output volume. Try again.": {
-      "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Could not change output volume. Try again." } },
-        "pt": { "stringUnit": { "state": "translated", "value": "Não foi possível alterar o volume de saída. Tente novamente." } },
-        "es": { "stringUnit": { "state": "translated", "value": "No se pudo cambiar el volumen de salida. Vuelve a intentarlo." } }
-      }
-    },
-    "DEFAULT OUTPUT": {
-      "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "DEFAULT OUTPUT" } },
-        "pt": { "stringUnit": { "state": "translated", "value": "SAÍDA PADRÃO" } },
-        "es": { "stringUnit": { "state": "translated", "value": "SALIDA PREDETERMINADA" } }
-      }
-    },
     "Mute %@": {
       "localizations": {
         "en": { "stringUnit": { "state": "translated", "value": "Mute %@" } },
@@ -2163,109 +1306,11 @@
         "es": { "stringUnit": { "state": "translated", "value": "Silenciar %@" } }
       }
     },
-    "Mute output": {
-      "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Mute output" } },
-        "pt": { "stringUnit": { "state": "translated", "value": "Silenciar saída" } },
-        "es": { "stringUnit": { "state": "translated", "value": "Silenciar salida" } }
-      }
-    },
-    "No output device": {
-      "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "No output device" } },
-        "pt": { "stringUnit": { "state": "translated", "value": "Nenhum dispositivo de saída" } },
-        "es": { "stringUnit": { "state": "translated", "value": "Ningún dispositivo de salida" } }
-      }
-    },
-    "No output devices found": {
-      "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "No output devices found" } },
-        "pt": { "stringUnit": { "state": "translated", "value": "Nenhum dispositivo de saída encontrado" } },
-        "es": { "stringUnit": { "state": "translated", "value": "No se encontraron dispositivos de salida" } }
-      }
-    },
-    "No output devices found.": {
-      "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "No output devices found." } },
-        "pt": { "stringUnit": { "state": "translated", "value": "Nenhum dispositivo de saída encontrado." } },
-        "es": { "stringUnit": { "state": "translated", "value": "No se encontraron dispositivos de salida." } }
-      }
-    },
-    "OUTPUT DEVICES": {
-      "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "OUTPUT DEVICES" } },
-        "pt": { "stringUnit": { "state": "translated", "value": "DISPOSITIVOS DE SAÍDA" } },
-        "es": { "stringUnit": { "state": "translated", "value": "DISPOSITIVOS DE SALIDA" } }
-      }
-    },
-    "Output devices available to macOS": {
-      "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Output devices available to macOS" } },
-        "pt": { "stringUnit": { "state": "translated", "value": "Dispositivos de saída disponíveis para o macOS" } },
-        "es": { "stringUnit": { "state": "translated", "value": "Dispositivos de salida disponibles para macOS" } }
-      }
-    },
-    "Output volume is unavailable": {
-      "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Output volume is unavailable" } },
-        "pt": { "stringUnit": { "state": "translated", "value": "O volume de saída está indisponível" } },
-        "es": { "stringUnit": { "state": "translated", "value": "El volumen de salida no está disponible" } }
-      }
-    },
-    "Refresh output devices": {
-      "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Refresh output devices" } },
-        "pt": { "stringUnit": { "state": "translated", "value": "Atualizar dispositivos de saída" } },
-        "es": { "stringUnit": { "state": "translated", "value": "Actualizar dispositivos de salida" } }
-      }
-    },
-    "Show volume mixer": {
-      "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Show volume mixer" } },
-        "pt": { "stringUnit": { "state": "translated", "value": "Mostrar mixer de volume" } },
-        "es": { "stringUnit": { "state": "translated", "value": "Mostrar mezclador de volumen" } }
-      }
-    },
-    "Unknown output": {
-      "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Unknown output" } },
-        "pt": { "stringUnit": { "state": "translated", "value": "Saída desconhecida" } },
-        "es": { "stringUnit": { "state": "translated", "value": "Salida desconocida" } }
-      }
-    },
     "Unmute %@": {
       "localizations": {
         "en": { "stringUnit": { "state": "translated", "value": "Unmute %@" } },
         "pt": { "stringUnit": { "state": "translated", "value": "Ativar som de %@" } },
         "es": { "stringUnit": { "state": "translated", "value": "Activar sonido de %@" } }
-      }
-    },
-    "Unmute output": {
-      "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Unmute output" } },
-        "pt": { "stringUnit": { "state": "translated", "value": "Ativar som da saída" } },
-        "es": { "stringUnit": { "state": "translated", "value": "Activar sonido de salida" } }
-      }
-    },
-    "Volume": {
-      "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Volume" } },
-        "pt": { "stringUnit": { "state": "translated", "value": "Volume" } },
-        "es": { "stringUnit": { "state": "translated", "value": "Volumen" } }
-      }
-    },
-    "Volume mixer": {
-      "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Volume mixer" } },
-        "pt": { "stringUnit": { "state": "translated", "value": "Mixer de volume" } },
-        "es": { "stringUnit": { "state": "translated", "value": "Mezclador de volumen" } }
-      }
-    },
-    "Volume, %@": {
-      "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Volume, %@" } },
-        "pt": { "stringUnit": { "state": "translated", "value": "Volume, %@" } },
-        "es": { "stringUnit": { "state": "translated", "value": "Volumen, %@" } }
       }
     },
     "Volume for %@": {
@@ -2282,39 +1327,11 @@
         "es": { "stringUnit": { "state": "translated", "value": "Volumen de apps" } }
       }
     },
-    "App volume mixer": {
-      "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "App volume mixer" } },
-        "pt": { "stringUnit": { "state": "translated", "value": "Mixer de volume dos apps" } },
-        "es": { "stringUnit": { "state": "translated", "value": "Mezclador de volumen de apps" } }
-      }
-    },
-    "Adjust each app independently": {
-      "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Adjust each app independently" } },
-        "pt": { "stringUnit": { "state": "translated", "value": "Ajuste cada app individualmente" } },
-        "es": { "stringUnit": { "state": "translated", "value": "Ajusta cada app individualmente" } }
-      }
-    },
     "Allow System Audio Recording for MacGiver, then refresh the mixer.": {
       "localizations": {
         "en": { "stringUnit": { "state": "translated", "value": "Allow System Audio Recording for MacGiver, then refresh the mixer." } },
         "pt": { "stringUnit": { "state": "translated", "value": "Permita a Gravação de Áudio do Sistema para o MacGiver e atualize o mixer." } },
         "es": { "stringUnit": { "state": "translated", "value": "Permite la grabación de audio del sistema para MacGiver y actualiza el mezclador." } }
-      }
-    },
-    "APPLICATIONS": {
-      "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "APPLICATIONS" } },
-        "pt": { "stringUnit": { "state": "translated", "value": "APLICATIVOS" } },
-        "es": { "stringUnit": { "state": "translated", "value": "APLICACIONES" } }
-      }
-    },
-    "AVAILABLE": {
-      "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "AVAILABLE" } },
-        "pt": { "stringUnit": { "state": "translated", "value": "DISPONÍVEL" } },
-        "es": { "stringUnit": { "state": "translated", "value": "DISPONIBLE" } }
       }
     },
     "Could not start the app volume mixer. Check System Audio Recording permission.": {
@@ -2324,39 +1341,11 @@
         "es": { "stringUnit": { "state": "translated", "value": "No se pudo iniciar el mezclador de volumen de apps. Comprueba el permiso de grabación de audio del sistema." } }
       }
     },
-    "Each slider controls one app independently. macOS may ask for System Audio Recording permission when the mixer starts.": {
-      "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Each slider controls one app independently. macOS may ask for System Audio Recording permission when the mixer starts." } },
-        "pt": { "stringUnit": { "state": "translated", "value": "Cada controle ajusta um app individualmente. O macOS pode pedir a permissão de Gravação de Áudio do Sistema quando o mixer iniciar." } },
-        "es": { "stringUnit": { "state": "translated", "value": "Cada control ajusta una app de forma independiente. macOS puede pedir permiso de grabación de audio del sistema cuando se inicie el mezclador." } }
-      }
-    },
-    "Independent levels": {
-      "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Independent levels" } },
-        "pt": { "stringUnit": { "state": "translated", "value": "Níveis individuais" } },
-        "es": { "stringUnit": { "state": "translated", "value": "Niveles independientes" } }
-      }
-    },
-    "No audio applications": {
-      "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "No audio applications" } },
-        "pt": { "stringUnit": { "state": "translated", "value": "Nenhum app de áudio" } },
-        "es": { "stringUnit": { "state": "translated", "value": "Ninguna app de audio" } }
-      }
-    },
     "No audio applications found": {
       "localizations": {
         "en": { "stringUnit": { "state": "translated", "value": "No audio applications found" } },
         "pt": { "stringUnit": { "state": "translated", "value": "Nenhum app de áudio encontrado" } },
         "es": { "stringUnit": { "state": "translated", "value": "No se encontraron apps de audio" } }
-      }
-    },
-    "No audio applications found.": {
-      "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "No audio applications found." } },
-        "pt": { "stringUnit": { "state": "translated", "value": "Nenhum app de áudio encontrado." } },
-        "es": { "stringUnit": { "state": "translated", "value": "No se encontraron apps de audio." } }
       }
     },
     "No audio output is available.": {
@@ -2380,13 +1369,6 @@
         "es": { "stringUnit": { "state": "translated", "value": "Abre una app que pueda reproducir audio y actualiza el mezclador." } }
       }
     },
-    "PLAYING": {
-      "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "PLAYING" } },
-        "pt": { "stringUnit": { "state": "translated", "value": "REPRODUZINDO" } },
-        "es": { "stringUnit": { "state": "translated", "value": "REPRODUCIENDO" } }
-      }
-    },
     "Refresh applications": {
       "localizations": {
         "en": { "stringUnit": { "state": "translated", "value": "Refresh applications" } },
@@ -2394,47 +1376,11 @@
         "es": { "stringUnit": { "state": "translated", "value": "Actualizar aplicaciones" } }
       }
     },
-    "Show app volume mixer": {
-      "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Show app volume mixer" } },
-        "pt": { "stringUnit": { "state": "translated", "value": "Mostrar mixer de volume dos apps" } },
-        "es": { "stringUnit": { "state": "translated", "value": "Mostrar mezclador de volumen de apps" } }
-      }
-    },
     "Unknown application": {
       "localizations": {
         "en": { "stringUnit": { "state": "translated", "value": "Unknown application" } },
         "pt": { "stringUnit": { "state": "translated", "value": "Aplicativo desconhecido" } },
         "es": { "stringUnit": { "state": "translated", "value": "Aplicación desconocida" } }
-      }
-    },
-    "Zero": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Zero"
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Zero"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cero"
-          }
-        }
-      }
-    },
-    "Settings": {
-      "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Settings" } },
-        "pt": { "stringUnit": { "state": "translated", "value": "Ajustes" } },
-        "es": { "stringUnit": { "state": "translated", "value": "Ajustes" } }
       }
     },
     "Text Extractor Shortcut": {
@@ -2449,20 +1395,6 @@
         "en": { "stringUnit": { "state": "translated", "value": "Press a shortcut…" } },
         "pt": { "stringUnit": { "state": "translated", "value": "Pressione um atalho…" } },
         "es": { "stringUnit": { "state": "translated", "value": "Pulsa un atajo…" } }
-      }
-    },
-    "Choose a shortcut to start Text Extractor from anywhere.": {
-      "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Choose a shortcut to start Text Extractor from anywhere." } },
-        "pt": { "stringUnit": { "state": "translated", "value": "Escolha um atalho para iniciar o Extrator de texto de qualquer lugar." } },
-        "es": { "stringUnit": { "state": "translated", "value": "Elige un atajo para iniciar el extractor de texto desde cualquier lugar." } }
-      }
-    },
-    "The default shortcut is Command-Shift-7.": {
-      "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "The default shortcut is Command-Shift-7." } },
-        "pt": { "stringUnit": { "state": "translated", "value": "O atalho padrão é Command-Shift-7." } },
-        "es": { "stringUnit": { "state": "translated", "value": "El atajo predeterminado es Command-Shift-7." } }
       }
     },
     "Reset to Default": {
@@ -2484,13 +1416,6 @@
         "en": { "stringUnit": { "state": "translated", "value": "Use at least one Command, Control, or Option modifier." } },
         "pt": { "stringUnit": { "state": "translated", "value": "Use pelo menos um modificador Command, Control ou Option." } },
         "es": { "stringUnit": { "state": "translated", "value": "Usa al menos un modificador Command, Control u Option." } }
-      }
-    },
-    "Screen Recording permission is required for selection.": {
-      "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Screen Recording permission is required for selection." } },
-        "pt": { "stringUnit": { "state": "translated", "value": "A permissão de Gravação de Tela é necessária para selecionar uma área." } },
-        "es": { "stringUnit": { "state": "translated", "value": "Se necesita el permiso de grabación de pantalla para seleccionar un área." } }
       }
     },
     "Text Extractor": {
@@ -2549,13 +1474,6 @@
         "es": { "stringUnit": { "state": "translated", "value": "Texto extraído" } }
       }
     },
-    "Select text or copy everything below.": {
-      "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Select text or copy everything below." } },
-        "pt": { "stringUnit": { "state": "translated", "value": "Selecione um trecho ou copie tudo abaixo." } },
-        "es": { "stringUnit": { "state": "translated", "value": "Selecciona texto o copia todo lo que aparece abajo." } }
-      }
-    },
     "Copied": {
       "localizations": {
         "en": { "stringUnit": { "state": "translated", "value": "Copied" } },
@@ -2577,13 +1495,6 @@
         "es": { "stringUnit": { "state": "translated", "value": "No se pudo extraer el texto." } }
       }
     },
-    "Drag to highlight an area · Esc to cancel": {
-      "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Drag to highlight an area · Esc to cancel" } },
-        "pt": { "stringUnit": { "state": "translated", "value": "Arraste para destacar uma área · Esc para cancelar" } },
-        "es": { "stringUnit": { "state": "translated", "value": "Arrastra para resaltar un área · Esc para cancelar" } }
-      }
-    },
     "No text was found in that area. Try a larger or sharper selection.": {
       "localizations": {
         "en": { "stringUnit": { "state": "translated", "value": "No text was found in that area. Try a larger or sharper selection." } },
@@ -2603,27 +1514,6 @@
         "en": { "stringUnit": { "state": "translated", "value": "Homebrew" } },
         "pt": { "stringUnit": { "state": "translated", "value": "Homebrew" } },
         "es": { "stringUnit": { "state": "translated", "value": "Homebrew" } }
-      }
-    },
-    "Manage Homebrew packages": {
-      "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Manage Homebrew packages" } },
-        "pt": { "stringUnit": { "state": "translated", "value": "Gerenciar pacotes do Homebrew" } },
-        "es": { "stringUnit": { "state": "translated", "value": "Gestionar paquetes de Homebrew" } }
-      }
-    },
-    "Homebrew, %@ packages, %@ updates. Manage packages": {
-      "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Homebrew, %@ packages, %@ updates. Manage packages" } },
-        "pt": { "stringUnit": { "state": "translated", "value": "Homebrew, %1$@ pacotes, %2$@ atualizações. Gerenciar pacotes" } },
-        "es": { "stringUnit": { "state": "translated", "value": "Homebrew, %1$@ paquetes, %2$@ actualizaciones. Gestionar paquetes" } }
-      }
-    },
-    "Package manager unavailable": {
-      "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Package manager unavailable" } },
-        "pt": { "stringUnit": { "state": "translated", "value": "Gerenciador de pacotes indisponível" } },
-        "es": { "stringUnit": { "state": "translated", "value": "Gestor de paquetes no disponible" } }
       }
     },
     "Open to load packages": {
@@ -2661,46 +1551,11 @@
         "es": { "stringUnit": { "state": "translated", "value": "Desinstalar" } }
       }
     },
-    "Cancel": {
-      "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Cancel" } },
-        "pt": { "stringUnit": { "state": "translated", "value": "Cancelar" } },
-        "es": { "stringUnit": { "state": "translated", "value": "Cancelar" } }
-      }
-    },
     "Homebrew will remove this package. Apps and settings outside Homebrew may remain.": {
       "localizations": {
         "en": { "stringUnit": { "state": "translated", "value": "Homebrew will remove this package. Apps and settings outside Homebrew may remain." } },
         "pt": { "stringUnit": { "state": "translated", "value": "O Homebrew removerá este pacote. Apps e ajustes externos ao Homebrew podem permanecer." } },
         "es": { "stringUnit": { "state": "translated", "value": "Homebrew eliminará este paquete. Las apps y ajustes externos a Homebrew pueden permanecer." } }
-      }
-    },
-    "Homebrew packages": {
-      "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Homebrew packages" } },
-        "pt": { "stringUnit": { "state": "translated", "value": "Pacotes do Homebrew" } },
-        "es": { "stringUnit": { "state": "translated", "value": "Paquetes de Homebrew" } }
-      }
-    },
-    "Installed formulas and apps": {
-      "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Installed formulas and apps" } },
-        "pt": { "stringUnit": { "state": "translated", "value": "Fórmulas e apps instalados" } },
-        "es": { "stringUnit": { "state": "translated", "value": "Fórmulas y apps instaladas" } }
-      }
-    },
-    "Refresh packages": {
-      "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Refresh packages" } },
-        "pt": { "stringUnit": { "state": "translated", "value": "Atualizar lista de pacotes" } },
-        "es": { "stringUnit": { "state": "translated", "value": "Actualizar lista de paquetes" } }
-      }
-    },
-    "Installed": {
-      "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Installed" } },
-        "pt": { "stringUnit": { "state": "translated", "value": "Instalados" } },
-        "es": { "stringUnit": { "state": "translated", "value": "Instalados" } }
       }
     },
     "Updates": {
@@ -2766,13 +1621,6 @@
         "es": { "stringUnit": { "state": "translated", "value": "Todo está actualizado" } }
       }
     },
-    "There are no available package updates.": {
-      "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "There are no available package updates." } },
-        "pt": { "stringUnit": { "state": "translated", "value": "Não há atualizações disponíveis para os pacotes." } },
-        "es": { "stringUnit": { "state": "translated", "value": "No hay actualizaciones disponibles para los paquetes." } }
-      }
-    },
     "No packages found": {
       "localizations": {
         "en": { "stringUnit": { "state": "translated", "value": "No packages found" } },
@@ -2787,32 +1635,11 @@
         "es": { "stringUnit": { "state": "translated", "value": "No hay paquetes coincidentes" } }
       }
     },
-    "No Homebrew packages are installed.": {
-      "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "No Homebrew packages are installed." } },
-        "pt": { "stringUnit": { "state": "translated", "value": "Nenhum pacote do Homebrew está instalado." } },
-        "es": { "stringUnit": { "state": "translated", "value": "No hay paquetes de Homebrew instalados." } }
-      }
-    },
-    "Try a different package name.": {
-      "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Try a different package name." } },
-        "pt": { "stringUnit": { "state": "translated", "value": "Tente outro nome de pacote." } },
-        "es": { "stringUnit": { "state": "translated", "value": "Prueba con otro nombre de paquete." } }
-      }
-    },
     "Update available": {
       "localizations": {
         "en": { "stringUnit": { "state": "translated", "value": "Update available" } },
         "pt": { "stringUnit": { "state": "translated", "value": "Atualização disponível" } },
         "es": { "stringUnit": { "state": "translated", "value": "Actualización disponible" } }
-      }
-    },
-    "MacGiver updates": {
-      "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "MacGiver updates" } },
-        "pt": { "stringUnit": { "state": "translated", "value": "Atualizações do MacGiver" } },
-        "es": { "stringUnit": { "state": "translated", "value": "Actualizaciones de MacGiver" } }
       }
     },
     "Current version: %@": {
@@ -2829,13 +1656,6 @@
         "es": { "stringUnit": { "state": "translated", "value": "Buscar actualizaciones" } }
       }
     },
-    "Check for the latest MacGiver release on GitHub": {
-      "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Check for the latest MacGiver release on GitHub" } },
-        "pt": { "stringUnit": { "state": "translated", "value": "Buscar a versão mais recente do MacGiver no GitHub" } },
-        "es": { "stringUnit": { "state": "translated", "value": "Buscar la versión más reciente de MacGiver en GitHub" } }
-      }
-    },
     "Checking GitHub Releases…": {
       "localizations": {
         "en": { "stringUnit": { "state": "translated", "value": "Checking GitHub Releases…" } },
@@ -2848,13 +1668,6 @@
         "en": { "stringUnit": { "state": "translated", "value": "Could not check GitHub for updates. Check your internet connection and try again." } },
         "pt": { "stringUnit": { "state": "translated", "value": "Não foi possível buscar atualizações no GitHub. Verifique sua conexão e tente novamente." } },
         "es": { "stringUnit": { "state": "translated", "value": "No se pudieron buscar actualizaciones en GitHub. Comprueba tu conexión e inténtalo de nuevo." } }
-      }
-    },
-    "Update check failed": {
-      "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Update check failed" } },
-        "pt": { "stringUnit": { "state": "translated", "value": "Falha ao buscar atualizações" } },
-        "es": { "stringUnit": { "state": "translated", "value": "Falló la búsqueda de actualizaciones" } }
       }
     },
     "Try again": {
@@ -2878,13 +1691,6 @@
         "es": { "stringUnit": { "state": "translated", "value": "Tienes la versión más reciente" } }
       }
     },
-    "Latest version: %@": {
-      "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Latest version: %@" } },
-        "pt": { "stringUnit": { "state": "translated", "value": "Versão mais recente: %@" } },
-        "es": { "stringUnit": { "state": "translated", "value": "Última versión: %@" } }
-      }
-    },
     "Download update": {
       "localizations": {
         "en": { "stringUnit": { "state": "translated", "value": "Download update" } },
@@ -2906,13 +1712,6 @@
         "es": { "stringUnit": { "state": "translated", "value": "Esta versión no tiene notas." } }
       }
     },
-    "Release notes from GitHub": {
-      "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Release notes from GitHub" } },
-        "pt": { "stringUnit": { "state": "translated", "value": "Notas da release no GitHub" } },
-        "es": { "stringUnit": { "state": "translated", "value": "Notas de la versión en GitHub" } }
-      }
-    },
     "View on GitHub": {
       "localizations": {
         "en": { "stringUnit": { "state": "translated", "value": "View on GitHub" } },
@@ -2925,13 +1724,6 @@
         "en": { "stringUnit": { "state": "translated", "value": "Update %@" } },
         "pt": { "stringUnit": { "state": "translated", "value": "Atualizar %@" } },
         "es": { "stringUnit": { "state": "translated", "value": "Actualizar %@" } }
-      }
-    },
-    "Uninstall %@": {
-      "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Uninstall %@" } },
-        "pt": { "stringUnit": { "state": "translated", "value": "Desinstalar %@" } },
-        "es": { "stringUnit": { "state": "translated", "value": "Desinstalar %@" } }
       }
     },
     "Homebrew not found": {
@@ -2953,20 +1745,6 @@
         "en": { "stringUnit": { "state": "translated", "value": "Packages refreshed" } },
         "pt": { "stringUnit": { "state": "translated", "value": "Lista de pacotes atualizada" } },
         "es": { "stringUnit": { "state": "translated", "value": "Lista de paquetes actualizada" } }
-      }
-    },
-    "Updating %@…": {
-      "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Updating %@…" } },
-        "pt": { "stringUnit": { "state": "translated", "value": "Atualizando %@…" } },
-        "es": { "stringUnit": { "state": "translated", "value": "Actualizando %@…" } }
-      }
-    },
-    "Uninstalling %@…": {
-      "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Uninstalling %@…" } },
-        "pt": { "stringUnit": { "state": "translated", "value": "Desinstalando %@…" } },
-        "es": { "stringUnit": { "state": "translated", "value": "Desinstalando %@…" } }
       }
     },
     "Updated %@": {
@@ -3002,20 +1780,6 @@
         "en": { "stringUnit": { "state": "translated", "value": "Homebrew was not found." } },
         "pt": { "stringUnit": { "state": "translated", "value": "O Homebrew não foi encontrado." } },
         "es": { "stringUnit": { "state": "translated", "value": "No se encontró Homebrew." } }
-      }
-    },
-    "Starting update of %@ packages…": {
-      "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Starting update of %@ packages…" } },
-        "pt": { "stringUnit": { "state": "translated", "value": "Iniciando atualização de %@ pacotes…" } },
-        "es": { "stringUnit": { "state": "translated", "value": "Iniciando actualización de %@ paquetes…" } }
-      }
-    },
-    "Updating %@ of %@: %@": {
-      "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Updating %@ of %@: %@" } },
-        "pt": { "stringUnit": { "state": "translated", "value": "Atualizando %1$@ de %2$@: %3$@" } },
-        "es": { "stringUnit": { "state": "translated", "value": "Actualizando %1$@ de %2$@: %3$@" } }
       }
     },
     "Failed to update %@": {
@@ -3081,20 +1845,6 @@
         "es": { "stringUnit": { "state": "translated", "value": "Seleccionar paquete %@" } }
       }
     },
-    "Deselect package %@": {
-      "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Deselect package %@" } },
-        "pt": { "stringUnit": { "state": "translated", "value": "Desmarcar pacote %@" } },
-        "es": { "stringUnit": { "state": "translated", "value": "Deseleccionar paquete %@" } }
-      }
-    },
-    "Update log": {
-      "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Update log" } },
-        "pt": { "stringUnit": { "state": "translated", "value": "Log da atualização" } },
-        "es": { "stringUnit": { "state": "translated", "value": "Registro de actualización" } }
-      }
-    },
     "Clear log": {
       "localizations": {
         "en": { "stringUnit": { "state": "translated", "value": "Clear log" } },
@@ -3121,13 +1871,6 @@
         "en": { "stringUnit": { "state": "translated", "value": "Retry in Terminal" } },
         "pt": { "stringUnit": { "state": "translated", "value": "Tentar novamente no Terminal" } },
         "es": { "stringUnit": { "state": "translated", "value": "Reintentar en Terminal" } }
-      }
-    },
-    "Retry update for %@ in Terminal": {
-      "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Retry update for %@ in Terminal" } },
-        "pt": { "stringUnit": { "state": "translated", "value": "Tentar atualizar %@ novamente no Terminal" } },
-        "es": { "stringUnit": { "state": "translated", "value": "Reintentar actualización de %@ en Terminal" } }
       }
     },
     "macOS could not open Terminal.": {
@@ -3207,60 +1950,11 @@
         "es": { "stringUnit": { "state": "translated", "value": "Desactivado" } }
       }
     },
-    "Opens the per-application volume mixer.": {
-      "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Opens the per-application volume mixer." } },
-        "pt": { "stringUnit": { "state": "translated", "value": "Abre o mixer de volume por aplicativo." } },
-        "es": { "stringUnit": { "state": "translated", "value": "Abre el mezclador de volumen por aplicación." } }
-      }
-    },
-    "Returns to the compact MacGiver panel.": {
-      "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Returns to the compact MacGiver panel." } },
-        "pt": { "stringUnit": { "state": "translated", "value": "Retorna ao painel compacto do MacGiver." } },
-        "es": { "stringUnit": { "state": "translated", "value": "Vuelve al panel compacto de MacGiver." } }
-      }
-    },
-    "Updates the list of running applications and their audio state.": {
-      "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Updates the list of running applications and their audio state." } },
-        "pt": { "stringUnit": { "state": "translated", "value": "Atualiza a lista de aplicativos em execução e o estado de áudio deles." } },
-        "es": { "stringUnit": { "state": "translated", "value": "Actualiza la lista de aplicaciones en ejecución y su estado de audio." } }
-      }
-    },
-    "Not muted": {
-      "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Not muted" } },
-        "pt": { "stringUnit": { "state": "translated", "value": "Não silenciado" } },
-        "es": { "stringUnit": { "state": "translated", "value": "No silenciado" } }
-      }
-    },
-    "Changes only the audio for %@.": {
-      "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Changes only the audio for %@." } },
-        "pt": { "stringUnit": { "state": "translated", "value": "Altera apenas o áudio de %@." } },
-        "es": { "stringUnit": { "state": "translated", "value": "Cambia solo el audio de %@." } }
-      }
-    },
-    "Adjusts only %@'s audio level.": {
-      "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Adjusts only %@'s audio level." } },
-        "pt": { "stringUnit": { "state": "translated", "value": "Ajusta apenas o nível de áudio de %@." } },
-        "es": { "stringUnit": { "state": "translated", "value": "Ajusta solo el nivel de audio de %@." } }
-      }
-    },
     "Cancel Homebrew operation": {
       "localizations": {
         "en": { "stringUnit": { "state": "translated", "value": "Cancel Homebrew operation" } },
         "pt": { "stringUnit": { "state": "translated", "value": "Cancelar operação do Homebrew" } },
         "es": { "stringUnit": { "state": "translated", "value": "Cancelar operación de Homebrew" } }
-      }
-    },
-    "Cancelling…": {
-      "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Cancelling…" } },
-        "pt": { "stringUnit": { "state": "translated", "value": "Cancelando…" } },
-        "es": { "stringUnit": { "state": "translated", "value": "Cancelando…" } }
       }
     },
     "Homebrew operation cancelled": {
@@ -3277,32 +1971,705 @@
         "es": { "stringUnit": { "state": "translated", "value": "Operación de Homebrew cancelada." } }
       }
     },
-    "Update %@ packages?": {
-      "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Update %@ packages?" } },
-        "pt": { "stringUnit": { "state": "translated", "value": "Atualizar %@ pacotes?" } },
-        "es": { "stringUnit": { "state": "translated", "value": "¿Actualizar %@ paquetes?" } }
-      }
-    },
-    "Update All": {
-      "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Update All" } },
-        "pt": { "stringUnit": { "state": "translated", "value": "Atualizar tudo" } },
-        "es": { "stringUnit": { "state": "translated", "value": "Actualizar todo" } }
-      }
-    },
-    "Update Selected": {
-      "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Update Selected" } },
-        "pt": { "stringUnit": { "state": "translated", "value": "Atualizar selecionados" } },
-        "es": { "stringUnit": { "state": "translated", "value": "Actualizar seleccionados" } }
-      }
-    },
     "Homebrew will update these packages:\n%@\n\nThis may take a few minutes.": {
       "localizations": {
         "en": { "stringUnit": { "state": "translated", "value": "Homebrew will update these packages:\n%@\n\nThis may take a few minutes." } },
         "pt": { "stringUnit": { "state": "translated", "value": "O Homebrew atualizará estes pacotes:\n%@\n\nIsso pode levar alguns minutos." } },
         "es": { "stringUnit": { "state": "translated", "value": "Homebrew actualizará estos paquetes:\n%@\n\nEsto puede tardar unos minutos." } }
+      }
+    },
+    "%@": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "%@" } },
+        "pt": { "stringUnit": { "state": "translated", "value": "%@" } },
+        "es": { "stringUnit": { "state": "translated", "value": "%@" } }
+      }
+    },
+    "%@ available on the startup disk.": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "%@ available on the startup disk." } },
+        "pt": { "stringUnit": { "state": "translated", "value": "%@ disponíveis no disco de inicialização." } },
+        "es": { "stringUnit": { "state": "translated", "value": "%@ disponibles en el disco de arranque." } }
+      }
+    },
+    "%@ left": {
+      "comment": "Compact battery time estimate.",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "%@ left" } },
+        "pt": { "stringUnit": { "state": "translated", "value": "Restam %@" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Quedan %@" } }
+      }
+    },
+    "%@ left. Connect your Mac to power.": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "%@ left. Connect your Mac to power." } },
+        "pt": { "stringUnit": { "state": "translated", "value": "Restam %@. Conecte o Mac à energia." } },
+        "es": { "stringUnit": { "state": "translated", "value": "Queda un %@. Conecta el Mac a la corriente." } }
+      }
+    },
+    "%@ until full": {
+      "comment": "Compact battery time estimate.",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "%@ until full" } },
+        "pt": { "stringUnit": { "state": "translated", "value": "%@ até completar" } },
+        "es": { "stringUnit": { "state": "translated", "value": "%@ hasta completar" } }
+      }
+    },
+    "1 hour": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "1 hour" } },
+        "pt": { "stringUnit": { "state": "translated", "value": "1 hora" } },
+        "es": { "stringUnit": { "state": "translated", "value": "1 hora" } }
+      }
+    },
+    "2 hours": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "2 hours" } },
+        "pt": { "stringUnit": { "state": "translated", "value": "2 horas" } },
+        "es": { "stringUnit": { "state": "translated", "value": "2 horas" } }
+      }
+    },
+    "30 minutes": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "30 minutes" } },
+        "pt": { "stringUnit": { "state": "translated", "value": "30 minutos" } },
+        "es": { "stringUnit": { "state": "translated", "value": "30 minutos" } }
+      }
+    },
+    "Accessibility": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Accessibility" } },
+        "pt": { "stringUnit": { "state": "translated", "value": "Acessibilidade" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Accesibilidad" } }
+      }
+    },
+    "Alert me about low battery and storage": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Alert me about low battery and storage" } },
+        "pt": { "stringUnit": { "state": "translated", "value": "Avisar sobre pouca bateria ou espaço" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Avisarme si queda poca batería o espacio" } }
+      }
+    },
+    "Alerts": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Alerts" } },
+        "pt": { "stringUnit": { "state": "translated", "value": "Avisos" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Avisos" } }
+      }
+    },
+    "Allow MacGiver in Login Items to finish.": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Allow MacGiver in Login Items to finish." } },
+        "pt": { "stringUnit": { "state": "translated", "value": "Permita o MacGiver nos Itens de Início para concluir." } },
+        "es": { "stringUnit": { "state": "translated", "value": "Permite MacGiver en Ítems de inicio para terminar." } }
+      }
+    },
+    "Allowed": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Allowed" } },
+        "pt": { "stringUnit": { "state": "translated", "value": "Permitido" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Permitido" } }
+      }
+    },
+    "Apple Music": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Apple Music" } },
+        "pt": { "stringUnit": { "state": "translated", "value": "Apple Music" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Apple Music" } }
+      }
+    },
+    "Artwork and progress from Safari, Music, and Spotify": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Artwork and progress from Safari, Music, and Spotify" } },
+        "pt": { "stringUnit": { "state": "translated", "value": "Capa e progresso do Safari, Música e Spotify" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Carátula y progreso de Safari, Música y Spotify" } }
+      }
+    },
+    "Asks GitHub for the latest release once a day.": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Asks GitHub for the latest release once a day." } },
+        "pt": { "stringUnit": { "state": "translated", "value": "Consulta a versão mais recente no GitHub uma vez por dia." } },
+        "es": { "stringUnit": { "state": "translated", "value": "Consulta la versión más reciente en GitHub una vez al día." } }
+      }
+    },
+    "At 20% battery, or when the startup disk is 90% full.": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "At 20% battery, or when the startup disk is 90% full." } },
+        "pt": { "stringUnit": { "state": "translated", "value": "Com 20% de bateria ou quando o disco de inicialização estiver 90% cheio." } },
+        "es": { "stringUnit": { "state": "translated", "value": "Con un 20 % de batería o cuando el disco de arranque esté al 90 %." } }
+      }
+    },
+    "Automation": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Automation" } },
+        "pt": { "stringUnit": { "state": "translated", "value": "Automação" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Automatización" } }
+      }
+    },
+    "Back": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Back" } },
+        "pt": { "stringUnit": { "state": "translated", "value": "Voltar" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Atrás" } }
+      }
+    },
+    "Base": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Base" } },
+        "pt": { "stringUnit": { "state": "translated", "value": "Base" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Base" } }
+      }
+    },
+    "Battery low": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Battery low" } },
+        "pt": { "stringUnit": { "state": "translated", "value": "Bateria fraca" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Batería baja" } }
+      }
+    },
+    "Capture Again": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Capture Again" } },
+        "pt": { "stringUnit": { "state": "translated", "value": "Capturar de novo" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Capturar de nuevo" } }
+      }
+    },
+    "Charge": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Charge" } },
+        "pt": { "stringUnit": { "state": "translated", "value": "Carga" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Carga" } }
+      }
+    },
+    "Check for updates automatically": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Check for updates automatically" } },
+        "pt": { "stringUnit": { "state": "translated", "value": "Buscar atualizações automaticamente" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Buscar actualizaciones automáticamente" } }
+      }
+    },
+    "Checked when used": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Checked when used" } },
+        "pt": { "stringUnit": { "state": "translated", "value": "Verificado ao usar" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Se comprueba al usarlo" } }
+      }
+    },
+    "Could not download the latest package index. Showing known updates.": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Could not download the latest package index. Showing known updates." } },
+        "pt": { "stringUnit": { "state": "translated", "value": "Não foi possível baixar o índice de pacotes mais recente. Mostrando as atualizações conhecidas." } },
+        "es": { "stringUnit": { "state": "translated", "value": "No se pudo descargar el índice de paquetes más reciente. Se muestran las actualizaciones conocidas." } }
+      }
+    },
+    "Default: %@": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Default: %@" } },
+        "pt": { "stringUnit": { "state": "translated", "value": "Padrão: %@" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Predeterminado: %@" } }
+      }
+    },
+    "Download the latest package index": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Download the latest package index" } },
+        "pt": { "stringUnit": { "state": "translated", "value": "Baixar o índice de pacotes mais recente" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Descargar el índice de paquetes más reciente" } }
+      }
+    },
+    "Drag to select text · Esc or right-click to cancel": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Drag to select text · Esc or right-click to cancel" } },
+        "pt": { "stringUnit": { "state": "translated", "value": "Arraste para selecionar o texto · Esc ou clique direito para cancelar" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Arrastra para seleccionar el texto · Esc o clic derecho para cancelar" } }
+      }
+    },
+    "Extract Text": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Extract Text" } },
+        "pt": { "stringUnit": { "state": "translated", "value": "Extrair texto" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Extraer texto" } }
+      }
+    },
+    "Extract Text from Screen": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Extract Text from Screen" } },
+        "pt": { "stringUnit": { "state": "translated", "value": "Extrair texto da tela" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Extraer texto de la pantalla" } }
+      }
+    },
+    "General": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "General" } },
+        "pt": { "stringUnit": { "state": "translated", "value": "Geral" } },
+        "es": { "stringUnit": { "state": "translated", "value": "General" } }
+      }
+    },
+    "GitHub is limiting requests from this network. Try again later.": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "GitHub is limiting requests from this network. Try again later." } },
+        "pt": { "stringUnit": { "state": "translated", "value": "O GitHub está limitando as consultas desta rede. Tente novamente mais tarde." } },
+        "es": { "stringUnit": { "state": "translated", "value": "GitHub está limitando las consultas de esta red. Inténtalo más tarde." } }
+      }
+    },
+    "GitHub returned an unexpected response. Try again later.": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "GitHub returned an unexpected response. Try again later." } },
+        "pt": { "stringUnit": { "state": "translated", "value": "O GitHub deu uma resposta inesperada. Tente novamente mais tarde." } },
+        "es": { "stringUnit": { "state": "translated", "value": "GitHub dio una respuesta inesperada. Inténtalo más tarde." } }
+      }
+    },
+    "Homebrew is still working": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Homebrew is still working" } },
+        "pt": { "stringUnit": { "state": "translated", "value": "O Homebrew ainda está trabalhando" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Homebrew sigue trabajando" } }
+      }
+    },
+    "Keep Awake duration": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Keep Awake duration" } },
+        "pt": { "stringUnit": { "state": "translated", "value": "Duração de Manter acordado" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Duración de Mantener activo" } }
+      }
+    },
+    "Keep Awake is on": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Keep Awake is on" } },
+        "pt": { "stringUnit": { "state": "translated", "value": "Manter acordado está ligado" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Mantener activo está activado" } }
+      }
+    },
+    "Keep Working": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Keep Working" } },
+        "pt": { "stringUnit": { "state": "translated", "value": "Continuar" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Continuar" } }
+      }
+    },
+    "Keep the display on too": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Keep the display on too" } },
+        "pt": { "stringUnit": { "state": "translated", "value": "Manter a tela ligada também" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Mantener también la pantalla encendida" } }
+      }
+    },
+    "Keyboard locked": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Keyboard locked" } },
+        "pt": { "stringUnit": { "state": "translated", "value": "Teclado bloqueado" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Teclado bloqueado" } }
+      }
+    },
+    "Leave empty for no time limit.": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Leave empty for no time limit." } },
+        "pt": { "stringUnit": { "state": "translated", "value": "Deixe vazio para não ter limite de tempo." } },
+        "es": { "stringUnit": { "state": "translated", "value": "Déjalo vacío para que no haya límite de tiempo." } }
+      }
+    },
+    "Lock Keyboard and the notch media keys": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Lock Keyboard and the notch media keys" } },
+        "pt": { "stringUnit": { "state": "translated", "value": "Bloquear teclado e teclas de mídia do notch" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Bloquear teclado y teclas multimedia del notch" } }
+      }
+    },
+    "Lock Keyboard needs Accessibility access.": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Lock Keyboard needs Accessibility access." } },
+        "pt": { "stringUnit": { "state": "translated", "value": "Bloquear teclado precisa de acesso à Acessibilidade." } },
+        "es": { "stringUnit": { "state": "translated", "value": "Bloquear teclado necesita acceso a Accesibilidad." } }
+      }
+    },
+    "Log": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Log" } },
+        "pt": { "stringUnit": { "state": "translated", "value": "Registro" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Registro" } }
+      }
+    },
+    "MacGiver is still starting. Try again.": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "MacGiver is still starting. Try again." } },
+        "pt": { "stringUnit": { "state": "translated", "value": "O MacGiver ainda está abrindo. Tente novamente." } },
+        "es": { "stringUnit": { "state": "translated", "value": "MacGiver aún se está abriendo. Inténtalo de nuevo." } }
+      }
+    },
+    "MacGiver remembers each level. macOS asks for System Audio Recording permission the first time you change one.": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "MacGiver remembers each level. macOS asks for System Audio Recording permission the first time you change one." } },
+        "pt": { "stringUnit": { "state": "translated", "value": "O MacGiver lembra cada nível. O macOS pede permissão de Gravação de Áudio do Sistema na primeira vez que você muda um deles." } },
+        "es": { "stringUnit": { "state": "translated", "value": "MacGiver recuerda cada nivel. macOS pide permiso de Grabación de audio del sistema la primera vez que cambias uno." } }
+      }
+    },
+    "Manage Storage…": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Manage Storage…" } },
+        "pt": { "stringUnit": { "state": "translated", "value": "Gerenciar armazenamento…" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Gestionar almacenamiento…" } }
+      }
+    },
+    "Measurement": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Measurement" } },
+        "pt": { "stringUnit": { "state": "translated", "value": "Medida" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Medida" } }
+      }
+    },
+    "Minutes": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Minutes" } },
+        "pt": { "stringUnit": { "state": "translated", "value": "Minutos" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Minutos" } }
+      }
+    },
+    "More": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "More" } },
+        "pt": { "stringUnit": { "state": "translated", "value": "Mais" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Más" } }
+      }
+    },
+    "More actions for %@": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "More actions for %@" } },
+        "pt": { "stringUnit": { "state": "translated", "value": "Mais ações para %@" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Más acciones para %@" } }
+      }
+    },
+    "Native macOS utilities by Gabriel Pinheiro": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Native macOS utilities by Gabriel Pinheiro" } },
+        "pt": { "stringUnit": { "state": "translated", "value": "Utilitários nativos para macOS por Gabriel Pinheiro" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Utilidades nativas para macOS de Gabriel Pinheiro" } }
+      }
+    },
+    "Not allowed": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Not allowed" } },
+        "pt": { "stringUnit": { "state": "translated", "value": "Não permitido" } },
+        "es": { "stringUnit": { "state": "translated", "value": "No permitido" } }
+      }
+    },
+    "Not playing": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Not playing" } },
+        "pt": { "stringUnit": { "state": "translated", "value": "Sem áudio agora" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Sin audio ahora" } }
+      }
+    },
+    "Nothing playing": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Nothing playing" } },
+        "pt": { "stringUnit": { "state": "translated", "value": "Nada tocando" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Nada en reproducción" } }
+      }
+    },
+    "Notifications are turned off for MacGiver.": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Notifications are turned off for MacGiver." } },
+        "pt": { "stringUnit": { "state": "translated", "value": "As notificações do MacGiver estão desativadas." } },
+        "es": { "stringUnit": { "state": "translated", "value": "Las notificaciones de MacGiver están desactivadas." } }
+      }
+    },
+    "Now": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Now" } },
+        "pt": { "stringUnit": { "state": "translated", "value": "Agora" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Ahora" } }
+      }
+    },
+    "Now %@, lowest %@, highest %@": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Now %1$@, lowest %2$@, highest %3$@" } },
+        "pt": { "stringUnit": { "state": "translated", "value": "Agora %@, mínimo %@, máximo %@" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Ahora %@, mínimo %@, máximo %@" } }
+      }
+    },
+    "Open": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Open" } },
+        "pt": { "stringUnit": { "state": "translated", "value": "Abrir" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Abrir" } }
+      }
+    },
+    "Open MacGiver at login": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Open MacGiver at login" } },
+        "pt": { "stringUnit": { "state": "translated", "value": "Abrir o MacGiver ao iniciar sessão" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Abrir MacGiver al iniciar sesión" } }
+      }
+    },
+    "Open System Settings": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Open System Settings" } },
+        "pt": { "stringUnit": { "state": "translated", "value": "Abrir Ajustes do Sistema" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Abrir Ajustes del Sistema" } }
+      }
+    },
+    "Permissions": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Permissions" } },
+        "pt": { "stringUnit": { "state": "translated", "value": "Permissões" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Permisos" } }
+      }
+    },
+    "Pinned": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Pinned" } },
+        "pt": { "stringUnit": { "state": "translated", "value": "Fixado" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Fijado" } }
+      }
+    },
+    "Pinned in Homebrew, so it is not updated.": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Pinned in Homebrew, so it is not updated." } },
+        "pt": { "stringUnit": { "state": "translated", "value": "Fixado no Homebrew, por isso não é atualizado." } },
+        "es": { "stringUnit": { "state": "translated", "value": "Fijado en Homebrew, por eso no se actualiza." } }
+      }
+    },
+    "Playing": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Playing" } },
+        "pt": { "stringUnit": { "state": "translated", "value": "Tocando" } },
+        "es": { "stringUnit": { "state": "translated", "value": "En reproducción" } }
+      }
+    },
+    "Power": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Power" } },
+        "pt": { "stringUnit": { "state": "translated", "value": "Potência" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Potencia" } }
+      }
+    },
+    "Quitting now can leave a package half installed.": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Quitting now can leave a package half installed." } },
+        "pt": { "stringUnit": { "state": "translated", "value": "Sair agora pode deixar um pacote instalado pela metade." } },
+        "es": { "stringUnit": { "state": "translated", "value": "Salir ahora puede dejar un paquete a medio instalar." } }
+      }
+    },
+    "Release notes": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Release notes" } },
+        "pt": { "stringUnit": { "state": "translated", "value": "Novidades da versão" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Novedades de la versión" } }
+      }
+    },
+    "Safari": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Safari" } },
+        "pt": { "stringUnit": { "state": "translated", "value": "Safari" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Safari" } }
+      }
+    },
+    "Screen Recording": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Screen Recording" } },
+        "pt": { "stringUnit": { "state": "translated", "value": "Gravação de Tela" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Grabación de pantalla" } }
+      }
+    },
+    "Select an area of the screen to see its text and copy it.": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Select an area of the screen to see its text and copy it." } },
+        "pt": { "stringUnit": { "state": "translated", "value": "Selecione uma área da tela para ver e copiar o texto dela." } },
+        "es": { "stringUnit": { "state": "translated", "value": "Selecciona un área de la pantalla para ver y copiar su texto." } }
+      }
+    },
+    "Set Keep Awake": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Set Keep Awake" } },
+        "pt": { "stringUnit": { "state": "translated", "value": "Definir Manter acordado" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Definir Mantener activo" } }
+      }
+    },
+    "Set Keyboard Light": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Set Keyboard Light" } },
+        "pt": { "stringUnit": { "state": "translated", "value": "Definir luz do teclado" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Definir luz del teclado" } }
+      }
+    },
+    "Shortcuts": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Shortcuts" } },
+        "pt": { "stringUnit": { "state": "translated", "value": "Atalhos" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Atajos" } }
+      }
+    },
+    "Shows details": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Shows details" } },
+        "pt": { "stringUnit": { "state": "translated", "value": "Mostra os detalhes" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Muestra los detalles" } }
+      }
+    },
+    "Spotify": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Spotify" } },
+        "pt": { "stringUnit": { "state": "translated", "value": "Spotify" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Spotify" } }
+      }
+    },
+    "Starting update of %lld packages…": {
+      "localizations": {
+        "en": { "variations": { "plural": {
+          "one": { "stringUnit": { "state": "translated", "value": "Starting update of %lld package…" } },
+          "other": { "stringUnit": { "state": "translated", "value": "Starting update of %lld packages…" } }
+        } } },
+        "pt": { "variations": { "plural": {
+          "one": { "stringUnit": { "state": "translated", "value": "Iniciando a atualização de %lld pacote…" } },
+          "other": { "stringUnit": { "state": "translated", "value": "Iniciando a atualização de %lld pacotes…" } }
+        } } },
+        "es": { "variations": { "plural": {
+          "one": { "stringUnit": { "state": "translated", "value": "Iniciando la actualización de %lld paquete…" } },
+          "other": { "stringUnit": { "state": "translated", "value": "Iniciando la actualización de %lld paquetes…" } }
+        } } }
+      }
+    },
+    "Starts from any app.": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Starts from any app." } },
+        "pt": { "stringUnit": { "state": "translated", "value": "Funciona em qualquer app." } },
+        "es": { "stringUnit": { "state": "translated", "value": "Funciona en cualquier app." } }
+      }
+    },
+    "Stop and Quit": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Stop and Quit" } },
+        "pt": { "stringUnit": { "state": "translated", "value": "Parar e sair" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Detener y salir" } }
+      }
+    },
+    "Storage almost full": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Storage almost full" } },
+        "pt": { "stringUnit": { "state": "translated", "value": "Armazenamento quase cheio" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Almacenamiento casi lleno" } }
+      }
+    },
+    "System Audio Recording": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "System Audio Recording" } },
+        "pt": { "stringUnit": { "state": "translated", "value": "Gravação de Áudio do Sistema" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Grabación de audio del sistema" } }
+      }
+    },
+    "The keyboard is locked. Click Unlock, or hold both Command keys for 3 seconds.": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "The keyboard is locked. Click Unlock, or hold both Command keys for 3 seconds." } },
+        "pt": { "stringUnit": { "state": "translated", "value": "O teclado está bloqueado. Clique em Desbloquear ou segure as duas teclas Command por 3 segundos." } },
+        "es": { "stringUnit": { "state": "translated", "value": "El teclado está bloqueado. Haz clic en Desbloquear o mantén pulsadas las dos teclas Comando durante 3 segundos." } }
+      }
+    },
+    "The keyboard was unlocked because MacGiver lost Accessibility access.": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "The keyboard was unlocked because MacGiver lost Accessibility access." } },
+        "pt": { "stringUnit": { "state": "translated", "value": "O teclado foi desbloqueado porque o MacGiver perdeu o acesso à Acessibilidade." } },
+        "es": { "stringUnit": { "state": "translated", "value": "El teclado se desbloqueó porque MacGiver perdió el acceso a Accesibilidad." } }
+      }
+    },
+    "Uninstall…": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Uninstall…" } },
+        "pt": { "stringUnit": { "state": "translated", "value": "Desinstalar…" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Desinstalar…" } }
+      }
+    },
+    "Unlock": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Unlock" } },
+        "pt": { "stringUnit": { "state": "translated", "value": "Desbloquear" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Desbloquear" } }
+      }
+    },
+    "Until %@": {
+      "comment": "Keep Awake end time.",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Until %@" } },
+        "pt": { "stringUnit": { "state": "translated", "value": "Até %@" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Hasta las %@" } }
+      }
+    },
+    "Until turned off": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Until turned off" } },
+        "pt": { "stringUnit": { "state": "translated", "value": "Até desligar" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Hasta desactivarlo" } }
+      }
+    },
+    "Update": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Update" } },
+        "pt": { "stringUnit": { "state": "translated", "value": "Atualizar" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Actualizar" } }
+      }
+    },
+    "Update %lld packages?": {
+      "localizations": {
+        "en": { "variations": { "plural": {
+          "one": { "stringUnit": { "state": "translated", "value": "Update %lld package?" } },
+          "other": { "stringUnit": { "state": "translated", "value": "Update %lld packages?" } }
+        } } },
+        "pt": { "variations": { "plural": {
+          "one": { "stringUnit": { "state": "translated", "value": "Atualizar %lld pacote?" } },
+          "other": { "stringUnit": { "state": "translated", "value": "Atualizar %lld pacotes?" } }
+        } } },
+        "es": { "variations": { "plural": {
+          "one": { "stringUnit": { "state": "translated", "value": "¿Actualizar %lld paquete?" } },
+          "other": { "stringUnit": { "state": "translated", "value": "¿Actualizar %lld paquetes?" } }
+        } } }
+      }
+    },
+    "Updating %lld of %lld: %@": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Updating %1$lld of %2$lld: %3$@" } },
+        "pt": { "stringUnit": { "state": "translated", "value": "Atualizando %lld de %lld: %@" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Actualizando %lld de %lld: %@" } }
+      }
+    },
+    "Version": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Version" } },
+        "pt": { "stringUnit": { "state": "translated", "value": "Versão" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Versión" } }
+      }
+    },
+    "Waiting for readings…": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Waiting for readings…" } },
+        "pt": { "stringUnit": { "state": "translated", "value": "Aguardando leituras…" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Esperando lecturas…" } }
+      }
+    },
+    "available": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "available" } },
+        "pt": { "stringUnit": { "state": "translated", "value": "disponíveis" } },
+        "es": { "stringUnit": { "state": "translated", "value": "disponibles" } }
+      }
+    },
+    "available · %@ used": {
+      "comment": "Below the free disk space.",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "available · %@ used" } },
+        "pt": { "stringUnit": { "state": "translated", "value": "disponíveis · %@ em uso" } },
+        "es": { "stringUnit": { "state": "translated", "value": "disponibles · %@ en uso" } }
+      }
+    },
+    "macOS asks for each permission the first time you use the feature that needs it.": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "macOS asks for each permission the first time you use the feature that needs it." } },
+        "pt": { "stringUnit": { "state": "translated", "value": "O macOS pede cada permissão na primeira vez que você usa o recurso que precisa dela." } },
+        "es": { "stringUnit": { "state": "translated", "value": "macOS pide cada permiso la primera vez que usas la función que lo necesita." } }
+      }
+    },
+    "macOS did not allow MacGiver to keep the Mac awake. Try again.": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "macOS did not allow MacGiver to keep the Mac awake. Try again." } },
+        "pt": { "stringUnit": { "state": "translated", "value": "O macOS não permitiu que o MacGiver mantivesse o Mac ativo. Tente novamente." } },
+        "es": { "stringUnit": { "state": "translated", "value": "macOS no permitió que MacGiver mantuviera activo el Mac. Inténtalo de nuevo." } }
       }
     }
   },

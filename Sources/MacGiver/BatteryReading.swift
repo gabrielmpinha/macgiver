@@ -36,6 +36,20 @@ struct BatteryReading: Sendable {
     var designCapacity: Double?
     var fullChargeCapacity: Double?
 
+    var isLow: Bool { availability == .available && externalPower != true && (percent ?? 100) <= 20 }
+
+    var symbolName: String {
+        guard availability == .available, let percent else { return "battery.0percent" }
+        if state == .charging { return "battery.100percent.bolt" }
+        switch percent {
+        case ..<13: return "battery.0percent"
+        case ..<38: return "battery.25percent"
+        case ..<63: return "battery.50percent"
+        case ..<88: return "battery.75percent"
+        default: return "battery.100percent"
+        }
+    }
+
     var percentText: String { percent.map { Self.formatPercent($0) } ?? "—" }
     var powerText: String { watts.map { Self.formatPower(abs($0), signed: false) } ?? "—" }
     var signedPowerText: String { watts.map { Self.formatPower($0) } ?? "—" }
@@ -199,6 +213,8 @@ struct BatteryHistory {
     private(set) var samples: [BatterySample] = []
     private var breakBeforeNextSample = false
     static let retention: TimeInterval = 6 * 60 * 60
+    /// Twice the background sampling interval, so a late sample is not a gap.
+    static let maximumGap: TimeInterval = 130
 
     mutating func startNewSegment() { breakBeforeNextSample = true }
 
@@ -211,23 +227,16 @@ struct BatteryHistory {
         if samples.count > 4_321 { samples.removeFirst(samples.count - 4_321) }
     }
 
-    struct Point: Identifiable {
-        var id: Date { date }
-        let date: Date
-        let value: Double
-        let segment: Int
-    }
-
-    func points(since: Date, power: Bool) -> [Point] {
+    func points(since: Date, power: Bool) -> [HistoryPoint] {
         var segment = 0
         var previous: BatterySample?
         return samples.filter { $0.date >= since }.compactMap { sample in
             defer { previous = sample }
             let value = power ? sample.watts : sample.percent
             if sample.startsSegment { segment += 1 }
-            if let previous, sample.date.timeIntervalSince(previous.date) > 20 { segment += 1 }
+            if let previous, sample.date.timeIntervalSince(previous.date) > Self.maximumGap { segment += 1 }
             guard let value else { segment += 1; return nil }
-            return Point(date: sample.date, value: value, segment: segment)
+            return HistoryPoint(date: sample.date, value: value, segment: segment)
         }
     }
 }

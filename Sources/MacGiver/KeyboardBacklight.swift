@@ -11,20 +11,27 @@ final class KeyboardBacklightController {
 
     private let readBrightness: () -> Double?
     private let writeBrightness: (Double) -> Bool
+    private let supported: () -> Bool
     private var savedBrightness: Double?
 
     convenience init() {
         let backlight = CoreBrightnessKeyboardBacklight()
         self.init(
             readBrightness: { backlight?.brightness() },
-            writeBrightness: { backlight?.setBrightness($0) ?? false }
+            writeBrightness: { backlight?.setBrightness($0) ?? false },
+            isSupported: { backlight?.hasBuiltInKeyboard ?? false }
         )
     }
 
-    init(readBrightness: @escaping () -> Double?, writeBrightness: @escaping (Double) -> Bool) {
+    init(readBrightness: @escaping () -> Double?, writeBrightness: @escaping (Double) -> Bool,
+         isSupported: @escaping () -> Bool = { true }) {
         self.readBrightness = readBrightness
         self.writeBrightness = writeBrightness
+        self.supported = isSupported
     }
+
+    /// False on a Mac without a built-in backlit keyboard, which is not an error.
+    var isSupported: Bool { supported() }
 
     func brightness() -> Double? {
         guard let value = readBrightness(), value.isFinite, (0...1).contains(value) else { return nil }
@@ -116,6 +123,8 @@ private final class CoreBrightnessKeyboardBacklight {
         }
         return ids.first { isBuiltIn(keyboardClient, Self.builtInSelector, $0.uint64Value) }?.uint64Value
     }
+
+    var hasBuiltInKeyboard: Bool { keyboardID() != nil }
 
     func brightness() -> Double? {
         guard let id = keyboardID(),

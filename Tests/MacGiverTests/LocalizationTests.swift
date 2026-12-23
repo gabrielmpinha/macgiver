@@ -24,20 +24,21 @@ final class LocalizationTests: XCTestCase {
         XCTAssertGreaterThan(try table(language: "en", extension: "strings").count, 60)
     }
 
-    func testRecentMacOSAndHomebrewCopyExistsInEveryLanguage() throws {
+    func testRecentAppCopyExistsInEveryLanguage() throws {
         let requiredKeys: Set<String> = [
             "About MacGiver", "Settings…", "Refresh", "MacGiver Help",
+            "Show MacGiver in", "Menu Bar", "Notch", "Open MacGiver", "Collapse MacGiver",
+            "System Volume", "Screen Brightness", "Now Playing", "Media source", "Playback position",
+            "Previous Track", "Play or Pause", "Next Track",
+            "Notch mode uses the menu bar when a display with a camera notch is unavailable.",
             "Prevents the Mac from going to sleep while enabled.",
             "Blocks keyboard input while enabled. Use the mouse or trackpad to turn it off.",
+            "The keyboard is locked. Click Unlock, or hold both Command keys for 3 seconds.",
             "Turns the built-in keyboard backlight on or off.", "On", "Off",
-            "Opens the per-application volume mixer.",
-            "Returns to the compact MacGiver panel.",
-            "Updates the list of running applications and their audio state.",
-            "Not muted", "Changes only the audio for %@.",
-            "Adjusts only %@'s audio level.", "Cancel Homebrew operation", "Cancelling…",
-            "Homebrew operation cancelled", "Homebrew operation cancelled.",
-            "Update %@ packages?", "Update All", "Update Selected",
-            "Homebrew will update these packages:\n%@\n\nThis may take a few minutes."
+            "Cancel Homebrew operation", "Homebrew operation cancelled", "Homebrew operation cancelled.",
+            "Homebrew will update these packages:\n%@\n\nThis may take a few minutes.",
+            "Accessibility", "Screen Recording", "System Audio Recording", "Automation",
+            "Battery low", "Storage almost full", "Open System Settings"
         ]
 
         for language in ["en", "pt", "es"] {
@@ -55,6 +56,15 @@ final class LocalizationTests: XCTestCase {
         ] {
             XCTAssertEqual(Bundle.preferredLocalizations(from: available, forPreferences: preferences).first, expected)
         }
+    }
+
+    /// Some xcodebuild invocations silently ignore -testLanguage, which would
+    /// run every "language" in the same one.
+    func testTheRequestedLanguageIsActive() throws {
+        guard let requested = ProcessInfo.processInfo.environment["EXPECTED_LANGUAGE"] else {
+            throw XCTSkip("Set TEST_RUNNER_EXPECTED_LANGUAGE to check the language")
+        }
+        XCTAssertEqual(appBundle.preferredLocalizations.first, requested)
     }
 
     func testModelStringsUseTheAppLanguage() throws {
@@ -94,20 +104,11 @@ final class LocalizationTests: XCTestCase {
     func testPluralCountsInTheSelectedLanguage() throws {
         let language = try XCTUnwrap(appBundle.preferredLocalizations.first)
         let expected = try XCTUnwrap([
-            "en": ["0 utilities active", "1 utility active", "2 utilities active"],
-            "pt": ["0 utilitário ativo", "1 utilitário ativo", "2 utilitários ativos"],
-            "es": ["0 utilidades activas", "1 utilidad activa", "2 utilidades activas"]
+            "en": ["Starting update of 1 package…", "Starting update of 2 packages…"],
+            "pt": ["Iniciando a atualização de 1 pacote…", "Iniciando a atualização de 2 pacotes…"],
+            "es": ["Iniciando la actualización de 1 paquete…", "Iniciando la actualización de 2 paquetes…"]
         ][language])
-        let badges = try XCTUnwrap([
-            "en": ["0 ON", "1 ON", "2 ON"],
-            "pt": ["0 ATIVO", "1 ATIVO", "2 ATIVOS"],
-            "es": ["0 ACTIVAS", "1 ACTIVA", "2 ACTIVAS"]
-        ][language])
-        for count in 0...2 {
-            let text = String(localized: "\(count) utilities active", bundle: appBundle)
-            XCTAssertEqual(text, expected[count])
-            XCTAssertEqual(String(localized: "\(count) ON", bundle: appBundle), badges[count])
-        }
+        XCTAssertEqual([1, 2].map { String(localized: "Starting update of \($0) packages…", bundle: appBundle) }, expected)
     }
 
     func testRegionalNumberFormattingPreservesScaleAndDirection() {
@@ -149,98 +150,67 @@ final class LocalizationTests: XCTestCase {
 
     @MainActor
     func testLocalizedPanelsRender() async throws {
-        let monitor = BatteryMonitor(startAutomatically: false, readBattery: {
-            BatteryReading(availability: .available, percent: 84, state: .pluggedIn,
-                           watts: -6.9, healthPercent: 98, cycles: 43)
-        })
-        monitor.refreshBattery()
-        let storage = StorageMonitor(startAutomatically: false, readStorage: {
-            StorageReading.decode(totalBytes: 1_000_000_000_000, freeBytes: 420_000_000_000)
-        })
-        storage.refreshStorage()
-        let litKeyboard = AppState(keyboardBacklightController: KeyboardBacklightController(
-            readBrightness: { 0.4 }, writeBrightness: { _ in false }
-        ))
-        let audioMixer = AudioMixer(
-            applicationProvider: LocalizationAudioApplicationProvider(),
-            engine: LocalizationAudioProcessMixer(),
-            startsAutomatically: false
-        )
-        let homebrew = HomebrewManager(executable: nil)
-        let compact = MenuBarView()
-            .environmentObject(litKeyboard)
-            .environmentObject(monitor)
-            .environmentObject(storage)
-            .environmentObject(audioMixer)
-            .environmentObject(homebrew)
+        let models = PanelModels()
+        models.battery.refreshBattery()
+        models.storage.refreshStorage()
+        let compact = models.inject(MenuBarView(router: PanelRouter()))
         try await attachPanel(compact.preferredColorScheme(.light), name: "compact", maximumHeight: 650)
         try await attachPanel(compact.preferredColorScheme(.dark), name: "compact-dark", maximumHeight: 650)
-        try await attachPanel(SettingsView().environmentObject(litKeyboard).preferredColorScheme(.light), name: "settings")
-        try await attachPanel(
-            TextExtractorResultView(
-                text: "A short extracted heading\nA second line of text",
-                message: nil,
-                isProcessing: false,
-                onCopy: {}
-            ).preferredColorScheme(.light),
-            name: "text-extractor-result"
-        )
-        try await attachPanel(
-            TextExtractorResultView(
-                text: nil,
-                message: "No text was found in that area. Try a larger or sharper selection.",
-                isProcessing: false,
-                onCopy: {}
-            ).preferredColorScheme(.dark),
-            name: "text-extractor-error"
-        )
 
-        let unavailableKeyboard = AppState(keyboardBacklightController: KeyboardBacklightController(
-            readBrightness: { nil }, writeBrightness: { _ in false }
+        let pages: [(PanelRouter.Page, String)] = [
+            (.battery, "battery"), (.storage, "storage"), (.volume, "volume"), (.homebrew, "homebrew"), (.updates, "updates")
+        ]
+        for (page, name) in pages {
+            let router = PanelRouter()
+            router.open(page)
+            try await attachPanel(models.inject(MenuBarView(router: router)).preferredColorScheme(.light), name: name, maximumHeight: 700)
+        }
+
+        let layout = try XCTUnwrap(NotchLayout(
+            frame: CGRect(x: 0, y: 0, width: 1440, height: 900),
+            visibleFrame: CGRect(x: 0, y: 45, width: 1440, height: 818),
+            topInset: 37, notchLeft: 616, notchRight: 824
         ))
-        try await attachPanel(
-            MenuBarView()
-                .environmentObject(unavailableKeyboard)
-                .environmentObject(monitor)
-                .environmentObject(storage)
-                .environmentObject(audioMixer)
-                .environmentObject(homebrew),
-            name: "keyboard-error"
-        )
-        try await attachPanel(BatteryMenuPanel().environmentObject(monitor).padding(14).frame(width: 380), name: "battery-details")
-        try await attachPanel(StorageMenuPanel().environmentObject(storage).padding(14).frame(width: 380), name: "storage-details")
-        try await attachPanel(VolumeMenuPanel().environmentObject(audioMixer).padding(14).frame(width: 380), name: "volume-details")
-        let noBattery = BatteryMonitor(startAutomatically: false, readBattery: { BatteryReading(availability: .noBattery) })
-        noBattery.refreshBattery()
-        try await attachPanel(BatteryMenuPanel().environmentObject(noBattery).padding(14).frame(width: 380), name: "no-battery")
-        try await attachPanel(
-            MenuBarView()
-                .environmentObject(litKeyboard)
-                .environmentObject(noBattery)
-                .environmentObject(storage)
-                .environmentObject(audioMixer)
-                .environmentObject(homebrew),
-            name: "compact-no-battery",
-            maximumHeight: 650
-        )
-        let unavailable = BatteryMonitor(startAutomatically: false, readBattery: { BatteryReading() })
-        try await attachPanel(BatteryMenuPanel().environmentObject(unavailable).padding(14).frame(width: 380), name: "battery-unavailable")
-        let unavailableStorage = StorageMonitor(startAutomatically: false, readStorage: { StorageReading() })
-        try await attachPanel(
-            MenuBarView()
-                .environmentObject(litKeyboard)
-                .environmentObject(unavailable)
-                .environmentObject(unavailableStorage)
-                .environmentObject(audioMixer)
-                .environmentObject(homebrew),
-            name: "compact-unavailable",
-            maximumHeight: 650
-        )
+        let notch = models.inject(MenuBarView(router: PanelRouter(), notchLayout: layout, playback: NotchPlayback()))
+        let openingHeight = NSHostingView(rootView: notch).fittingSize.height
+        XCTAssertGreaterThan(openingHeight, 100)
+        XCTAssertLessThanOrEqual(openingHeight, layout.expandedMaxHeight)
+        try await attachPanel(notch, name: "notch-dashboard", maximumHeight: layout.expandedMaxHeight)
+        for preview in [false, true] {
+            try await attachPanel(
+                models.inject(NotchLauncher(layout: layout, controls: NotchSystemControls(), playback: NotchPlayback(), onToggle: {}))
+                    .frame(width: layout.launcherFrame(preview: preview).width,
+                           height: layout.launcherFrame(preview: preview).height),
+                name: preview ? "notch-preview" : "notch-resting"
+            )
+        }
+
+        let settings = [
+            AnyView(GeneralSettings(placement: .constant(.menuBar), hasNotch: false)),
+            AnyView(ShortcutSettings()), AnyView(PermissionSettings())
+        ]
+        for (index, pane) in settings.enumerated() {
+            try await attachPanel(models.inject(pane).preferredColorScheme(.light), name: "settings-\(index)")
+        }
+        for (text, message, name) in [
+            ("A short extracted heading\nA second line of text", nil, "text-extractor-result"),
+            (nil, "No text was found in that area. Try a larger or sharper selection.", "text-extractor-error")
+        ] as [(String?, String?, String)] {
+            try await attachPanel(
+                TextExtractorResultView(text: text, message: message, isProcessing: false, onCopy: {}).preferredColorScheme(.light),
+                name: name
+            )
+        }
+
+        let failing = PanelModels(battery: BatteryReading(availability: .noBattery), storage: StorageReading(), brightness: nil)
+        failing.battery.refreshBattery()
+        try await attachPanel(failing.inject(MenuBarView(router: PanelRouter())), name: "compact-unavailable", maximumHeight: 650)
+        try await attachPanel(failing.inject(BatteryMenuPanel()).padding(12).frame(width: 360), name: "no-battery")
+        try await attachPanel(failing.inject(StorageMenuPanel()).padding(12).frame(width: 360), name: "no-storage")
 
         // Exercise the same scroll container with more content than a small display allows.
-        try await attachPanel(ContentSizedScrollView(maxHeight: 300) {
-            BatteryMenuPanel().environmentObject(monitor).padding(14)
-        }.frame(width: 380), name: "small-screen-details", maximumHeight: 300)
+        try await attachPanel(PanelScrollView(maxHeight: 300) { models.inject(BatteryMenuPanel()).padding(12) }
+            .frame(width: 360), name: "small-screen-details", maximumHeight: 300)
     }
 
     @MainActor
@@ -285,21 +255,61 @@ final class LocalizationTests: XCTestCase {
     }
 }
 
+/// Every model the panels read, without touching the hardware or the network.
 @MainActor
-private final class LocalizationAudioApplicationProvider: AudioApplicationProviding {
-    func applications() -> [AudioApplicationInfo] {
-        [AudioApplicationInfo(id: 1, name: "Music", bundleID: "com.apple.Music", isAudioActive: true)]
+private final class PanelModels {
+    let appState: AppState
+    let battery: BatteryMonitor
+    let storage: StorageMonitor
+    let audioMixer = AudioMixer(applicationProvider: AudioApplications(), engine: SilentEngine())
+    let homebrew = HomebrewManager(executable: nil)
+    let releases = GitHubReleaseChecker()
+    let loginItem = LoginItem()
+    let alerts: SystemAlerts
+
+    init(battery reading: BatteryReading = BatteryReading(availability: .available, percent: 84, state: .pluggedIn,
+                                                          watts: -6.9, healthPercent: 98, cycles: 43),
+         storage storageReading: StorageReading = StorageReading.decode(totalBytes: 1_000_000_000_000, freeBytes: 420_000_000_000),
+         brightness: Double? = 0.4) {
+        appState = AppState(keyboardBacklightController: KeyboardBacklightController(
+            readBrightness: { brightness }, writeBrightness: { _ in false }
+        ))
+        battery = BatteryMonitor(startAutomatically: false, readBattery: { reading })
+        storage = StorageMonitor(startAutomatically: false, readStorage: { storageReading })
+        alerts = SystemAlerts(batteryMonitor: battery, storageMonitor: storage, delivery: NoAlerts())
     }
-}
 
-@MainActor
-private final class LocalizationAudioProcessMixer: AudioProcessMixingProviding {
-    var isRunning = false
-    var message: String?
+    func inject(_ view: some View) -> some View {
+        view
+            .environmentObject(appState)
+            .environmentObject(battery)
+            .environmentObject(storage)
+            .environmentObject(audioMixer)
+            .environmentObject(homebrew)
+            .environmentObject(releases)
+            .environmentObject(loginItem)
+            .environmentObject(alerts)
+    }
 
-    func start() throws { isRunning = true }
-    func stop() { isRunning = false }
-    func updateApplications(_ applications: [AudioApplication]) {}
-    func setVolume(_ volume: Float, for applicationID: pid_t) {}
-    func setMuted(_ muted: Bool, for applicationID: pid_t) {}
+    private struct AudioApplications: AudioApplicationProviding {
+        func applications() -> [AudioApplicationInfo] {
+            [AudioApplicationInfo(id: 1, name: "Music", bundleID: "com.apple.Music", isAudioActive: true),
+             AudioApplicationInfo(id: 2, name: "A browser with a very long application name", bundleID: "com.apple.Safari", isAudioActive: false)]
+        }
+    }
+
+    private final class SilentEngine: AudioProcessMixingProviding {
+        let message: String? = nil
+        func allowRetry() {}
+        func stop() {}
+        func updateApplications(_ applications: [AudioApplication]) {}
+        func setVolume(_ volume: Float, for applicationID: pid_t) {}
+        func setMuted(_ muted: Bool, for applicationID: pid_t) {}
+    }
+
+    private final class NoAlerts: AlertDelivering {
+        func requestAuthorization() async -> Bool { false }
+        func deliver(identifier: String, title: String, body: String) async {}
+        func remove(identifiers: [String]) {}
+    }
 }

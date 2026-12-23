@@ -100,7 +100,7 @@ final class BatteryReadingTests: XCTestCase {
     func testHistoryBreaksAcrossSleepAndMissingMeasurements() {
         var history = BatteryHistory()
         let base = Date(timeIntervalSince1970: 100_000)
-        for (offset, watts) in [(0.0, 8.0), (5, 9), (10, Double.nan), (15, 10), (100, 5)] {
+        for (offset, watts) in [(0.0, 8.0), (5, 9), (10, Double.nan), (15, 10), (200, 5)] {
             history.append(BatteryReading(date: base.addingTimeInterval(offset), percent: 50,
                                           watts: watts.isNaN ? nil : watts))
         }
@@ -108,7 +108,7 @@ final class BatteryReadingTests: XCTestCase {
         XCTAssertEqual(points.map(\.value), [8, 9, 10, 5])
         XCTAssertEqual(points.map(\.segment), [0, 0, 1, 2])
         XCTAssertEqual(history.points(since: base, power: false).count, 5)
-        history.append(BatteryReading(date: base.addingTimeInterval(BatteryHistory.retention + 101), percent: 45))
+        history.append(BatteryReading(date: base.addingTimeInterval(BatteryHistory.retention + 201), percent: 45))
         XCTAssertEqual(history.samples.count, 1)
         history.append(BatteryReading(date: base, percent: 50))
         XCTAssertEqual(history.samples.count, 1, "A wall-clock rollback must not disorder history")

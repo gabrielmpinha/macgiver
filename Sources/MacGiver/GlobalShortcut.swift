@@ -16,6 +16,11 @@ struct TextExtractorShortcut: Equatable {
         self.keyName = keyName
     }
 
+    /// The key name is only a label; the key and modifiers identify the shortcut.
+    static func == (left: Self, right: Self) -> Bool {
+        left.keyCode == right.keyCode && left.modifiers == right.modifiers
+    }
+
     var isValid: Bool {
         keyCode < 128 && modifiers & Self.primaryModifierMask != 0
     }
@@ -36,9 +41,9 @@ struct TextExtractorShortcut: Equatable {
 
     fileprivate static let primaryModifierMask = UInt32(cmdKey | controlKey | optionKey)
 
-    fileprivate static func recorded(from event: NSEvent) -> TextExtractorShortcut {
+    static func recorded(from event: NSEvent) -> TextExtractorShortcut {
         let modifiers = Self.carbonModifiers(for: event.modifierFlags)
-        let characters = event.charactersIgnoringModifiers?.trimmingCharacters(in: .whitespacesAndNewlines)
+        let characters = event.characters(byApplyingModifiers: [])?.trimmingCharacters(in: .whitespacesAndNewlines)
         let keyName = characters.flatMap { value in
             guard value.unicodeScalars.allSatisfy({ $0.value >= 0x20 && $0.value <= 0x7E }) else { return nil }
             return value.isEmpty ? nil : value.uppercased()
@@ -311,17 +316,21 @@ final class ShortcutRecorderButton: NSButton {
         alignment = .center
         font = .systemFont(ofSize: 12, weight: .medium)
         setAccessibilityLabel(String(localized: "Text Extractor Shortcut"))
+        target = self
+        action = #selector(beginRecording)
         updateTitle()
+    }
+
+    /// The button action also serves the Space key and VoiceOver.
+    @objc private func beginRecording() {
+        window?.makeFirstResponder(self)
+        isRecording = true
+        NSAccessibility.post(element: self, notification: .valueChanged)
     }
 
     required init?(coder: NSCoder) {
         super.init(coder: coder)
         updateTitle()
-    }
-
-    override func mouseDown(with event: NSEvent) {
-        isRecording = true
-        window?.makeFirstResponder(self)
     }
 
     override func resignFirstResponder() -> Bool {

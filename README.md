@@ -8,17 +8,20 @@ MacGiver is a native macOS app for keeping your Mac awake, locking keyboard inpu
 
 | Feature | What it does |
 | --- | --- |
-| **Keep Awake** | Prevents idle system sleep while enabled. |
-| **Lock Keyboard** | Blocks keyboard events while leaving mouse and trackpad input available. |
+| **Keep Awake** | Prevents idle system sleep, with an optional time limit and the option to keep the display on. |
+| **Lock Keyboard** | Blocks every key, including media keys, for cleaning. Unlock with the pointer or by holding both Command keys. |
 | **Text Extractor** | Selects an area of the screen, recognizes its text locally, and opens it in a copyable popup. |
 | **Keyboard Light** | Turns the built-in backlight off and restores its previous brightness during the same app session. |
 | **Mac battery** | Shows charge, charging state, time estimates, battery power, estimated health, and cycle count. |
 | **Energy history** | Charts charge and battery power over 15 minutes, 1 hour, or 6 hours. |
 | **Mac storage** | Shows used, free, and total space for the startup disk. |
 | **Storage history** | Charts startup-disk usage over 15 minutes, 1 hour, or 6 hours. |
-| **App volume mixer** | Adjusts volume and mute state independently for running applications. |
+| **App volume mixer** | Sets and remembers volume and mute for each application. |
+| **Notch mode** | Moves MacGiver to the camera notch, with volume, brightness, and media controls. |
+| **Alerts** | Optional notifications for low battery and a nearly full disk. |
+| **Shortcuts actions** | Keep Awake, Keyboard Light, and Extract Text in Shortcuts and Spotlight. |
 | **Homebrew packages** | Browses installed formulas and apps, updates one, selected, or all outdated packages, and uninstalls individual packages. |
-| **GitHub updates** | Checks the latest GitHub Release, shows its changelog, and links to the official DMG download. |
+| **GitHub updates** | Checks the latest GitHub Release daily, shows its changelog, and links to the official DMG download. |
 
 Hardware-dependent readings appear only when macOS exposes them. See the [usage guide](docs/usage.md) for support details.
 
@@ -85,23 +88,19 @@ Pushing a version tag such as `vX.Y.Z` starts the [DMG release workflow](.github
 
 ## Usage
 
-1. Launch MacGiver and click its menu bar icon. It does not open a regular app window or show a Dock icon.
-2. Use **Keep Awake**, **Lock Keyboard**, and **Keyboard Light** independently.
-3. Click the **Text Extractor** icon beside **Quick Controls**, drag over text on the screen, and wait for the extracted text popup.
-4. Click **Copy All**, or select only part of the extracted text and use the normal macOS copy command.
-5. Click the battery or storage summary to expand its details and history.
-6. Use the **App volume** card to expand the per-application mixer. Move a slider or mute one app without changing the others.
-7. Open **Homebrew** to search installed formulas and apps, review available updates, or update and uninstall a package.
-8. Open **Settings** at the bottom of the panel to change the Text Extractor keyboard shortcut.
-9. Use **Quit** at the bottom of the panel to close the app.
+1. Launch MacGiver and click the paperclip "M" in the menu bar. There is no Dock icon.
+2. Click a control tile: **Keep Awake**, **Lock Keyboard**, **Keyboard Light**, or **Extract Text**.
+3. Click **Battery** or **Storage** for details and history.
+4. Open **App volume** or **Homebrew** from the list below them.
+5. Use the **…** menu for updates, Settings, Help, and Quit.
 
-**Lock Keyboard** requires permission in **System Settings > Privacy & Security > Accessibility**. After enabling MacGiver there, return to the panel and try the switch again. Use your mouse or trackpad to turn the lock off.
+**Lock Keyboard** requires permission in **System Settings > Privacy & Security > Accessibility**. After enabling MacGiver there, return to the panel and try the switch again. Turn the lock off with the pointer, or hold both Command keys for 3 seconds.
 
 **Text Extractor** requires **System Settings > Privacy & Security > Screen Recording** permission. MacGiver captures the selected display locally, sends the selected image to Apple's Vision text recognizer, and does not upload the screenshot or recognized text. Press **Esc** while selecting to cancel.
 
 The Text Extractor shortcut defaults to **Command-Shift-7**. Open **Settings** or press **Command-,** to record a different shortcut. The shortcut must include Command, Control, or Option; if macOS or another app already owns the combination, MacGiver keeps the previous shortcut and reports the conflict.
 
-Keep Awake prevents idle system sleep; it does not request that the display stay on or provide a closed-lid mode. Battery power is the flow into or out of the battery, not total Mac or wall-outlet consumption.
+Keep Awake lets the display turn off unless you choose to keep it on, and it does not provide a closed-lid mode. Battery power is the flow into or out of the battery, not total Mac or wall-outlet consumption.
 
 Storage usage reports the startup disk's used, free, and total capacity from macOS. Its history is sampled while MacGiver is running and is kept only for the current session.
 
@@ -119,7 +118,7 @@ xcodebuild \
   CODE_SIGNING_ALLOWED=NO
 ```
 
-Tests cover backlight state transitions, battery, storage, per-application volume state, compiled translations, language selection, plurals, regional formatting, and rendered localization fixtures. System integrations use simulated providers in unit tests; real audio changes and menu bar interaction require the [manual verification steps](docs/development.md#hardware-and-ui-verification).
+Tests cover the utilities, battery and storage decoding, audio mixing, Homebrew commands, alerts, navigation, and complete translations. System integrations use simulated providers in unit tests; real audio changes and menu bar interaction require the [manual verification steps](docs/development.md#hardware-and-ui-verification).
 
 ## Tech stack
 
@@ -132,6 +131,7 @@ Tests cover backlight state transitions, battery, storage, per-application volum
 | Xcode String Catalogs | English, Portuguese, and Spanish localization with native language selection |
 | IOKit | Sleep prevention and Mac power-source data |
 | Core Graphics and Accessibility | Keyboard event interception and permission checks |
+| App Intents, UserNotifications, and ServiceManagement | Shortcuts actions, alerts, and launch at login |
 | Vision | Local OCR for the Text Extractor |
 | CoreAudio | Process taps, per-application gain/mute, and private aggregate-device rendering |
 | CoreBrightness (private, loaded at runtime) | Built-in keyboard backlight control |

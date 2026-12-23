@@ -10,13 +10,24 @@ permissions:
 
 jobs:
   release:
-    runs-on: macos-latest
+    # Same Xcode as macos-latest, without the queue for Apple silicon runners.
+    runs-on: macos-26-intel
+    timeout-minutes: 30
 
     steps:
       - name: Check out source
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
+
+      - name: Check that the tag matches the app version
+        run: |
+          set -euo pipefail
+          version="$(sed -n 's/^APP_VERSION = //p' Config/Version.xcconfig)"
+          if [ "$GITHUB_REF_NAME" != "v$version" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME does not match APP_VERSION $version in Config/Version.xcconfig."
+            exit 1
+          fi
 
       - name: Prepare release notes from changelog
         run: |
@@ -30,6 +41,19 @@ jobs:
             echo "PREVIOUS_TAG=$previous_tag"
           } >> "$GITHUB_ENV"
 
+      - name: Test
+        run: |
+          set -euo pipefail
+          xcodebuild \
+            -project MacGiver.xcodeproj \
+            -scheme MacGiver \
+            -configuration Debug \
+            -destination 'platform=macOS' \
+            -derivedDataPath "$RUNNER_TEMP/MacGiverTestsDerivedData" \
+            build-for-testing \
+            CODE_SIGNING_ALLOWED=NO
+          bash scripts/test-languages.sh "$RUNNER_TEMP/MacGiverTestsDerivedData"
+
       - name: Build unsigned app
         run: |
           set -euo pipefail
@@ -40,9 +64,18 @@ jobs:
             -destination 'platform=macOS' \
             -derivedDataPath "$RUNNER_TEMP/MacGiverReleaseDerivedData" \
             build \
+            CURRENT_PROJECT_VERSION="$GITHUB_RUN_NUMBER" \
             CODE_SIGNING_ALLOWED=NO \
             CODE_SIGNING_REQUIRED=NO \
             CODE_SIGN_IDENTITY=""
+
+      - name: Check that the app runs on Apple silicon and Intel
+        run: |
+          set -euo pipefail
+          archs="$(lipo -archs "$RUNNER_TEMP/MacGiverReleaseDerivedData/Build/Products/Release/MacGiver.app/Contents/MacOS/MacGiver")"
+          for arch in arm64 x86_64; do
+            [[ " $archs " == *" $arch "* ]] || { echo "::error::MacGiver is missing $arch (found: $archs)."; exit 1; }
+          done
 
       - name: Create DMG
         run: |
