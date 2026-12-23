@@ -2,6 +2,12 @@
 
 This file records documented changes from its introduction onward; it does not reconstruct earlier release history.
 
+## 2026-12-23 — Test every language in CI
+
+- CI builds once and runs the tests in English, Portuguese, and Spanish, checking that each language is really active.
+- Releases run the same tests, require the tag to match `APP_VERSION`, and use the workflow run as the build number.
+- Verification: `scripts/test-languages.sh` passed locally in all three languages; the workflows have not run on GitHub yet.
+
 ## 2026-12-23 — Redesigned app
 
 ### Interface
