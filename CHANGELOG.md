@@ -6,7 +6,7 @@ This file records documented changes from its introduction onward; it does not r
 
 - CI and releases use `macos-26-intel`, because jobs on `macos-latest` were cancelled after 15 minutes without a machine. Both have Xcode 26.6.
 - Releases check that the app contains both Apple silicon and Intel code.
-- Verification: the architecture check passed on a local Release build.
+- Verification: locally, the architecture check accepted a universal Release build and rejected an arm64-only copy.
 
 ## 2026-12-23 — Build with Xcode 26.6
 

@@ -70,8 +70,11 @@ jobs:
 
       - name: Check that the app runs on Apple silicon and Intel
         run: |
-          lipo "$RUNNER_TEMP/MacGiverReleaseDerivedData/Build/Products/Release/MacGiver.app/Contents/MacOS/MacGiver" \
-            -verify_arch arm64 x86_64
+          set -euo pipefail
+          archs="$(lipo -archs "$RUNNER_TEMP/MacGiverReleaseDerivedData/Build/Products/Release/MacGiver.app/Contents/MacOS/MacGiver")"
+          for arch in arm64 x86_64; do
+            [[ " $archs " == *" $arch "* ]] || { echo "::error::MacGiver is missing $arch (found: $archs)."; exit 1; }
+          done
 
       - name: Create DMG
         run: |
