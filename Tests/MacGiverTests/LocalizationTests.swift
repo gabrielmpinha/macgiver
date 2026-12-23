@@ -24,6 +24,32 @@ final class LocalizationTests: XCTestCase {
         XCTAssertGreaterThan(try table(language: "en", extension: "strings").count, 60)
     }
 
+    func testRecentAppCopyExistsInEveryLanguage() throws {
+        let requiredKeys: Set<String> = [
+            "About MacGiver", "Settings…", "Refresh", "MacGiver Help",
+            "Placement", "Show MacGiver in", "Menu Bar", "Notch", "Open MacGiver", "Collapse MacGiver",
+            "System Volume", "Screen Brightness", "Now Playing", "Media source", "Playback position",
+            "Previous Track", "Play or Pause", "Next Track",
+            "Notch mode uses the menu bar when a display with a camera notch is unavailable.",
+            "Prevents the Mac from going to sleep while enabled.",
+            "Blocks keyboard input while enabled. Use the mouse or trackpad to turn it off.",
+            "Turns the built-in keyboard backlight on or off.", "On", "Off",
+            "Opens the per-application volume mixer.",
+            "Returns to the compact MacGiver panel.",
+            "Updates the list of running applications and their audio state.",
+            "Not muted", "Changes only the audio for %@.",
+            "Adjusts only %@'s audio level.", "Cancel Homebrew operation", "Cancelling…",
+            "Homebrew operation cancelled", "Homebrew operation cancelled.",
+            "Update %@ packages?", "Update All", "Update Selected",
+            "Homebrew will update these packages:\n%@\n\nThis may take a few minutes."
+        ]
+
+        for language in ["en", "pt", "es"] {
+            let localizedKeys = try table(language: language, extension: "strings").keys
+            XCTAssertTrue(requiredKeys.isSubset(of: Set(localizedKeys)), "Missing recent copy in \(language)")
+        }
+    }
+
     func testNativeLanguageMatchingIncludesRegionalVariantsAndFallback() {
         let available = appBundle.localizations
         for (preferences, expected) in [
@@ -144,10 +170,40 @@ final class LocalizationTests: XCTestCase {
             engine: LocalizationAudioProcessMixer(),
             startsAutomatically: false
         )
-        let compact = MenuBarView().environmentObject(litKeyboard).environmentObject(monitor).environmentObject(storage).environmentObject(audioMixer)
-        try await attachPanel(compact.preferredColorScheme(.light), name: "compact", maximumHeight: 570)
-        try await attachPanel(compact.preferredColorScheme(.dark), name: "compact-dark", maximumHeight: 570)
-        try await attachPanel(SettingsView().environmentObject(litKeyboard).preferredColorScheme(.light), name: "settings")
+        let homebrew = HomebrewManager(executable: nil)
+        let compact = MenuBarView()
+            .environmentObject(litKeyboard)
+            .environmentObject(monitor)
+            .environmentObject(storage)
+            .environmentObject(audioMixer)
+            .environmentObject(homebrew)
+        try await attachPanel(compact.preferredColorScheme(.light), name: "compact", maximumHeight: 650)
+        try await attachPanel(compact.preferredColorScheme(.dark), name: "compact-dark", maximumHeight: 650)
+        let layout = try XCTUnwrap(NotchLayout(
+            frame: CGRect(x: 0, y: 0, width: 1440, height: 900),
+            visibleFrame: CGRect(x: 0, y: 45, width: 1440, height: 818),
+            topInset: 37, notchLeft: 616, notchRight: 824
+        ))
+        let notch = MenuBarView(notchLayout: layout)
+            .environmentObject(litKeyboard)
+            .environmentObject(monitor)
+            .environmentObject(storage)
+            .environmentObject(audioMixer)
+            .environmentObject(homebrew)
+        let openingHeight = NSHostingView(rootView: notch).fittingSize.height
+        XCTAssertGreaterThan(openingHeight, 100)
+        XCTAssertLessThan(openingHeight, layout.expandedMaxHeight)
+        try await attachPanel(notch, name: "notch-dashboard", maximumHeight: layout.expandedMaxHeight)
+        for preview in [false, true] {
+            try await attachPanel(
+                NotchLauncher(layout: layout, controls: NotchSystemControls(), playback: NotchPlayback(), onToggle: {})
+                    .environmentObject(monitor)
+                    .frame(width: layout.launcherFrame(preview: preview).width,
+                           height: layout.launcherFrame(preview: preview).height),
+                name: preview ? "notch-preview" : "notch-resting"
+            )
+        }
+        try await attachPanel(SettingsView(placement: .constant(.menuBar), hasNotch: true).environmentObject(litKeyboard).preferredColorScheme(.light), name: "settings")
         try await attachPanel(
             TextExtractorResultView(
                 text: "A short extracted heading\nA second line of text",
@@ -170,18 +226,44 @@ final class LocalizationTests: XCTestCase {
         let unavailableKeyboard = AppState(keyboardBacklightController: KeyboardBacklightController(
             readBrightness: { nil }, writeBrightness: { _ in false }
         ))
-        try await attachPanel(MenuBarView().environmentObject(unavailableKeyboard).environmentObject(monitor).environmentObject(storage).environmentObject(audioMixer), name: "keyboard-error")
+        try await attachPanel(
+            MenuBarView()
+                .environmentObject(unavailableKeyboard)
+                .environmentObject(monitor)
+                .environmentObject(storage)
+                .environmentObject(audioMixer)
+                .environmentObject(homebrew),
+            name: "keyboard-error"
+        )
         try await attachPanel(BatteryMenuPanel().environmentObject(monitor).padding(14).frame(width: 380), name: "battery-details")
         try await attachPanel(StorageMenuPanel().environmentObject(storage).padding(14).frame(width: 380), name: "storage-details")
         try await attachPanel(VolumeMenuPanel().environmentObject(audioMixer).padding(14).frame(width: 380), name: "volume-details")
         let noBattery = BatteryMonitor(startAutomatically: false, readBattery: { BatteryReading(availability: .noBattery) })
         noBattery.refreshBattery()
         try await attachPanel(BatteryMenuPanel().environmentObject(noBattery).padding(14).frame(width: 380), name: "no-battery")
-        try await attachPanel(MenuBarView().environmentObject(litKeyboard).environmentObject(noBattery).environmentObject(storage).environmentObject(audioMixer), name: "compact-no-battery", maximumHeight: 570)
+        try await attachPanel(
+            MenuBarView()
+                .environmentObject(litKeyboard)
+                .environmentObject(noBattery)
+                .environmentObject(storage)
+                .environmentObject(audioMixer)
+                .environmentObject(homebrew),
+            name: "compact-no-battery",
+            maximumHeight: 650
+        )
         let unavailable = BatteryMonitor(startAutomatically: false, readBattery: { BatteryReading() })
         try await attachPanel(BatteryMenuPanel().environmentObject(unavailable).padding(14).frame(width: 380), name: "battery-unavailable")
         let unavailableStorage = StorageMonitor(startAutomatically: false, readStorage: { StorageReading() })
-        try await attachPanel(MenuBarView().environmentObject(litKeyboard).environmentObject(unavailable).environmentObject(unavailableStorage).environmentObject(audioMixer), name: "compact-unavailable", maximumHeight: 570)
+        try await attachPanel(
+            MenuBarView()
+                .environmentObject(litKeyboard)
+                .environmentObject(unavailable)
+                .environmentObject(unavailableStorage)
+                .environmentObject(audioMixer)
+                .environmentObject(homebrew),
+            name: "compact-unavailable",
+            maximumHeight: 650
+        )
 
         // Exercise the same scroll container with more content than a small display allows.
         try await attachPanel(ContentSizedScrollView(maxHeight: 300) {

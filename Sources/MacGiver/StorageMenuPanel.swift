@@ -282,7 +282,8 @@ private struct CompactStorageChart: View {
                         .onContinuousHover { phase in
                             switch phase {
                             case .active(let location):
-                                hoveredDate = proxy.value(atX: location.x - geometry[proxy.plotAreaFrame].origin.x)
+                                guard let plotFrame = proxy.plotFrame else { return }
+                                hoveredDate = proxy.value(atX: location.x - geometry[plotFrame].origin.x)
                             case .ended: hoveredDate = nil
                             }
                         }

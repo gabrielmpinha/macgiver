@@ -4,11 +4,37 @@
 
 ## Open the panel
 
-Launch MacGiver, then click its menu bar icon. The app runs without a Dock icon or a standalone window.
+Launch MacGiver, then click its menu bar icon. The app runs without a Dock icon.
 
 The panel opens with square battery and storage summaries side by side, an app-volume row, and three utility switches. Battery shows the charge and power state; storage highlights free space and labels its usage bar with the percentage used. Click either tile or anywhere on the app-volume row to open details within the same panel. Use the back chevron to return. Closing and reopening the panel returns it to the compact layout.
 
 The panel fits its content up to the available screen height. Scrolling is available when details, status messages, or a smaller display need more room.
+
+## Use MacGiver at the notch
+
+Open **Settings**, then choose **Placement > Show MacGiver in > Notch**. MacGiver sits at the camera notch on the MacBook display. Move the pointer over the notch to reveal two sliders. Drag the left slider to adjust the current audio output volume, and the right slider to adjust the brightness of the MacBook display. Both stay available while the dashboard is open. A slider is disabled when the device does not support that control.
+
+The lower part of the hover preview shows media controls. **System Media** sends the same play/pause and track keys as the keyboard. Other sources can add artwork, title, and a draggable timeline when that information is available. Choose **Safari** for YouTube and media in the current Safari tab, or choose **Apple Music** or **Spotify**. **Automatic** selects a connected source that is playing.
+
+To show Safari artwork and progress, first enable **Show features for web developers** in **Safari > Settings > Advanced**. In **Safari > Settings > Developer**, turn on **Allow JavaScript from Apple Events**. Select **Safari** in the MacGiver media source menu and click **Connect for artwork and progress** to approve Automation. Approve Accessibility if macOS requests it for system media keys.
+
+Click the center of the notch to open or close the dashboard, or use the grid button in the hover preview to open it. Its overview shows battery and storage summaries, the per-app mixer, Homebrew, Text Extractor, and utility switches. Press **Esc**, click the up chevron, or click outside the app to collapse it. The gear opens **Settings**, where you can switch back to **Menu Bar**.
+
+If the notched display becomes unavailable, MacGiver temporarily uses the menu bar. It returns to the notch when that display is available again. The selected placement is saved across launches.
+
+## Updating MacGiver
+
+Choose **Check for updates** in the menu-bar footer to compare this app with the latest GitHub Release. The panel displays the release notes and offers the official DMG download when a newer version is available. Open the downloaded DMG and drag MacGiver to Applications to replace the installed copy. This is a download-and-install flow, not a silent in-app replacement.
+
+## Homebrew packages
+
+Open **Homebrew** in the menu-bar panel to browse installed formulae and casks. Search by package name or switch to **Updates** to see packages for which Homebrew reports a newer version. Each row shows the installed version and, when available, the current version from Homebrew.
+
+Use the arrow button to update one package, select individual outdated rows and choose **Update selected**, or choose **Update all**. Batch updates run one at a time to avoid competing Homebrew operations. The live, selectable operation log stays above the package list; use **Clear log** to dismiss it. If an installer needs interactive administrator authorization, use **Retry in Terminal** on the failed package so macOS can present the required prompt. MacGiver never collects an administrator password.
+
+Use the minus button and confirm to run `brew uninstall`; Homebrew will keep its normal dependency checks, and cask uninstall does not request the more aggressive `--zap` cleanup. Updating a package may download files, run install scripts, and update Homebrew's local metadata as part of Homebrew's normal behavior. Refreshing the list does not run a package update.
+
+MacGiver finds Homebrew in `/opt/homebrew/bin`, `/usr/local/bin`, or the app's inherited `PATH`. If it is installed elsewhere, make its `bin` directory available on the app's `PATH` and reopen the panel. Package inventory and actions are handled locally by the installed Homebrew command.
 
 ## Text Extractor
 

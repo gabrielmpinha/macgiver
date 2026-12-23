@@ -1,4 +1,5 @@
 import AppKit
+import AudioToolbox
 import Combine
 import CoreAudio
 import Foundation
@@ -51,15 +52,22 @@ final class AudioMixer: ObservableObject {
     init(
         applicationProvider: any AudioApplicationProviding = SystemAudioApplicationProvider(),
         engine: any AudioProcessMixingProviding = CoreAudioProcessMixer(),
-        startsAutomatically: Bool = true
+        startsAutomatically: Bool = false
     ) {
         self.applicationProvider = applicationProvider
         self.engine = engine
 
         if startsAutomatically {
-            startEngine()
+            activate()
+        } else {
+            // Keep the lightweight application list available to the UI, but
+            // do not start CoreAudio until the mixer is explicitly activated.
+            refreshApplications()
         }
-        refresh()
+    }
+
+    var isActive: Bool {
+        engine.isRunning
     }
 
     var activeApplicationCount: Int {
@@ -70,11 +78,36 @@ final class AudioMixer: ObservableObject {
         applications.isEmpty ? String(localized: "No audio applications") : String(localized: "Adjust each app independently")
     }
 
-    func refresh() {
-        if !engine.isRunning {
-            startEngine()
-        }
+    /// Starts the audio engine once, leaving discovery and tap creation to the
+    /// caller's explicit activation or refresh action.
+    @discardableResult
+    func startIfNeeded() -> Bool {
+        guard !engine.isRunning else { return true }
 
+        do {
+            try engine.start()
+            if message == String(localized: "No audio output is available.") {
+                message = nil
+            }
+            return true
+        } catch {
+            message = String(localized: "No audio output is available.")
+            return false
+        }
+    }
+
+    /// Activates the mixer and performs the first explicit application refresh.
+    /// Repeated calls are safe: the underlying engine is started at most once.
+    func activate() {
+        _ = startIfNeeded()
+        refreshApplications()
+    }
+
+    func refresh() {
+        activate()
+    }
+
+    private func refreshApplications() {
         let discovered = applicationProvider.applications()
         let previous = Dictionary(uniqueKeysWithValues: applications.map { ($0.id, $0) })
         applications = discovered
@@ -117,16 +150,6 @@ final class AudioMixer: ObservableObject {
         engine.setMuted(muted, for: applicationID)
     }
 
-    private func startEngine() {
-        do {
-            try engine.start()
-            if message == String(localized: "No audio output is available.") {
-                message = nil
-            }
-        } catch {
-            message = String(localized: "No audio output is available.")
-        }
-    }
 }
 
 @MainActor
@@ -663,5 +686,41 @@ private enum CoreAudioProcessInspector {
         }
         guard status == noErr, let value else { return nil }
         return value.takeUnretainedValue() as String
+    }
+}
+
+enum SystemOutputVolume {
+    static func read() -> Double? {
+        guard let (device, property) = currentControl() else { return nil }
+        var address = property
+        var value: Float32 = 0
+        var size = UInt32(MemoryLayout<Float32>.size)
+        guard AudioObjectGetPropertyData(device, &address, 0, nil, &size, &value) == noErr,
+              (0...1).contains(value) else { return nil }
+        return Double(value)
+    }
+
+    static func write(_ level: Double) -> Bool {
+        guard let (device, property) = currentControl() else { return false }
+        var address = property
+        var value = Float32(level)
+        let size = UInt32(MemoryLayout<Float32>.size)
+        return AudioObjectSetPropertyData(device, &address, 0, nil, size, &value) == noErr
+    }
+
+    private static func currentControl() -> (AudioObjectID, AudioObjectPropertyAddress)? {
+        let device = CoreAudioProcessInspector.defaultOutputDevice()
+        guard device != kAudioObjectUnknown else { return nil }
+
+        // Prefer the virtual main control so changing level preserves channel balance.
+        let selectors = [kAudioHardwareServiceDeviceProperty_VirtualMainVolume, kAudioDevicePropertyVolumeScalar]
+        for selector in selectors {
+            var address = CoreAudioProcessInspector.propertyAddress(selector: selector, scope: kAudioDevicePropertyScopeOutput)
+            var settable = DarwinBoolean(false)
+            if AudioObjectIsPropertySettable(device, &address, &settable) == noErr, settable.boolValue {
+                return (device, address)
+            }
+        }
+        return nil
     }
 }

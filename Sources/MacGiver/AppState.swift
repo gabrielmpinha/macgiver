@@ -14,6 +14,8 @@ final class AppState: ObservableObject {
     @Published private(set) var textExtractorShortcut: TextExtractorShortcut
     @Published private(set) var textExtractorShortcutMessage: String?
 
+    var onWillBeginTextExtraction: (() -> Void)?
+
     private let sleepPreventer = SleepPreventer()
     private let keyboardBlocker = KeyboardBlocker()
     private let textExtractor = TextExtractorController()
@@ -84,6 +86,7 @@ final class AppState: ObservableObject {
     }
 
     func beginTextExtraction() {
+        onWillBeginTextExtraction?()
         textExtractor.begin()
     }
 

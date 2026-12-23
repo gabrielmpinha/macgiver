@@ -2,9 +2,25 @@ import SwiftUI
 
 struct SettingsView: View {
     @EnvironmentObject private var appState: AppState
+    @Binding var placement: AppPlacement
+    let hasNotch: Bool
 
     var body: some View {
         Form {
+            Section("Placement") {
+                Picker("Show MacGiver in", selection: $placement) {
+                    Text("Menu Bar").tag(AppPlacement.menuBar)
+                    Text("Notch").tag(AppPlacement.notch)
+                        .disabled(!hasNotch && placement != .notch)
+                }
+
+                if !hasNotch {
+                    Text("Notch mode uses the menu bar when a display with a camera notch is unavailable.")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+            }
+
             Section("Text Extractor") {
                 HStack {
                     Label("Text Extractor Shortcut", systemImage: "keyboard")
@@ -45,6 +61,7 @@ struct SettingsView: View {
         }
         .formStyle(.grouped)
         .padding(20)
-        .frame(width: 580, height: 310)
+        .frame(width: 560)
+        .fixedSize(horizontal: false, vertical: true)
     }
 }

@@ -11,7 +11,11 @@ enum MacGiverPalette {
 struct MenuBarView: View {
     @EnvironmentObject private var appState: AppState
     @EnvironmentObject private var audioMixer: AudioMixer
-    @Environment(\.openSettings) private var openSettings
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    var notchLayout: NotchLayout?
+    var onOpenSettings: () -> Void = {}
+    var onClose: (() -> Void)?
+    @StateObject private var releaseChecker = GitHubReleaseChecker()
     @State private var expandedPanel: ExpandedPanel?
     @State private var availableHeight: CGFloat = 700
     @State private var openingScreenID: NSNumber?
@@ -20,6 +24,8 @@ struct MenuBarView: View {
         case battery
         case storage
         case volume
+        case homebrew
+        case updates
     }
 
     private var activeUtilities: Int {
@@ -31,30 +37,48 @@ struct MenuBarView: View {
     }
 
     var body: some View {
-        ContentSizedScrollView(maxHeight: availableHeight) {
-            Group {
-                if expandedPanel != nil {
-                    expandedContent
-                } else {
-                    compactContent
+        Group {
+            if let notchLayout {
+                let shoulder = NotchDashboardShape.shoulderHeight
+                VStack(spacing: 0) {
+                    notchHeader
+                    panelContent(maxHeight: notchLayout.expandedMaxHeight - shoulder - 42 - NotchPalette.fadeHeight)
                 }
+                .padding(.top, shoulder)
+                .padding(.bottom, NotchPalette.fadeHeight)
+                .frame(width: notchLayout.expandedWidth)
+                .background {
+                    NotchPanelMaterial(shape: NotchDashboardShape(connectionWidth: notchLayout.previewWidth),
+                                       hasDarkTop: true)
+                }
+                .preferredColorScheme(.dark)
+                .environment(\.colorScheme, .dark)
+            } else {
+                panelContent(maxHeight: availableHeight)
+                    .frame(width: 380, alignment: .top)
+                    .background(.regularMaterial)
+                    .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+                    .overlay {
+                        RoundedRectangle(cornerRadius: 18, style: .continuous)
+                            .strokeBorder(.white.opacity(0.12))
+                    }
             }
-            .padding(14)
         }
-        .id(expandedPanel)
-        .frame(width: 380, alignment: .top)
-        .background(.regularMaterial)
-        .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
-        .overlay {
-            RoundedRectangle(cornerRadius: 18, style: .continuous)
-                .strokeBorder(.white.opacity(0.12))
-        }
+        .fixedSize(horizontal: false, vertical: true)
         .tint(MacGiverPalette.accent)
-        .onAppear { updateAvailableHeight(isOpening: true) }
+        .onAppear { if notchLayout == nil { updateAvailableHeight(isOpening: true) } }
         .onReceive(NotificationCenter.default.publisher(for: NSApplication.didChangeScreenParametersNotification)) { _ in
-            updateAvailableHeight()
+            if notchLayout == nil { updateAvailableHeight() }
         }
         .task {
+            if notchLayout != nil, !reduceMotion {
+                // Keep the initial audio and hardware refresh off the opening frames.
+                do {
+                    try await Task.sleep(for: .seconds(NotchFrameTransition.dashboardOpeningDuration))
+                } catch {
+                    return
+                }
+            }
             // External keyboard brightness changes are relevant only while the
             // menu panel is visible.
             while !Task.isCancelled {
@@ -69,14 +93,81 @@ struct MenuBarView: View {
         }
     }
 
+    private func panelContent(maxHeight: CGFloat) -> some View {
+        Group {
+            if notchLayout != nil {
+                NotchHeightLimit(maxHeight: maxHeight) {
+                    ViewThatFits(in: .vertical) {
+                        panelPage
+                        ScrollView { panelPage }
+                    }
+                }
+            } else {
+                ContentSizedScrollView(maxHeight: maxHeight) { panelPage }
+            }
+        }
+        .id(expandedPanel)
+    }
+
+    private var panelPage: some View {
+        Group {
+            if expandedPanel != nil {
+                expandedContent
+            } else {
+                compactContent
+            }
+        }
+        .padding(notchLayout == nil ? 14 : 16)
+        .frame(maxWidth: .infinity, alignment: .topLeading)
+        .fixedSize(horizontal: false, vertical: true)
+    }
+
+    private var notchHeader: some View {
+        HStack(spacing: 9) {
+            Image(systemName: "wrench.and.screwdriver.fill")
+                .font(.system(size: 13, weight: .semibold))
+                .foregroundStyle(NotchPalette.accent)
+                .accessibilityHidden(true)
+            Text("MacGiver")
+                .font(.system(size: 14, weight: .semibold))
+                .accessibilityAddTraits(.isHeader)
+            Spacer()
+            HStack(spacing: 3) {
+                NotchIconButton(title: "Settings", symbol: "gearshape", action: onOpenSettings)
+                    .keyboardShortcut(",", modifiers: .command)
+                NotchIconButton(title: "Collapse MacGiver", symbol: "chevron.up") { onClose?() }
+                    .keyboardShortcut(.cancelAction)
+            }
+            .padding(3)
+            .background { NotchControlGlass() }
+        }
+        .padding(.horizontal, 16)
+        .frame(height: 42)
+    }
+
     private var compactContent: some View {
         VStack(alignment: .leading, spacing: 12) {
-            header
-            HStack(spacing: 12) {
-                BatteryCollapsedSummary(onExpand: { expandedPanel = .battery })
-                StorageCollapsedSummary(onExpand: { expandedPanel = .storage })
+            if notchLayout != nil {
+                NotchMetrics(
+                    onBattery: { expandedPanel = .battery },
+                    onStorage: { expandedPanel = .storage }
+                )
+                HStack(spacing: 4) {
+                    NotchToolButton(title: "App volume", symbol: "waveform") { expandedPanel = .volume }
+                    NotchToolButton(title: "Homebrew", symbol: "shippingbox") { expandedPanel = .homebrew }
+                    NotchToolButton(title: "Text Extractor", symbol: "text.viewfinder") { appState.beginTextExtraction() }
+                }
+                .padding(4)
+                .background(.white.opacity(0.035), in: RoundedRectangle(cornerRadius: 14))
+            } else {
+                header
+                HStack(spacing: 12) {
+                    BatteryCollapsedSummary(onExpand: { expandedPanel = .battery })
+                    StorageCollapsedSummary(onExpand: { expandedPanel = .storage })
+                }
+                VolumeCollapsedSummary(onExpand: { expandedPanel = .volume })
+                HomebrewCollapsedSummary(onExpand: { expandedPanel = .homebrew })
             }
-            VolumeCollapsedSummary(onExpand: { expandedPanel = .volume })
             controls
             messages
             footer
@@ -103,6 +194,10 @@ struct MenuBarView: View {
                 StorageMenuPanel { expandedPanel = nil }
             case .volume:
                 VolumeMenuPanel { expandedPanel = nil }
+            case .homebrew:
+                HomebrewMenuPanel { expandedPanel = nil }
+            case .updates:
+                GitHubUpdatesPanel(checker: releaseChecker) { expandedPanel = nil }
             case nil:
                 EmptyView()
             }
@@ -148,23 +243,27 @@ struct MenuBarView: View {
                     .tracking(1.15)
                     .foregroundStyle(.secondary)
                 Spacer(minLength: 4)
-                Button {
-                    appState.beginTextExtraction()
-                } label: {
-                    Image(systemName: "text.viewfinder")
-                        .font(.system(size: 13, weight: .semibold))
-                        .foregroundStyle(MacGiverPalette.accent)
-                        .padding(4)
-                        .background(MacGiverPalette.accent.opacity(0.10), in: Circle())
+                if notchLayout == nil {
+                    Button {
+                        appState.beginTextExtraction()
+                    } label: {
+                        Image(systemName: "text.viewfinder")
+                            .font(.system(size: 13, weight: .semibold))
+                            .foregroundStyle(MacGiverPalette.accent)
+                            .padding(4)
+                            .background(MacGiverPalette.accent.opacity(0.10), in: Circle())
+                    }
+                    .buttonStyle(.plain)
+                    .help("Text Extractor")
+                    .accessibilityLabel(Text("Text Extractor"))
+                    .accessibilityHint(Text("Select text from anywhere"))
                 }
-                .buttonStyle(.plain)
-                .help("Text Extractor")
-                .accessibilityLabel(Text("Text Extractor"))
-                .accessibilityHint(Text("Select text from anywhere"))
             }
 
             utilityToggle(
                 isOn: appState.keepAwakeEnabled,
+                title: "Keep Awake",
+                hint: "Prevents the Mac from going to sleep while enabled.",
                 accent: MacGiverPalette.warm,
                 binding: Binding(
                     get: { appState.keepAwakeEnabled },
@@ -182,6 +281,8 @@ struct MenuBarView: View {
 
             utilityToggle(
                 isOn: appState.keyboardLockEnabled,
+                title: "Lock Keyboard",
+                hint: "Blocks keyboard input while enabled. Use the mouse or trackpad to turn it off.",
                 accent: MacGiverPalette.violet,
                 binding: Binding(
                     get: { appState.keyboardLockEnabled },
@@ -199,7 +300,10 @@ struct MenuBarView: View {
 
             utilityToggle(
                 isOn: appState.keyboardLightEnabled == true,
+                title: "Keyboard Light",
+                hint: "Turns the built-in keyboard backlight on or off.",
                 accent: MacGiverPalette.accent,
+                isAvailable: appState.keyboardLightEnabled != nil,
                 binding: Binding(
                     get: { appState.keyboardLightEnabled == true },
                     set: { enabled in Task { await appState.setKeyboardLightEnabled(enabled) } }
@@ -222,7 +326,10 @@ struct MenuBarView: View {
 
     private func utilityToggle<Label: View>(
         isOn: Bool,
+        title: LocalizedStringKey,
+        hint: LocalizedStringKey,
         accent: Color,
+        isAvailable: Bool = true,
         binding: Binding<Bool>,
         @ViewBuilder label: () -> Label
     ) -> some View {
@@ -230,7 +337,7 @@ struct MenuBarView: View {
             .toggleStyle(.switch)
             .controlSize(.small)
             .padding(.horizontal, 11)
-            .padding(.vertical, 9)
+            .padding(.vertical, notchLayout == nil ? 9 : 6)
             .background(
                 isOn ? accent.opacity(0.12) : .primary.opacity(0.035),
                 in: RoundedRectangle(cornerRadius: 13, style: .continuous)
@@ -239,7 +346,13 @@ struct MenuBarView: View {
                 RoundedRectangle(cornerRadius: 13, style: .continuous)
                     .strokeBorder(isOn ? accent.opacity(0.24) : .primary.opacity(0.06), lineWidth: 1)
             }
-            .animation(.easeOut(duration: 0.14), value: isOn)
+            .accessibilityLabel(Text(title))
+            .accessibilityValue(Text(
+                isAvailable ? (isOn ? "On" : "Off") : "Unavailable"
+            ))
+            .accessibilityHint(Text(hint))
+            .focusable()
+            .animation(reduceMotion ? nil : .easeOut(duration: 0.14), value: isOn)
     }
 
     @ViewBuilder
@@ -272,13 +385,23 @@ struct MenuBarView: View {
                     .font(.caption)
                     .foregroundStyle(.secondary)
                 Spacer()
-                Button("Settings") {
-                    openSettings()
+                Button {
+                    expandedPanel = .updates
+                } label: {
+                    Label("Check for updates", systemImage: "arrow.down.circle")
+                        .labelStyle(.titleAndIcon)
                 }
                 .buttonStyle(.plain)
                 .font(.caption.weight(.medium))
-                .foregroundStyle(.secondary)
-                .help("Settings")
+                .foregroundStyle(releaseChecker.updateAvailable ? MacGiverPalette.warm : .secondary)
+                .help("Check for the latest MacGiver release on GitHub")
+                if notchLayout == nil {
+                    Button("Settings", action: onOpenSettings)
+                        .buttonStyle(.plain)
+                        .font(.caption.weight(.medium))
+                        .foregroundStyle(.secondary)
+                        .help("Settings")
+                }
                 Button("Quit") {
                     NSApplication.shared.terminate(nil)
                 }
@@ -289,6 +412,21 @@ struct MenuBarView: View {
                 .help("Quit MacGiver")
             }
         }
+    }
+}
+
+/// Reports the page's natural size before its hosting window is visible.
+private struct NotchHeightLimit: Layout {
+    let maxHeight: CGFloat
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        guard let content = subviews.first else { return .zero }
+        let ideal = content.sizeThatFits(ProposedViewSize(width: proposal.width, height: nil))
+        return CGSize(width: ideal.width, height: min(ideal.height, maxHeight))
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        subviews.first?.place(at: bounds.origin, proposal: ProposedViewSize(bounds.size))
     }
 }
 

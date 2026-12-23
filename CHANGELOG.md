@@ -2,6 +2,34 @@
 
 This file records documented changes from its introduction onward; it does not reconstruct earlier release history.
 
+## Unreleased — Notch mode
+
+- Added an optional capsule at the MacBook camera notch with battery charge, utility status, and an expandable dashboard.
+- Refined the notch idle state and moved the hover preview to the sides of the camera cutout. The dashboard now opens from the lower edge of the cutout.
+- Smoothed the hover, open, and close transitions and measured the dashboard before opening.
+- Added system-output volume and MacBook screen brightness sliders to the notch. Both sliders stay visible when the dashboard opens.
+- Added system media controls below the notch sliders on hover, with artwork and seeking for connected Safari, Apple Music, and Spotify sessions.
+- Restyled the notch with a black-to-transparent fade, Liquid Glass controls, and an explicit dashboard button in the hover preview.
+- Added a persistent placement setting with automatic menu bar fallback when the notched display is unavailable.
+- Added English, Portuguese, and Spanish labels for the new interface.
+
+## 2026-10-11 — Homebrew package manager
+
+- Added a menu-bar panel for installed formulae and casks with package search, installed/latest versions, and an updates-only filter.
+- Added per-package, selected-package, and update-all actions. Batch upgrades run sequentially to avoid overlapping Homebrew operations.
+- Stream Homebrew output in a selectable log panel, and offer a Terminal retry after failures for installers that may need interactive administrator authorization (such as `.pkg` casks).
+- Added a GitHub Releases check that displays the latest version and release notes, with a direct download of the official DMG.
+- Kept confirmed uninstall behavior; Homebrew's normal dependency checks and cask uninstall behavior are preserved.
+- Added English, Portuguese, and Spanish strings and documented package discovery and command behavior.
+- Verification: XcodeGen project generation and Debug build; automated tests and live menu interaction were not run.
+
+## 2026-09-23 — Text extractor permission recovery
+
+- Capture through ScreenCaptureKit instead of blocking on a Core Graphics permission preflight result, and show permission guidance only when capture actually reports access denied.
+- Preserve display pixel resolution and ignore late capture results or errors after another extraction starts.
+- Seal and verify unsigned app bundles during DMG packaging while preserving valid developer signatures.
+- Verification: 54 XCTest cases passed, followed by all 11 Text Extractor tests after a cancellation refinement; Apple Development-signed Release build and strict installed-bundle verification passed. Both developer-signed and unsigned-input DMGs were created, mounted, and signature-verified. Installed-app selection/OCR still needs live confirmation; menu-bar automation timed out.
+
 ## 2026-09-18 — Configurable text extractor shortcut
 
 - Added a native global shortcut for Text Extractor, defaulting to Command-Shift-7 after checking the current macOS screenshot and symbolic shortcut configuration.
